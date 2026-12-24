@@ -1,0 +1,24 @@
+{
+  "command": "python evals/run_relations.py --report",
+  "commit": "b2e5814",
+  "config_hash": "dfe7c0a4b146",
+  "date": "2026-12-24",
+  "driver": null,
+  "kind": "relations",
+  "model": null,
+  "n": 7,
+  "payload": {
+    "config_hash": "dfe7c0a4b146",
+    "flagged_other_pairs": [],
+    "heldout_pairs_found": 0,
+    "heldout_pairs_total": 4,
+    "lookalikes_flagged": [],
+    "superseded_found": [
+      "KB-004 superseded by KB-003 (declared)",
+      "KB-015 superseded by KB-014 (rule)",
+      "KB-019 superseded by KB-018 (declared)"
+    ],
+    "tuning_pairs_found": 3,
+    "tuning_pairs_total": 3
+  }
+}

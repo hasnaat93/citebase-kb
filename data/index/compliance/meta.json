@@ -1,11 +1,11 @@
 {
   "config_hash": "5d06c3d6a93e",
   "corpus_digest": "b64b36fe873688a816bba49a542bfadbba2602e7",
-  "default_mode": "hybrid",
+  "default_mode": "bm25",
   "floor": {
-    "calibrated": false,
-    "min_bm25": 1.0,
-    "min_cosine": 0.1,
+    "calibrated": true,
+    "min_bm25": 13.220702,
+    "min_cosine": 0.166849,
     "min_coverage": 0.5
   },
   "groups": [

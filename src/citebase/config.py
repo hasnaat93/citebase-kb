@@ -93,7 +93,7 @@ SearchMode = Literal["hybrid", "bm25", "vector"]
 # Tuned values, owner: the wave-3 bake-off order (single owner). Index meta records what was built.
 VECTOR_METHOD: VectorMethod = "ngram"
 LSA_DIMS: int = 128
-DEFAULT_MODE: SearchMode = "hybrid"
+DEFAULT_MODE: SearchMode = "bm25"
 FLOOR_MIN_COVERAGE: Final[float] = 0.5
 SNIPPET_CHARS: Final[int] = 300
 DEFAULT_TOP_K: Final[int] = 5
