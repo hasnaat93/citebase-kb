@@ -90,7 +90,7 @@ NGRAM_RANGE: Final[tuple[int, int]] = (3, 5)
 LSA_DIMS_CANDIDATES: Final[tuple[int, ...]] = (64, 128, 256)
 VectorMethod = Literal["lsa", "ngram"]
 SearchMode = Literal["hybrid", "bm25", "vector"]
-# Filled in by the bake-off (slice 4); the index meta records what was actually built.
+# Tuned values, owner: the wave-3 bake-off order (single owner). Index meta records what was built.
 VECTOR_METHOD: VectorMethod = "ngram"
 LSA_DIMS: int = 128
 DEFAULT_MODE: SearchMode = "hybrid"
@@ -101,8 +101,12 @@ MAX_TOP_K: Final[int] = 8
 API_MAX_K: Final[int] = 10
 
 # ---------------------------------------------------------------- relations (3.5, AC11)
-# None until evals/run_relations.py tunes them on the tuning pairs and commits the values.
-# After that commit they must not change (a test checks the recorded config hash).
+# The conflict detector has its OWN vector method, fixed here and independent of the bake-off
+# (the bake-off may change VECTOR_METHOD; it must not move the numbers the thresholds were tuned on).
+# Thresholds are None until evals/run_relations.py tunes them on the tuning pairs only and the
+# values are committed. After that commit they must not change: Relations.config_hash records
+# relations_config_hash(), and a test pins it. Owner of the two values: the wave-2 relations order.
+RELATIONS_VECTOR_METHOD: Final[VectorMethod] = "ngram"
 CONFLICT_COSINE_MIN: float | None = None
 CONFLICT_MIN_SHARED_TOPIC_TERMS: int | None = None
 
@@ -151,12 +155,28 @@ def config_snapshot() -> dict[str, object]:
         "vector_method": VECTOR_METHOD,
         "lsa_dims": LSA_DIMS,
         "floor_min_coverage": FLOOR_MIN_COVERAGE,
-        "conflict_cosine_min": CONFLICT_COSINE_MIN,
-        "conflict_min_shared_topic_terms": CONFLICT_MIN_SHARED_TOPIC_TERMS,
         "as_of_date": AS_OF_DATE,
     }
 
 
-def config_hash() -> str:
-    blob = json.dumps(config_snapshot(), sort_keys=True, separators=(",", ":"))
+def _hash(obj: object) -> str:
+    blob = json.dumps(obj, sort_keys=True, separators=(",", ":"))
     return hashlib.sha1(blob.encode("utf-8")).hexdigest()[:12]
+
+
+def config_hash() -> str:
+    """Search and chunking configuration (what an index contains). Excludes the relations values."""
+    return _hash(config_snapshot())
+
+
+def relations_config_hash() -> str:
+    """Everything the conflict and supersession detector depends on. Pinned after tuning (AC11)."""
+    return _hash(
+        {
+            "vector": RELATIONS_VECTOR_METHOD,
+            "cosine_min": CONFLICT_COSINE_MIN,
+            "min_shared_topic_terms": CONFLICT_MIN_SHARED_TOPIC_TERMS,
+            "as_of_date": AS_OF_DATE,
+            "chunk_words": CHUNK_WORDS,
+        }
+    )

@@ -63,6 +63,7 @@ def test_passage_id_is_local_to_the_document() -> None:
 def test_config_hash_is_stable_and_short() -> None:
     assert config.config_hash() == config.config_hash()
     assert len(config.config_hash()) == 12
+    assert len(config.relations_config_hash()) == 12
 
 
 @pytest.mark.parametrize(
@@ -95,6 +96,6 @@ def test_foundation_files_parse() -> None:
     from corpus.content import all_docs
     from corpus.spec import canary_for
 
-    assert all_docs() == []  # content arrives in wave 1
+    assert isinstance(all_docs(), list)
     assert canary_for("KB-001") != canary_for("KB-002")
     json.dumps(config.config_snapshot())

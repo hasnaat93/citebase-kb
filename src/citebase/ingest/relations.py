@@ -29,7 +29,8 @@ def compute_relations(
     older superseded when no pointer exists (rule, no threshold); (3) outdated = Effective to
     before as_of and no successor; (4) conflict candidates: pairs of non-superseded chunks from
     different documents with cosine >= cosine_min whose extracted (number, unit) sets differ and
-    where neither text mentions the other document id or title (look-alike). Uses only the
+    where neither text mentions the other document id or title (look-alike). The vectors passed in
+    must be built with config.RELATIONS_VECTOR_METHOD, not the search vector method. Uses only the
     documents and chunks passed in (the role's visible set). Thresholds default to
     config.CONFLICT_COSINE_MIN and friends; None there means 'untuned' and raises."""
     raise NotImplementedError

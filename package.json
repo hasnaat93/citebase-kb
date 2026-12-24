@@ -1,0 +1,9 @@
+{
+  "name": "citebase-kb-browser-tests",
+  "private": true,
+  "description": "Only the browser smoke test uses Node: playwright-core drives an installed Chrome.",
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

@@ -10,9 +10,12 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from citebase.web.runs import router as runs_router
+
 
 def create_app(index_dir: Path | None = None) -> FastAPI:
     app = FastAPI(title="citebase-kb", docs_url=None, redoc_url=None)
+    app.include_router(runs_router, prefix="/api")
     return app
 
 
