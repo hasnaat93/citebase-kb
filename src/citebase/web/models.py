@@ -2,17 +2,22 @@
 
 Owner of additive changes: web-api worker. Search responses reuse models.search.SearchResponse
 (plus `role`); the API never returns a total, a hidden count or anything about other roles.
-Errors: {"error": "not_found"} (404) for unknown or forbidden ids, {"error": "bad_request"} (400/422)
-for limits, nothing else. Query parameter `role` is one of config.ROLES.
+Errors (ApiError, never an echo of the input, never a `detail` list):
+  404 {"error": "not_found"}      unknown route, unknown id, forbidden id (identical bytes)
+  400/413/422 {"error": "bad_request"}  unreadable JSON (400), body over 4 KB (413), a limit or an
+                                  unknown role (422)
+  503 {"error": "unavailable"}    an index folder could not be loaded
+Query parameter `role` is one of config.ROLES. Fields with a default were added by the web-api
+worker and are additive: `truncated` says that a response was cut to fit the size cap.
 """
 
 from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
-from citebase.config import Role, SearchMode
+from citebase.config import API_MAX_QUOTE_CHARS, Role, SearchMode
 from citebase.models.agent import ReplayResult
 from citebase.models.docs import DocStatus, OutlineEntry
 from citebase.models.index import Flags
@@ -25,7 +30,7 @@ class _M(BaseModel):
 
 
 class ApiError(_M):
-    error: Literal["not_found", "bad_request"]
+    error: Literal["not_found", "bad_request", "unavailable"]
 
 
 class RoleInfo(_M):
@@ -44,6 +49,7 @@ class ApiSearchResponse(_M):
     role: Role
     result: SearchResponse
     default_mode: SearchMode
+    truncated: bool = False  # explanation payloads (then hits) were cut to fit the response cap
 
 
 class PassageResponse(_M):
@@ -81,16 +87,20 @@ class DocResponse(_M):
     superseded_by: list[str] = []
     outline: list[OutlineEntry] = []
     passages: list[DocPassageRef] = []
+    truncated: bool = False  # trailing passages were left out to fit the response cap
 
 
 class VerifyRequest(_M):
     role: Role
-    quote: str
-    passage_id: str | None = None
+    quote: str = Field(min_length=1, max_length=API_MAX_QUOTE_CHARS)
+    passage_id: str | None = Field(default=None, max_length=64)
 
 
 class VerifyDetail(_M):
-    """Result of the Check-a-quote screen. `nearest` is only ever a visible passage."""
+    """Result of the Check-a-quote screen. Every passage named or shown here is in the caller's own
+    role index. `passage_text` is the passage that matched (found) or the nearest passage (not
+    found); `span_start` and `span_end` are offsets into it: the matched quote, or the longest
+    shared run. A failure carries no sentence about whether the text exists elsewhere."""
 
     verdict: Literal["found_exact", "found_normalised", "not_found"]
     match: VerifyQuoteOutput
@@ -133,10 +143,16 @@ class EvalFile(_M):
     date: str
     command: str
     payload: dict[str, object]
+    commit: str = ""
+    model: str | None = None
+    driver: str | None = None
+    n: int | None = None
+    payload_omitted: bool = False  # payload left out to fit the response cap; read the file
 
 
 class EvalsResponse(_M):
     files: list[EvalFile]
+    truncated: bool = False
 
 
 class HealthResponse(_M):
