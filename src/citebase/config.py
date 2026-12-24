@@ -107,8 +107,8 @@ API_MAX_K: Final[int] = 10
 # values are committed. After that commit they must not change: Relations.config_hash records
 # relations_config_hash(), and a test pins it. Owner of the two values: the wave-2 relations order.
 RELATIONS_VECTOR_METHOD: Final[VectorMethod] = "ngram"
-CONFLICT_COSINE_MIN: float | None = None
-CONFLICT_MIN_SHARED_TOPIC_TERMS: int | None = None
+CONFLICT_COSINE_MIN: float | None = 0.5
+CONFLICT_MIN_SHARED_TOPIC_TERMS: int | None = 1
 
 # ---------------------------------------------------------------- answer checker (3.6)
 MAX_SENTENCES: Final[int] = 8
