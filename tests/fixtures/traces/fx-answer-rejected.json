@@ -1,0 +1,93 @@
+{
+  "decisions_hash": "bf5655b2952f",
+  "final_text": "{\"sentences\": [{\"text\": \"The reefer door-open alarm fires when a trailer door stays open for 12 minutes.\", \"citations\": [{\"passage_id\": \"p_da758148\", \"quote\": \"The reefer door-open alarm fires when a trailer door stays open for 10 minutes.\"}]}, {\"text\": \"Depot staff then close the door and log the trailer id for audit.\", \"citations\": [{\"passage_id\": \"p_bdc99c00\", \"quote\": \"Depot staff must log every closed door in the depot register.\"}]}], \"not_in_documents\": false, \"notes\": \"\"}",
+  "header": {
+    "attempts_note": "scripted fixture, not a recording",
+    "commit": "fixture",
+    "date": "2026-01-01",
+    "driver": "scripted",
+    "model": "scripted",
+    "prompt_hash": "dfa66a9d057d",
+    "prompt_variant": "permissive",
+    "question": "When does the door-open alarm fire?",
+    "role": "support",
+    "run_id": "fx-answer-rejected",
+    "steps": 2,
+    "title": "Scripted: unsupported answer",
+    "usage": {
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.0,
+      "input_tokens": 250,
+      "output_tokens": 80
+    }
+  },
+  "outcome": "answer_rejected",
+  "steps": [
+    {
+      "decision": {
+        "final": null,
+        "note": "Search for the alarm threshold.",
+        "raw_content": null,
+        "stop_reason": "tool_use",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "input": {
+              "query": "door open alarm trailer minutes"
+            },
+            "name": "search_kb"
+          }
+        ],
+        "usage": {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "cost_usd": 0.0,
+          "input_tokens": 100,
+          "output_tokens": 20
+        }
+      },
+      "index": 0,
+      "policy": [
+        {
+          "allowed": true,
+          "reason": "ok"
+        }
+      ],
+      "result_digests": [
+        "458e358bac83"
+      ],
+      "result_passage_ids": [
+        [
+          "p_da758148",
+          "p_bdc99c00",
+          "p_1ff82323"
+        ]
+      ],
+      "validation": [
+        "ok"
+      ]
+    },
+    {
+      "decision": {
+        "final": "{\"sentences\": [{\"text\": \"The reefer door-open alarm fires when a trailer door stays open for 12 minutes.\", \"citations\": [{\"passage_id\": \"p_da758148\", \"quote\": \"The reefer door-open alarm fires when a trailer door stays open for 10 minutes.\"}]}, {\"text\": \"Depot staff then close the door and log the trailer id for audit.\", \"citations\": [{\"passage_id\": \"p_bdc99c00\", \"quote\": \"Depot staff must log every closed door in the depot register.\"}]}], \"not_in_documents\": false, \"notes\": \"\"}",
+        "note": "Answer with a number the passage does not contain.",
+        "raw_content": null,
+        "stop_reason": "end_turn",
+        "tool_calls": [],
+        "usage": {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "cost_usd": 0.0,
+          "input_tokens": 150,
+          "output_tokens": 60
+        }
+      },
+      "index": 1,
+      "policy": [],
+      "result_digests": [],
+      "result_passage_ids": [],
+      "validation": []
+    }
+  ]
+}

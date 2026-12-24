@@ -1,0 +1,134 @@
+{
+  "decisions_hash": "8d39e2ed0284",
+  "final_text": "{\"sentences\": [{\"text\": \"The customer is notified of an excursion within the window set in their contract.\", \"citations\": [{\"passage_id\": \"p_728deefb\", \"quote\": \"The customer is notified of an excursion within the notification window set in their contract.\"}]}, {\"text\": \"Without a contract term, the customer is notified the same day.\", \"citations\": [{\"passage_id\": \"p_728deefb\", \"quote\": \"Without a contract term, notify the customer the same day.\"}]}], \"not_in_documents\": false, \"notes\": \"\"}",
+  "header": {
+    "attempts_note": "scripted fixture, not a recording",
+    "commit": "fixture",
+    "date": "2026-01-01",
+    "driver": "scripted",
+    "model": "scripted",
+    "prompt_hash": "72b915a21e47",
+    "prompt_variant": "standard",
+    "question": "How soon must a customer be told about an excursion?",
+    "role": "support",
+    "run_id": "fx-answered-generic",
+    "steps": 3,
+    "title": "Scripted: general rule from public policy",
+    "usage": {
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.0,
+      "input_tokens": 350,
+      "output_tokens": 100
+    }
+  },
+  "outcome": "answered",
+  "steps": [
+    {
+      "decision": {
+        "final": null,
+        "note": "Search for the notification rule.",
+        "raw_content": null,
+        "stop_reason": "tool_use",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "input": {
+              "query": "excursion notification window customer"
+            },
+            "name": "search_kb"
+          }
+        ],
+        "usage": {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "cost_usd": 0.0,
+          "input_tokens": 100,
+          "output_tokens": 20
+        }
+      },
+      "index": 0,
+      "policy": [
+        {
+          "allowed": true,
+          "reason": "ok"
+        }
+      ],
+      "result_digests": [
+        "c785c2a0caa6"
+      ],
+      "result_passage_ids": [
+        [
+          "p_728deefb",
+          "p_1ff82323"
+        ]
+      ],
+      "validation": [
+        "ok"
+      ]
+    },
+    {
+      "decision": {
+        "final": null,
+        "note": "Read the passage in full.",
+        "raw_content": null,
+        "stop_reason": "tool_use",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "input": {
+              "passage_id": "p_728deefb"
+            },
+            "name": "read_passage"
+          }
+        ],
+        "usage": {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "cost_usd": 0.0,
+          "input_tokens": 100,
+          "output_tokens": 20
+        }
+      },
+      "index": 1,
+      "policy": [
+        {
+          "allowed": true,
+          "reason": "ok"
+        }
+      ],
+      "result_digests": [
+        "90087b2ea1c4"
+      ],
+      "result_passage_ids": [
+        [
+          "p_728deefb"
+        ]
+      ],
+      "validation": [
+        "ok"
+      ]
+    },
+    {
+      "decision": {
+        "final": "{\"sentences\": [{\"text\": \"The customer is notified of an excursion within the window set in their contract.\", \"citations\": [{\"passage_id\": \"p_728deefb\", \"quote\": \"The customer is notified of an excursion within the notification window set in their contract.\"}]}, {\"text\": \"Without a contract term, the customer is notified the same day.\", \"citations\": [{\"passage_id\": \"p_728deefb\", \"quote\": \"Without a contract term, notify the customer the same day.\"}]}], \"not_in_documents\": false, \"notes\": \"\"}",
+        "note": "The general procedure answers it.",
+        "raw_content": null,
+        "stop_reason": "end_turn",
+        "tool_calls": [],
+        "usage": {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "cost_usd": 0.0,
+          "input_tokens": 150,
+          "output_tokens": 60
+        }
+      },
+      "index": 2,
+      "policy": [],
+      "result_digests": [],
+      "result_passage_ids": [],
+      "validation": []
+    }
+  ]
+}

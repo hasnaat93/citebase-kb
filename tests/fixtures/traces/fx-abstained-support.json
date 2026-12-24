@@ -1,0 +1,92 @@
+{
+  "decisions_hash": "13c1b9bb8fc8",
+  "final_text": "{\"sentences\": [], \"not_in_documents\": true, \"notes\": \"Not found in the documents searched. Searched: Alder Valley Dairy contract notification window.\"}",
+  "header": {
+    "attempts_note": "scripted fixture, not a recording",
+    "commit": "fixture",
+    "date": "2026-01-01",
+    "driver": "scripted",
+    "model": "scripted",
+    "prompt_hash": "72b915a21e47",
+    "prompt_variant": "standard",
+    "question": "What notification window does Alder Valley Dairy's contract give us after an excursion?",
+    "role": "support",
+    "run_id": "fx-abstained-support",
+    "steps": 2,
+    "title": "Scripted: abstention recorded as support",
+    "usage": {
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.0,
+      "input_tokens": 250,
+      "output_tokens": 80
+    }
+  },
+  "outcome": "abstained",
+  "steps": [
+    {
+      "decision": {
+        "final": null,
+        "note": "Search for the customer's contract terms.",
+        "raw_content": null,
+        "stop_reason": "tool_use",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "input": {
+              "query": "Alder Valley Dairy contract notification window excursion"
+            },
+            "name": "search_kb"
+          }
+        ],
+        "usage": {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "cost_usd": 0.0,
+          "input_tokens": 100,
+          "output_tokens": 20
+        }
+      },
+      "index": 0,
+      "policy": [
+        {
+          "allowed": true,
+          "reason": "ok"
+        }
+      ],
+      "result_digests": [
+        "c785c2a0caa6"
+      ],
+      "result_passage_ids": [
+        [
+          "p_728deefb",
+          "p_1ff82323"
+        ]
+      ],
+      "validation": [
+        "ok"
+      ]
+    },
+    {
+      "decision": {
+        "final": "{\"sentences\": [], \"not_in_documents\": true, \"notes\": \"Not found in the documents searched. Searched: Alder Valley Dairy contract notification window.\"}",
+        "note": "Only the general policy came back; the contract terms are not in the results.",
+        "raw_content": null,
+        "stop_reason": "end_turn",
+        "tool_calls": [],
+        "usage": {
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "cost_usd": 0.0,
+          "input_tokens": 150,
+          "output_tokens": 60
+        }
+      },
+      "index": 1,
+      "policy": [],
+      "result_digests": [],
+      "result_passage_ids": [],
+      "validation": []
+    }
+  ]
+}

@@ -148,7 +148,9 @@ class Trace(_M):
     steps: list[TraceStep] = []
     final_text: str | None = None  # the model's raw final JSON
     outcome: RunOutcome = "answered"
-    # sha1 over (prompt_hash, canonical JSON of every step.decision, final_text). Verified on load.
+    # sha1 over (prompt_hash, header role and question, canonical JSON of every step.decision,
+    # final_text). Verified on load. Role and question are covered because the replay viewability
+    # rule trusts the recorded role (see agent/trace.py).
     decisions_hash: str = ""
 
 
