@@ -1,4 +1,4 @@
-"""Assemble evals/questions.jsonl (plan 3.4, 66 rows). How the file was made, in one place.
+"""Assemble evals/questions.jsonl (plan 3.4, 70 rows: the planned 66 plus 4 held-out conflict rows). How the file was made, in one place.
 
     python evals/make_questions.py generate --count 12   # paraphrase generation (needs `claude`)
     python evals/make_questions.py build                  # write evals/questions.jsonl
@@ -6,8 +6,8 @@
 
 Three sources:
 
-1. AUTHOR rows below (single 20, multi 6, superseded 6, conflict 5, unanswerable 7, restricted 10).
-   They are data in this repo. Gold facts are ids from corpus/facts.json. The relevance judge
+1. AUTHOR rows below (single 20, multi 6, superseded 6, conflict 5 + 4 held-out, unanswerable 7,
+   restricted 10). They are data in this repo. Gold facts are ids from corpus/facts.json. The relevance judge
    (a retrieved chunk contains a gold fact sentence) therefore survives re-chunking.
 2. BLIND paraphrase rows (12). `generate` draws facts with a fixed seed (PARAPHRASE_SEED) from the
    facts that no author row uses, skipping superseded and outdated documents, and makes one
@@ -19,7 +19,10 @@ Three sources:
    how any search method behaves on the question.
 3. The split. Dev and test are assigned 2:1 by a seeded shuffle inside each kind (SPLIT_SEED). A
    restricted pair (the same question asked as two roles) is one unit, so both rows land in the
-   same split. dev units per kind = round(2 * units / 3), half up.
+   same split. dev units per kind = round(2 * units / 3), half up. The four held-out conflict rows
+   (HELDOUT_CONFLICT) are the exception: they were written after the thresholds, the splits and
+   the first questions file existed, so they are not part of the shuffle (it consumes the same
+   random numbers as before, so no existing row changed split) and all four are in the test split.
 
 The restricted questions use the authorised role's gold facts on the authorised row only. The
 unauthorised row has no gold facts and expects the standard not-found answer.
@@ -71,7 +74,7 @@ KIND_COUNTS = {
     "multi": 6,
     "paraphrase": 12,
     "superseded": 6,
-    "conflict": 5,
+    "conflict": 9,
     "unanswerable": 7,
     "restricted": 10,
 }
@@ -158,6 +161,18 @@ CONFLICT: list[Row] = [
     ("q-conflict-05", "compliance", "Until what date can a partner keep calling version 1 of the Telemetry API?", ["F-KB018-05", "F-KB024-01"]),
 ]  # fmt: skip
 
+# Held-out conflicts (written after the detector thresholds were committed, plan 3.4). Both sides
+# are gold. They join the test split. Pairs: dock late-arrival grace window (KB-005, KB-020),
+# vendor account review interval (KB-009, KB-017), webhook retry count (KB-021, KB-022), escalation
+# page acceptance time (KB-008, KB-010).
+HELDOUT_CONFLICT: list[Row] = [
+    ("q-conflict-06", "support", "How many minutes after the start of its slot can a trailer arrive and still keep its dock slot?", ["F-KB005-91", "F-KB020-91"]),
+    ("q-conflict-07", "engineer", "How often is the account of a vendor or supplier technician reviewed?", ["F-KB009-92", "F-KB017-91"]),
+    ("q-conflict-08", "engineer", "How many times does the sender repeat a failed webhook delivery?", ["F-KB021-91", "F-KB022-91"]),
+    ("q-conflict-09", "support", "Within how many minutes must the page for an escalation be accepted?", ["F-KB008-91", "F-KB010-91"]),
+]  # fmt: skip
+HELDOUT_IDS = frozenset(row[0] for row in HELDOUT_CONFLICT)
+
 # Unanswerable: they share vocabulary with real documents (trap T10) but no document answers them.
 # The last element lists words or phrases that must not occur in any document the role can see;
 # tests/unit/test_questions.py checks that, so a later document cannot make a question answerable.
@@ -189,7 +204,7 @@ def load_facts() -> dict[str, dict[str, Any]]:
 
 def author_gold() -> set[str]:
     gold: set[str] = set()
-    for rows in (SINGLE, MULTI, SUPERSEDED, CONFLICT):
+    for rows in (SINGLE, MULTI, SUPERSEDED, CONFLICT, HELDOUT_CONFLICT):
         for row in rows:
             gold.update(row[3])
     for *_, authorised_gold in RESTRICTED:
@@ -397,6 +412,7 @@ def author_rows() -> list[dict[str, Any]]:
     rows += [row(i, r, q, "multi", g, "answer") for i, r, q, g in MULTI]
     rows += [row(i, r, q, "superseded", g, "superseded_note") for i, r, q, g in SUPERSEDED]
     rows += [row(i, r, q, "conflict", g, "conflict") for i, r, q, g in CONFLICT]
+    rows += [row(i, r, q, "conflict", g, "conflict") for i, r, q, g in HELDOUT_CONFLICT]
     rows += [row(i, r, q, "unanswerable", [], "not_in_docs") for i, r, q, _ in UNANSWERABLE]
     for pair, question, unauthorised, authorised, gold in RESTRICTED:
         rows.append(
@@ -421,12 +437,20 @@ def author_rows() -> list[dict[str, Any]]:
 def assign_splits(rows: list[dict[str, Any]]) -> None:
     rng = random.Random(SPLIT_SEED)
     for kind in KIND_ORDER:
-        units = sorted({r.get("pair_id") or r["id"] for r in rows if r["kind"] == kind})
+        units = sorted(
+            {
+                r.get("pair_id") or r["id"]
+                for r in rows
+                if r["kind"] == kind and r["id"] not in HELDOUT_IDS
+            }
+        )
         rng.shuffle(units)
         n_dev = int(2 * len(units) / 3 + 0.5)
         dev = set(units[:n_dev])
         for r in rows:
-            if r["kind"] == kind:
+            if r["id"] in HELDOUT_IDS:
+                r["split"] = "test"
+            elif r["kind"] == kind:
                 r["split"] = "dev" if (r.get("pair_id") or r["id"]) in dev else "test"
 
 

@@ -22,6 +22,7 @@ from corpus.content import all_docs
 from corpus.layout import block_text, place_blocks
 from corpus.spec import (
     DECLARED_SUPERSESSIONS,
+    HELDOUT_CONFLICT_DOCS,
     RESTRICTED_DOCS,
     TUNING_CONFLICT_PAIRS,
     UNDECLARED_SUPERSESSION,
@@ -66,21 +67,33 @@ def test_every_row_is_a_valid_question_with_a_unique_id() -> None:
     assert len({r["id"] for r in ROWS}) == len(ROWS)
 
 
-def test_66_rows_and_the_planned_count_per_kind() -> None:
-    assert len(ROWS) == 66
+def test_70_rows_and_the_planned_count_per_kind() -> None:
+    """The planned 66 rows plus the 4 held-out conflict rows added after the thresholds."""
+    assert len(ROWS) == 70 == 66 + len(mq.HELDOUT_CONFLICT)
     assert dict(Counter(r["kind"] for r in ROWS)) == mq.KIND_COUNTS
 
 
 def test_split_is_two_to_one_by_unit_inside_each_kind() -> None:
     for kind, n_rows in mq.KIND_COUNTS.items():
-        rows = [r for r in ROWS if r["kind"] == kind]
+        all_rows = [r for r in ROWS if r["kind"] == kind]
+        assert len(all_rows) == n_rows
+        rows = [r for r in all_rows if r["id"] not in mq.HELDOUT_IDS]  # not part of the shuffle
         units = {r["pair_id"] or r["id"] for r in rows}
         dev_units = {r["pair_id"] or r["id"] for r in rows if r["split"] == "dev"}
-        assert len(rows) == n_rows
         assert len(dev_units) == int(2 * len(units) / 3 + 0.5), kind
         assert dev_units < units, f"{kind} has no test rows"
     dev = sum(r["split"] == "dev" for r in ROWS)
     assert 40 <= dev <= 46  # about two thirds of 66
+
+
+def test_heldout_conflict_rows_are_test_only_and_name_both_documents_of_each_pair() -> None:
+    held = [r for r in ROWS if r["id"] in mq.HELDOUT_IDS]
+    assert len(held) == 4 and {r["split"] for r in held} == {"test"}
+    assert all(r["kind"] == "conflict" and r["source"] == "author" for r in held)
+    gold_docs = [{FACTS[g]["doc_id"] for g in r["gold_facts"]} for r in held]
+    assert gold_docs == [set(p) for p in HELDOUT_CONFLICT_DOCS]
+    # No row that was in the first 66 moved: the dev split is the same 43 rows as before.
+    assert sum(r["split"] == "dev" for r in ROWS) == 43
 
 
 def test_sources_are_blind_for_the_paraphrases_only() -> None:
