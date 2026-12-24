@@ -141,3 +141,29 @@ def test_calibrating_an_uncalibrated_copy_reproduces_the_committed_floor(tmp_pat
     assert cal.floor == committed.floor and cal.floor.calibrated
     assert read_role_index(role, tmp_path).meta == committed
     assert {p.name: p.read_bytes() for p in copy.iterdir() if p.name != "meta.json"} == before
+
+
+def test_the_floor_loses_no_fact_the_ranking_found_on_dev_and_the_numbers_are_committed(
+    report: RetrievalReport, questions: list[Question]
+) -> None:
+    """Recall@5 by fact, floor on against floor off, on the committed indexes. The floor is
+    calibrated on dev per gold fact, so no dev question may lose a fact; test is only measured
+    (it can lose one, and the committed numbers say where)."""
+    totals: dict[tuple[str, str], list[float]] = {}
+    for q in questions:
+        if not q.gold_facts:
+            continue
+        index = read_role_index(q.role)
+        role_eval = ev.RoleEval.build(
+            q.role, list(index.docs.values()), index.chunks, [q], rr.load_facts()
+        )
+        mode = index.meta.default_mode
+        off = ev.recall_at_5(index, role_eval, q, mode, apply_floor=False)
+        on = ev.recall_at_5(index, role_eval, q, mode, apply_floor=True)
+        if q.split == "dev":
+            assert on >= off, (q.id, on, off)
+        for variant, value in (("floor_off", off), ("floor_on", on)):
+            totals.setdefault((variant, q.split), []).append(value)
+    for (variant, split), values in totals.items():
+        committed = report.floor_accuracy[f"recall_at_5.{variant}.{split}.overall"]
+        assert sum(values) / len(values) == pytest.approx(committed, abs=1e-4), (variant, split)

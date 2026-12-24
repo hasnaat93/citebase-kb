@@ -311,50 +311,60 @@ def with_floor(index: RoleIndex, floor: FloorParams) -> RoleIndex:
 class FloorCalibration:
     role: Role
     floor: FloorParams
-    answerable_used: int  # dev questions whose gold passage was among the judged ones
-    ranking_misses: int  # answerable dev questions with no gold passage in the judged list
+    answerable_used: int  # dev questions with a gold fact in the floor-off top 5
+    ranking_misses: int  # answerable dev questions with no gold fact in the floor-off top 5
     unanswerable_seen: int  # dev questions without gold facts that fed the calibration
-    kept: int  # of answerable_used, how many pass the calibrated floor (all of them by design)
+    kept: int  # of the per-fact triples, how many pass the calibrated floor (all, by design)
     unanswerable_rejected: int  # of unanswerable_seen, how many the calibrated floor rejects
 
 
-def _best_gold_triple(
+def _gold_triples(
     index: RoleIndex, role_eval: RoleEval, q: Question, mode: SearchMode
-) -> tuple[float, float, float] | None:
-    for pid, triple in judged_triples(index, q.question, mode=mode):
-        if any(pid in role_eval.holders[g] for g in q.gold_facts):
-            return triple
-    return None
+) -> list[tuple[float, float, float]]:
+    """One triple per gold fact the floor-off top TOP_K holds: that of the highest-ranked passage
+    that contains the fact. These are exactly the passages whose loss would lower recall@5 by
+    fact, so the floor is calibrated to keep every one of them."""
+    judged = judged_triples(index, q.question, mode=mode)[:TOP_K]
+    out: list[tuple[float, float, float]] = []
+    for fact in q.gold_facts:
+        for pid, triple in judged:
+            if pid in role_eval.holders[fact]:
+                out.append(triple)
+                break
+    return out
 
 
 def gold_is_judged(index: RoleIndex, role_eval: RoleEval, q: Question, mode: SearchMode) -> bool:
-    """True when a passage with one of the question's gold facts is among the passages the
-    floor judges (the top RANK_DEPTH of the mode's ranking). A question for which this is False
-    is a ranking miss: the floor cannot be calibrated on it and keeping it adds no answer."""
-    return _best_gold_triple(index, role_eval, q, mode) is not None
+    """True when the floor-off top TOP_K of the question holds at least one of its gold facts.
+    A question for which this is False is a ranking miss: nothing it could keep is an answer."""
+    return bool(_gold_triples(index, role_eval, q, mode))
 
 
 def calibrate_role(
     index: RoleIndex, role_eval: RoleEval, dev_questions: Iterable[Question], mode: SearchMode
 ) -> FloorCalibration:
     """Per role floor from the dev questions of that role (plan 3.5). Uses retrieval.floor.
-    calibrate_floor on the exact triples search() judges in the shipped mode."""
+    calibrate_floor on the exact triples search() judges in the shipped mode, one per gold fact
+    found in the floor-off top 5, so no fact that the ranking found is lost to the floor
+    (recall@5 by fact with the floor on is at least the floor-off value on the dev split)."""
     from citebase.retrieval.floor import count_passing
 
     answerable: list[tuple[float, float, float]] = []
     unanswerable: list[tuple[float, float, float]] = []
     misses = 0
+    used = 0
     n_unanswerable = 0
     per_question_unanswerable: list[list[tuple[float, float, float]]] = []
     for q in dev_questions:
         if q.role != index.role:
             continue
         if q.gold_facts:
-            triple = _best_gold_triple(index, role_eval, q, mode)
-            if triple is None:
+            triples = _gold_triples(index, role_eval, q, mode)
+            if not triples:
                 misses += 1
             else:
-                answerable.append(triple)
+                answerable.extend(triples)
+                used += 1
         else:
             n_unanswerable += 1
             triples = [t for _, t in judged_triples(index, q.question, mode=mode)]
@@ -363,9 +373,29 @@ def calibrate_role(
     floor = calibrate_floor(answerable, unanswerable, index.meta.vector_method)
     kept = count_passing(floor, answerable)
     rejected = sum(1 for ts in per_question_unanswerable if count_passing(floor, ts) == 0)
-    return FloorCalibration(
-        index.role, floor, len(answerable), misses, n_unanswerable, kept, rejected
+    return FloorCalibration(index.role, floor, used, misses, n_unanswerable, kept, rejected)
+
+
+def recall_at_5(
+    index: RoleIndex,
+    role_eval: RoleEval,
+    q: Question,
+    mode: SearchMode,
+    *,
+    apply_floor: bool,
+) -> float:
+    """Recall@5 by fact for one question with the evidence floor on or off. With the floor on,
+    the hits are the passages above the floor, best first, cut to 5: what a caller sees with k=5."""
+    response = search(
+        principal_for(index.role),
+        q.question,
+        mode=mode,
+        k=TOP_K,
+        index=index,
+        apply_floor=apply_floor,
     )
+    ranked = [hit.passage_id for hit in response.hits]
+    return score_ranking(ranked, q.gold_facts, role_eval.holders)[0]
 
 
 def floor_rejects(index: RoleIndex, question: str, mode: SearchMode) -> bool:

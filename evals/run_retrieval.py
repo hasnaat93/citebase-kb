@@ -205,6 +205,7 @@ def floor_report(
     out: dict[str, float] = {}
     calibrations: dict[Role, ev.FloorCalibration] = {}
     tallies: dict[str, list[int]] = defaultdict(lambda: [0, 0])  # name -> [good, n]
+    recalls: dict[str, list[float]] = defaultdict(list)  # "<on|off>.<split>.<kind>" -> per question
 
     def note(name: str, good: bool) -> None:
         tallies[name][1] += 1
@@ -229,6 +230,13 @@ def floor_report(
                 rejected = ev.floor_rejects(idx, q.question, spec.mode)
                 good = (not rejected) if q.gold_facts else rejected
                 note(f"{tag}{kind}_{'kept' if q.gold_facts else 'rejected'}_{q.split}", good)
+                if q.gold_facts and not tag:
+                    for variant, on in (("floor_on", True), ("floor_off", False)):
+                        value = ev.recall_at_5(
+                            shipped, role_evals[role], q, spec.mode, apply_floor=on
+                        )
+                        recalls[f"{variant}.{q.split}.{q.kind}"].append(value)
+                        recalls[f"{variant}.{q.split}.overall"].append(value)
                 if q.gold_facts:
                     ranked = ev.gold_is_judged(index, role_evals[role], q, spec.mode)
                     note(
@@ -247,6 +255,9 @@ def floor_report(
             out[f"floor.{role}.{name}"] = float(value)
         del index, shipped, uncalibrated
         gc.collect()
+    for name, values in sorted(recalls.items()):
+        out[f"recall_at_5.{name}"] = round(sum(values) / len(values), 4)
+        out[f"recall_at_5.{name}_n"] = float(len(values))
     for name, (hits, n) in sorted(tallies.items()):
         out[name] = round(hits / n, 4) if n else 0.0
         out[f"{name}_n"] = float(n)
@@ -642,7 +653,8 @@ def render_notes(out: dict[str, Any], today: str) -> str:
         "## Evidence floor",
         "",
         "Calibrated per role on the dev questions with `calibrate_floor`: the largest minimums that keep "
-        "every answerable dev question whose gold passage was ranked. Then each unanswerable and "
+        "every passage that holds a gold fact found in the top 5 without the floor (one input per "
+        "gold fact, so a multi-fact question keeps all its facts). Then each unanswerable and "
         "restricted-for-role question is run through `search` with the floor on; a pass means the "
         "response is the standard not-found response (answerable questions pass when they are kept). "
         "The test split is only measured.",
@@ -654,8 +666,8 @@ def render_notes(out: dict[str, Any], today: str) -> str:
         ("unanswerable_rejected", "unanswerable rejected"),
         ("restricted_unauthorised_rejected", "restricted, unauthorised role, rejected"),
         ("answerable_kept", "answerable kept"),
-        ("answerable_ranked_kept", "answerable kept, gold passage ranked in the top 10"),
-        ("answerable_unranked_kept", "answerable kept, gold passage not ranked (ranking miss)"),
+        ("answerable_ranked_kept", "answerable kept, a gold fact in the top 5 without the floor"),
+        ("answerable_unranked_kept", "answerable kept, no gold fact in the top 5 (ranking miss)"),
     ):
         cells = []
         for prefix in ("", "default_floor."):
@@ -664,6 +676,24 @@ def render_notes(out: dict[str, Any], today: str) -> str:
                 n = int(fa.get(f"{prefix}{key}_{split}_n", 0))
                 cells.append("-" if v is None else f"{v * n:.0f} of {n}")
         lines.append(f"| {text} | " + " | ".join(cells) + " |")
+    rec_rows = [
+        "",
+        "Recall@5 by fact with the floor on, as a caller sees it with k=5 (passages below the floor "
+        "are removed, so passages from ranks 6 to 10 can move up), against the floor-off numbers "
+        "above. On dev the floor cannot lose a fact the ranking found, by construction; on test it can:",
+        "",
+        "| Kind | Dev, floor off | Dev, floor on | Test, floor off | Test, floor on |",
+        "|---|---|---|---|---|",
+    ]
+    for kind in (*ev.KINDS_WITH_GOLD, "overall"):
+        cells = []
+        for split in ("dev", "test"):
+            for variant in ("floor_off", "floor_on"):
+                v = fa.get(f"recall_at_5.{variant}.{split}.{kind}")
+                n = int(fa.get(f"recall_at_5.{variant}.{split}.{kind}_n", 0))
+                cells.append("-" if v is None else f"{v:.2f} (n={n})")
+        rec_rows.append(f"| {KIND_LABEL.get(kind, kind)} | " + " | ".join(cells) + " |")
+    lines += rec_rows
     lines += [
         "",
         "Per role calibration (dev questions used):",
