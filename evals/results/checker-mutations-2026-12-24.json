@@ -1,0 +1,26 @@
+{
+  "kind": "mutation",
+  "date": "2026-12-24",
+  "commit": "b6220ab",
+  "config_hash": "",
+  "model": null,
+  "driver": null,
+  "n": 40,
+  "command": "python evals/run_checker_mutations.py",
+  "payload": {
+    "good_total": 20,
+    "good_dropped": 0,
+    "altered_total": 20,
+    "altered_dropped": 16,
+    "non_negation_total": 16,
+    "non_negation_dropped": 16,
+    "negation_total": 4,
+    "negation_dropped": 0,
+    "failures": [
+      "mut-037 negation: kept, should have been dropped",
+      "mut-038 negation: kept, should have been dropped",
+      "mut-039 negation: kept, should have been dropped",
+      "mut-040 negation: kept, should have been dropped"
+    ]
+  }
+}
