@@ -1,0 +1,1441 @@
+{
+  "F-KB001-01": {
+    "doc_id": "KB-001",
+    "id": "F-KB001-01",
+    "page": null,
+    "section_path": [
+      "2 What the alarm means",
+      "2.2 Alarm threshold"
+    ],
+    "sentence": "The door-open alarm fires after 10 minutes of continuous door-open state on a reefer trailer."
+  },
+  "F-KB001-02": {
+    "doc_id": "KB-001",
+    "id": "F-KB001-02",
+    "page": null,
+    "section_path": [
+      "2 What the alarm means",
+      "2.1 Door state and alarm state"
+    ],
+    "sentence": "A door-open state is cleared only when the door sensor reports closed for a full reading cycle."
+  },
+  "F-KB001-03": {
+    "doc_id": "KB-001",
+    "id": "F-KB001-03",
+    "page": null,
+    "section_path": [
+      "3 First call checks"
+    ],
+    "sentence": "Ask whether the reefer unit is running before you open a ticket."
+  },
+  "F-KB001-04": {
+    "doc_id": "KB-001",
+    "id": "F-KB001-04",
+    "page": null,
+    "section_path": [
+      "4 Opening the ticket"
+    ],
+    "sentence": "Open the ticket in the Alarm Desk queue with the category Door State."
+  },
+  "F-KB001-05": {
+    "doc_id": "KB-001",
+    "id": "F-KB001-05",
+    "page": null,
+    "section_path": [
+      "5 Talking to the customer",
+      "5.1 Notification"
+    ],
+    "sentence": "This runbook does not set a customer notification time; notification follows the terms agreed with each customer."
+  },
+  "F-KB001-06": {
+    "doc_id": "KB-001",
+    "id": "F-KB001-06",
+    "page": null,
+    "section_path": [
+      "2 What the alarm means",
+      "2.3 What the alarm does not tell you"
+    ],
+    "sentence": "A door-open alarm says that a door may have been left open and does not say that the load has warmed up."
+  },
+  "F-KB002-01": {
+    "doc_id": "KB-002",
+    "id": "F-KB002-01",
+    "page": 2,
+    "section_path": [
+      "4 Alarm thresholds",
+      "4.1 Door-open alarm"
+    ],
+    "sentence": "The door-open alarm fires after 7 minutes of continuous door-open state on a reefer trailer."
+  },
+  "F-KB002-02": {
+    "doc_id": "KB-002",
+    "id": "F-KB002-02",
+    "page": 2,
+    "section_path": [
+      "4 Alarm thresholds",
+      "4.2 Acknowledgement"
+    ],
+    "sentence": "At Depot Nord the shift lead acknowledges a cold room alarm within 5 minutes."
+  },
+  "F-KB002-03": {
+    "doc_id": "KB-002",
+    "id": "F-KB002-03",
+    "page": 2,
+    "section_path": [
+      "4 Alarm thresholds",
+      "4.1 Door-open alarm"
+    ],
+    "sentence": "Dock staff treat a door-open state on a parked reefer trailer as an open item until the door sensor reports closed."
+  },
+  "F-KB002-04": {
+    "doc_id": "KB-002",
+    "id": "F-KB002-04",
+    "page": 3,
+    "section_path": [
+      "6 Records"
+    ],
+    "sentence": "The shift lead records every cold room alarm in the shift log before the end of the shift."
+  },
+  "F-KB002-05": {
+    "doc_id": "KB-002",
+    "id": "F-KB002-05",
+    "page": 3,
+    "section_path": [
+      "5 Actions on the dock",
+      "5.1 Door left open"
+    ],
+    "sentence": "Dock staff close a trailer door that has been left open and write the time in the shift log."
+  },
+  "F-KB002-06": {
+    "doc_id": "KB-002",
+    "id": "F-KB002-06",
+    "page": 1,
+    "section_path": [
+      "3 Alarm types",
+      "3.1 Cold room alarms"
+    ],
+    "sentence": "Cold room temperature bands are set by the depot facilities team and are posted on the cold room door."
+  },
+  "F-KB003-01": {
+    "doc_id": "KB-003",
+    "id": "F-KB003-01",
+    "page": 2,
+    "section_path": [
+      "5 What counts as an excursion",
+      "5.1 Definition"
+    ],
+    "sentence": "A temperature excursion is any period in which product temperature stays outside its limit for more than 20 minutes without a break."
+  },
+  "F-KB003-02": {
+    "doc_id": "KB-003",
+    "id": "F-KB003-02",
+    "page": 2,
+    "section_path": [
+      "5 What counts as an excursion",
+      "5.2 Alarms that are not excursions"
+    ],
+    "sentence": "A door-open alarm on its own is not an excursion, because the alarm reports the state of a door and not the temperature of the product."
+  },
+  "F-KB003-03": {
+    "doc_id": "KB-003",
+    "id": "F-KB003-03",
+    "page": 2,
+    "section_path": [
+      "5 What counts as an excursion",
+      "5.3 The excursion clock"
+    ],
+    "sentence": "The excursion clock starts when a load sensor first reads outside the product limit and stops when it reads inside the limit again."
+  },
+  "F-KB003-04": {
+    "doc_id": "KB-003",
+    "id": "F-KB003-04",
+    "page": 3,
+    "section_path": [
+      "7 Customer notification"
+    ],
+    "sentence": "The time within which a customer must be told about an excursion follows the customer's own agreed terms, and this procedure does not restate them."
+  },
+  "F-KB003-05": {
+    "doc_id": "KB-003",
+    "id": "F-KB003-05",
+    "page": 3,
+    "section_path": [
+      "8 Decision on the product"
+    ],
+    "sentence": "The quality team decides whether product is released, held or rejected after an excursion."
+  },
+  "F-KB003-06": {
+    "doc_id": "KB-003",
+    "id": "F-KB003-06",
+    "page": 2,
+    "section_path": [
+      "5 What counts as an excursion",
+      "5.4 Which sensor to use"
+    ],
+    "sentence": "Product temperature is taken from the load sensors and not from the return-air sensor."
+  },
+  "F-KB003-07": {
+    "doc_id": "KB-003",
+    "id": "F-KB003-07",
+    "page": 3,
+    "section_path": [
+      "9 Records"
+    ],
+    "sentence": "The shift lead files the excursion record before the end of the shift in which the excursion was confirmed."
+  },
+  "F-KB004-01": {
+    "doc_id": "KB-004",
+    "id": "F-KB004-01",
+    "page": 1,
+    "section_path": [
+      "4 What counts as an excursion",
+      "4.1 Definition"
+    ],
+    "sentence": "A temperature excursion is any period in which product temperature stays outside its limit for more than 30 minutes without a break."
+  },
+  "F-KB004-02": {
+    "doc_id": "KB-004",
+    "id": "F-KB004-02",
+    "page": 2,
+    "section_path": [
+      "5 Door alarms"
+    ],
+    "sentence": "Every door-open alarm is passed to the quality team, which decides whether the alarm is treated as an excursion."
+  },
+  "F-KB004-03": {
+    "doc_id": "KB-004",
+    "id": "F-KB004-03",
+    "page": 1,
+    "section_path": [
+      "4 What counts as an excursion",
+      "4.2 The excursion clock"
+    ],
+    "sentence": "The excursion clock starts when the return-air sensor first reads outside the product limit."
+  },
+  "F-KB004-04": {
+    "doc_id": "KB-004",
+    "id": "F-KB004-04",
+    "page": 2,
+    "section_path": [
+      "7 Customer notification"
+    ],
+    "sentence": "The shift lead tells the customer about a confirmed excursion in line with the customer's own agreed terms."
+  },
+  "F-KB005-01": {
+    "doc_id": "KB-005",
+    "id": "F-KB005-01",
+    "page": null,
+    "section_path": [
+      "3 How appointments work",
+      "3.1 Booking"
+    ],
+    "sentence": "Dock appointments are booked in the Dock Scheduler and each appointment is for one trailer at one dock door."
+  },
+  "F-KB005-02": {
+    "doc_id": "KB-005",
+    "id": "F-KB005-02",
+    "page": null,
+    "section_path": [
+      "3 How appointments work",
+      "3.2 Slot order"
+    ],
+    "sentence": "Reefer trailers are offered the earliest slots of the day so that cold loads wait less time at the dock."
+  },
+  "F-KB005-03": {
+    "doc_id": "KB-005",
+    "id": "F-KB005-03",
+    "page": null,
+    "section_path": [
+      "3 How appointments work",
+      "3.3 Changes and cancellations"
+    ],
+    "sentence": "A carrier changes an appointment in the Dock Scheduler and does not change it by telephone."
+  },
+  "F-KB005-04": {
+    "doc_id": "KB-005",
+    "id": "F-KB005-04",
+    "page": null,
+    "section_path": [
+      "5 Late arrivals"
+    ],
+    "sentence": "The dock coordinator decides whether a late trailer keeps its slot or is moved to the next free one."
+  },
+  "F-KB005-05": {
+    "doc_id": "KB-005",
+    "id": "F-KB005-05",
+    "page": null,
+    "section_path": [
+      "3 How appointments work",
+      "3.1 Booking"
+    ],
+    "sentence": "A booking made through the Booking API creates an appointment request that the dock coordinator must confirm."
+  },
+  "F-KB005-06": {
+    "doc_id": "KB-005",
+    "id": "F-KB005-06",
+    "page": null,
+    "section_path": [
+      "4 At the gate"
+    ],
+    "sentence": "Dwell time is the period from the moment a trailer is checked in at the gate to the moment it is checked out."
+  },
+  "F-KB006-01": {
+    "doc_id": "KB-006",
+    "id": "F-KB006-01",
+    "page": 1,
+    "section_path": [
+      "2 Before the trailer is loaded",
+      "2.3 Pre-cool"
+    ],
+    "sentence": "Pre-cool the trailer for 45 minutes before loading."
+  },
+  "F-KB006-02": {
+    "doc_id": "KB-006",
+    "id": "F-KB006-02",
+    "page": 2,
+    "section_path": [
+      "3 Sensors and doors"
+    ],
+    "sentence": "The driver must not leave the yard while a door sensor reports open."
+  },
+  "F-KB006-03": {
+    "doc_id": "KB-006",
+    "id": "F-KB006-03",
+    "page": 1,
+    "section_path": [
+      "2 Before the trailer is loaded",
+      "2.2 Reefer unit"
+    ],
+    "sentence": "Run the reefer unit self-test and write down any fault code that it shows."
+  },
+  "F-KB006-04": {
+    "doc_id": "KB-006",
+    "id": "F-KB006-04",
+    "page": 1,
+    "section_path": [
+      "2 Before the trailer is loaded",
+      "2.1 Walk-round"
+    ],
+    "sentence": "Check that every door seal is whole and that the door closes without force."
+  },
+  "F-KB006-05": {
+    "doc_id": "KB-006",
+    "id": "F-KB006-05",
+    "page": 2,
+    "section_path": [
+      "4 Records"
+    ],
+    "sentence": "The driver records the inspection in the driver app before the trailer is released for loading."
+  },
+  "F-KB007-01": {
+    "doc_id": "KB-007",
+    "id": "F-KB007-01",
+    "page": null,
+    "section_path": [
+      "3 How a match is found",
+      "3.2 Matching rules"
+    ],
+    "sentence": "A backhaul load may add at most 80 kilometres to the empty return route without approval from the network planner."
+  },
+  "F-KB007-02": {
+    "doc_id": "KB-007",
+    "id": "F-KB007-02",
+    "page": null,
+    "section_path": [
+      "3 How a match is found",
+      "3.3 Trailer and last cargo"
+    ],
+    "sentence": "A reefer trailer is matched only to a backhaul load that its last cargo allows, and the planner checks the wash record first."
+  },
+  "F-KB007-03": {
+    "doc_id": "KB-007",
+    "id": "F-KB007-03",
+    "page": null,
+    "section_path": [
+      "4 Confirming a match"
+    ],
+    "sentence": "The planner confirms a backhaul match before the outbound trailer is unloaded."
+  },
+  "F-KB007-04": {
+    "doc_id": "KB-007",
+    "id": "F-KB007-04",
+    "page": null,
+    "section_path": [
+      "1 Purpose"
+    ],
+    "sentence": "Empty running is the share of trailer distance driven with no load on board."
+  },
+  "F-KB007-05": {
+    "doc_id": "KB-007",
+    "id": "F-KB007-05",
+    "page": null,
+    "section_path": [
+      "10 What this guide does not cover"
+    ],
+    "sentence": "Kestrel does not carry air freight and does not offer customs brokerage, so loads that need either are declined at booking."
+  },
+  "F-KB008-01": {
+    "doc_id": "KB-008",
+    "id": "F-KB008-01",
+    "page": null,
+    "section_path": [
+      "2 The proof of delivery record"
+    ],
+    "sentence": "A proof of delivery record holds the recipient signature, the delivery time and at least one photo of the delivered pallets."
+  },
+  "F-KB008-02": {
+    "doc_id": "KB-008",
+    "id": "F-KB008-02",
+    "page": null,
+    "section_path": [
+      "2 The proof of delivery record"
+    ],
+    "sentence": "Support agents cannot change or delete a proof of delivery record."
+  },
+  "F-KB008-03": {
+    "doc_id": "KB-008",
+    "id": "F-KB008-03",
+    "page": null,
+    "section_path": [
+      "3 First checks"
+    ],
+    "sentence": "A dispute is logged against the consignment number and not against the customer account."
+  },
+  "F-KB008-04": {
+    "doc_id": "KB-008",
+    "id": "F-KB008-04",
+    "page": null,
+    "section_path": [
+      "3 First checks",
+      "3.1 Missing or unclear signature"
+    ],
+    "sentence": "If the signature is missing, the agent asks the driver for the handover sheet before asking the customer to wait."
+  },
+  "F-KB008-05": {
+    "doc_id": "KB-008",
+    "id": "F-KB008-05",
+    "page": null,
+    "section_path": [
+      "3 First checks"
+    ],
+    "sentence": "Before telling a customer that a photo can be sent, the agent checks that the photo still exists in the record."
+  },
+  "F-KB008-06": {
+    "doc_id": "KB-008",
+    "id": "F-KB008-06",
+    "page": null,
+    "section_path": [
+      "6 Closing a dispute"
+    ],
+    "sentence": "The agent marks a dispute as delivered, not proven or open and does not use any other status."
+  },
+  "F-KB009-01": {
+    "doc_id": "KB-009",
+    "id": "F-KB009-01",
+    "page": 2,
+    "section_path": [
+      "3 When to replace a sensor"
+    ],
+    "sentence": "Replace a load sensor when its reading differs from the reference probe by more than 1 degree after a repeat check."
+  },
+  "F-KB009-02": {
+    "doc_id": "KB-009",
+    "id": "F-KB009-02",
+    "page": 2,
+    "section_path": [
+      "5 Replacement steps",
+      "5.2 Fitting"
+    ],
+    "sentence": "A replaced sensor is paired to its trailer in Kestrel Fleet Telemetry before the trailer returns to service."
+  },
+  "F-KB009-03": {
+    "doc_id": "KB-009",
+    "id": "F-KB009-03",
+    "page": 2,
+    "section_path": [
+      "5 Replacement steps",
+      "5.1 Before fitting"
+    ],
+    "sentence": "Calibrate a new sensor against the reference probe in an ice bath before it is fitted."
+  },
+  "F-KB009-04": {
+    "doc_id": "KB-009",
+    "id": "F-KB009-04",
+    "page": 2,
+    "section_path": [
+      "5 Replacement steps",
+      "5.3 Records"
+    ],
+    "sentence": "Engineers record the sensor serial number, the reference probe serial number and the result in the sensor register."
+  },
+  "F-KB009-05": {
+    "doc_id": "KB-009",
+    "id": "F-KB009-05",
+    "page": 1,
+    "section_path": [
+      "2 Sensor types",
+      "2.3 Door sensors"
+    ],
+    "sentence": "The door sensor is a magnetic contact that reports open when the magnet moves away from the switch."
+  },
+  "F-KB009-06": {
+    "doc_id": "KB-009",
+    "id": "F-KB009-06",
+    "page": 2,
+    "section_path": [
+      "5 Replacement steps",
+      "5.1 Before fitting"
+    ],
+    "sentence": "The reference probe must carry a valid certificate from the metrology lab."
+  },
+  "F-KB010-01": {
+    "doc_id": "KB-010",
+    "id": "F-KB010-01",
+    "page": null,
+    "section_path": [
+      "2 The levels",
+      "2.3 On-call telemetry engineer"
+    ],
+    "sentence": "Escalate to the on-call telemetry engineer when the alarm list or the Telemetry API has stopped updating."
+  },
+  "F-KB010-02": {
+    "doc_id": "KB-010",
+    "id": "F-KB010-02",
+    "page": null,
+    "section_path": [
+      "2 The levels",
+      "2.4 Duty manager"
+    ],
+    "sentence": "Escalate to the duty manager when a load is at risk and the depot shift lead cannot be reached."
+  },
+  "F-KB010-03": {
+    "doc_id": "KB-010",
+    "id": "F-KB010-03",
+    "page": null,
+    "section_path": [
+      "3 How to escalate"
+    ],
+    "sentence": "Every escalation is made through the on-call page and never by a private message."
+  },
+  "F-KB010-04": {
+    "doc_id": "KB-010",
+    "id": "F-KB010-04",
+    "page": null,
+    "section_path": [
+      "4 After the page"
+    ],
+    "sentence": "The agent who escalates stays on the case until the next level has accepted it."
+  },
+  "F-KB010-05": {
+    "doc_id": "KB-010",
+    "id": "F-KB010-05",
+    "page": null,
+    "section_path": [
+      "3 How to escalate"
+    ],
+    "sentence": "An escalation note states the trailer or consignment, what was seen, what was tried and what is needed."
+  },
+  "F-KB011-01": {
+    "doc_id": "KB-011",
+    "id": "F-KB011-01",
+    "page": null,
+    "section_path": [
+      "4 Backup battery"
+    ],
+    "sentence": "The backup battery lasts 45 hours on a full charge and runs the cold room controls and the alarm board."
+  },
+  "F-KB011-02": {
+    "doc_id": "KB-011",
+    "id": "F-KB011-02",
+    "page": null,
+    "section_path": [
+      "5 Cold rooms",
+      "5.1 Alarms during a power failure"
+    ],
+    "sentence": "At Depot Sued the shift lead acknowledges a cold room alarm within 15 minutes."
+  },
+  "F-KB011-03": {
+    "doc_id": "KB-011",
+    "id": "F-KB011-03",
+    "page": null,
+    "section_path": [
+      "5 Cold rooms"
+    ],
+    "sentence": "During a power failure the cold room doors stay shut except for urgent moves approved by the shift lead."
+  },
+  "F-KB011-04": {
+    "doc_id": "KB-011",
+    "id": "F-KB011-04",
+    "page": null,
+    "section_path": [
+      "3 First actions"
+    ],
+    "sentence": "The shift lead calls the facilities duty contact as soon as mains power is lost to any cold room."
+  },
+  "F-KB011-05": {
+    "doc_id": "KB-011",
+    "id": "F-KB011-05",
+    "page": null,
+    "section_path": [
+      "6 Generator"
+    ],
+    "sentence": "The generator powers the cold rooms and the dock lights but does not power the dock levellers."
+  },
+  "F-KB011-06": {
+    "doc_id": "KB-011",
+    "id": "F-KB011-06",
+    "page": null,
+    "section_path": [
+      "7 Reefer trailers on the dock"
+    ],
+    "sentence": "Reefer trailers on shore power are moved to their own fuel supply when the dock loses power."
+  },
+  "F-KB012-01": {
+    "doc_id": "KB-012",
+    "id": "F-KB012-01",
+    "page": 1,
+    "section_path": [
+      "4 Excursion limit for pharma loads"
+    ],
+    "sentence": "For pharma loads an excursion starts after 10 minutes outside the product limit, which is stricter than the general rule in KB-003."
+  },
+  "F-KB012-02": {
+    "doc_id": "KB-012",
+    "id": "F-KB012-02",
+    "page": 1,
+    "section_path": [
+      "3 Booking and labelling"
+    ],
+    "sentence": "Pharma loads are booked with a limit band that is printed on the booking record and on the trailer label."
+  },
+  "F-KB012-03": {
+    "doc_id": "KB-012",
+    "id": "F-KB012-03",
+    "page": 1,
+    "section_path": [
+      "3 Booking and labelling"
+    ],
+    "sentence": "A pharma load carries a data logger that stays sealed until the consignee opens it."
+  },
+  "F-KB012-04": {
+    "doc_id": "KB-012",
+    "id": "F-KB012-04",
+    "page": 2,
+    "section_path": [
+      "7 After an excursion"
+    ],
+    "sentence": "The quality team must be called before any pharma load is moved off its trailer after an excursion."
+  },
+  "F-KB012-05": {
+    "doc_id": "KB-012",
+    "id": "F-KB012-05",
+    "page": 1,
+    "section_path": [
+      "4 Excursion limit for pharma loads"
+    ],
+    "sentence": "The limit is shorter because the shipper's quality agreement allows pharma product only a brief time outside its band."
+  },
+  "F-KB013-01": {
+    "doc_id": "KB-013",
+    "id": "F-KB013-01",
+    "page": null,
+    "section_path": [
+      "2 The peak"
+    ],
+    "sentence": "The holiday peak runs from 2024-11-25 to 2025-01-05."
+  },
+  "F-KB013-02": {
+    "doc_id": "KB-013",
+    "id": "F-KB013-02",
+    "page": null,
+    "section_path": [
+      "3 Extra capacity",
+      "3.1 Trailers"
+    ],
+    "sentence": "Kestrel hires 40 partner reefer trailers for the holiday peak."
+  },
+  "F-KB013-03": {
+    "doc_id": "KB-013",
+    "id": "F-KB013-03",
+    "page": null,
+    "section_path": [
+      "3 Extra capacity",
+      "3.2 Dock waves"
+    ],
+    "sentence": "Each depot adds an evening dock wave during the holiday peak."
+  },
+  "F-KB013-04": {
+    "doc_id": "KB-013",
+    "id": "F-KB013-04",
+    "page": null,
+    "section_path": [
+      "3 Extra capacity",
+      "3.3 Staffing"
+    ],
+    "sentence": "Annual leave is not approved for dock staff during the holiday peak, apart from agreed exceptions."
+  },
+  "F-KB013-05": {
+    "doc_id": "KB-013",
+    "id": "F-KB013-05",
+    "page": null,
+    "section_path": [
+      "4 Review during the peak"
+    ],
+    "sentence": "The depot operations manager reviews capacity against bookings every Monday during the holiday peak."
+  },
+  "F-KB014-01": {
+    "doc_id": "KB-014",
+    "id": "F-KB014-01",
+    "page": 2,
+    "section_path": [
+      "5 Retention periods",
+      "5.1 Delivery records"
+    ],
+    "sentence": "Proof-of-delivery photos are kept for 180 days after the delivery date."
+  },
+  "F-KB014-02": {
+    "doc_id": "KB-014",
+    "id": "F-KB014-02",
+    "page": 2,
+    "section_path": [
+      "5 Retention periods",
+      "5.2 Cold chain records"
+    ],
+    "sentence": "Temperature records for a load are kept for 3 years after the delivery date."
+  },
+  "F-KB014-03": {
+    "doc_id": "KB-014",
+    "id": "F-KB014-03",
+    "page": 2,
+    "section_path": [
+      "5 Retention periods",
+      "5.3 Booking records"
+    ],
+    "sentence": "Booking records are kept for 7 years after the booking is closed."
+  },
+  "F-KB014-04": {
+    "doc_id": "KB-014",
+    "id": "F-KB014-04",
+    "page": 3,
+    "section_path": [
+      "9 Legal holds"
+    ],
+    "sentence": "A legal hold placed by the compliance office stops deletion until the hold is lifted."
+  },
+  "F-KB014-05": {
+    "doc_id": "KB-014",
+    "id": "F-KB014-05",
+    "page": 3,
+    "section_path": [
+      "8 Deletion"
+    ],
+    "sentence": "Deletion runs at the end of each quarter and the records team signs the deletion report."
+  },
+  "F-KB014-06": {
+    "doc_id": "KB-014",
+    "id": "F-KB014-06",
+    "page": 2,
+    "section_path": [
+      "5 Retention periods"
+    ],
+    "sentence": "A retention period runs from the delivery date unless the list below states a different start."
+  },
+  "F-KB015-01": {
+    "doc_id": "KB-015",
+    "id": "F-KB015-01",
+    "page": 1,
+    "section_path": [
+      "3 Retention periods",
+      "3.1 Delivery records"
+    ],
+    "sentence": "Proof-of-delivery photos are kept for 365 days after the delivery date."
+  },
+  "F-KB015-02": {
+    "doc_id": "KB-015",
+    "id": "F-KB015-02",
+    "page": 1,
+    "section_path": [
+      "3 Retention periods",
+      "3.2 Cold chain records"
+    ],
+    "sentence": "Temperature records for a load are kept for 2 years after the delivery date."
+  },
+  "F-KB015-03": {
+    "doc_id": "KB-015",
+    "id": "F-KB015-03",
+    "page": 2,
+    "section_path": [
+      "3 Retention periods",
+      "3.3 Booking records"
+    ],
+    "sentence": "Booking records are kept for 5 years after the booking is closed."
+  },
+  "F-KB015-04": {
+    "doc_id": "KB-015",
+    "id": "F-KB015-04",
+    "page": 2,
+    "section_path": [
+      "7 Review"
+    ],
+    "sentence": "The records team reviews every retention period once a year."
+  },
+  "F-KB016-01": {
+    "doc_id": "KB-016",
+    "id": "F-KB016-01",
+    "page": null,
+    "section_path": [
+      "5 Records agents use",
+      "5.1 Delivery photos"
+    ],
+    "sentence": "Proof-of-delivery photos are kept for 90 days after the delivery date."
+  },
+  "F-KB016-02": {
+    "doc_id": "KB-016",
+    "id": "F-KB016-02",
+    "page": null,
+    "section_path": [
+      "2 What agents may look at"
+    ],
+    "sentence": "Support agents may read a customer's booking and alarm history but may not export it."
+  },
+  "F-KB016-03": {
+    "doc_id": "KB-016",
+    "id": "F-KB016-03",
+    "page": null,
+    "section_path": [
+      "3 What agents may share"
+    ],
+    "sentence": "Customer contact details are shared only with the carrier or depot that is handling the load."
+  },
+  "F-KB016-04": {
+    "doc_id": "KB-016",
+    "id": "F-KB016-04",
+    "page": null,
+    "section_path": [
+      "4 Requests about a customer's own data"
+    ],
+    "sentence": "A customer who asks to see the data held about them is referred to the compliance office on the same working day."
+  },
+  "F-KB016-05": {
+    "doc_id": "KB-016",
+    "id": "F-KB016-05",
+    "page": null,
+    "section_path": [
+      "5 Records agents use",
+      "5.2 Call recordings"
+    ],
+    "sentence": "Call recordings are kept for 30 days and are used only for quality review."
+  },
+  "F-KB017-01": {
+    "doc_id": "KB-017",
+    "id": "F-KB017-01",
+    "page": 1,
+    "section_path": [
+      "3 Principles"
+    ],
+    "sentence": "A vendor account is created only for a named person, never for a shared mailbox."
+  },
+  "F-KB017-02": {
+    "doc_id": "KB-017",
+    "id": "F-KB017-02",
+    "page": 3,
+    "section_path": [
+      "6 Working inside Kestrel systems"
+    ],
+    "sentence": "Vendor staff reach Kestrel systems only through the vendor gateway, with a second factor."
+  },
+  "F-KB017-03": {
+    "doc_id": "KB-017",
+    "id": "F-KB017-03",
+    "page": 4,
+    "section_path": [
+      "8 Review and removal"
+    ],
+    "sentence": "The sponsor must remove a vendor account on the day the contract work ends."
+  },
+  "F-KB018-01": {
+    "doc_id": "KB-018",
+    "id": "F-KB018-01",
+    "page": null,
+    "section_path": [
+      "4 Reading results"
+    ],
+    "sentence": "A reading request returns at most 500 readings in one response."
+  },
+  "F-KB018-02": {
+    "doc_id": "KB-018",
+    "id": "F-KB018-02",
+    "page": null,
+    "section_path": [
+      "4 Reading results"
+    ],
+    "sentence": "The field temp_c holds the air temperature in degrees Celsius measured at the return-air probe."
+  },
+  "F-KB018-03": {
+    "doc_id": "KB-018",
+    "id": "F-KB018-03",
+    "page": null,
+    "section_path": [
+      "4 Reading results"
+    ],
+    "sentence": "A reading is marked stale when the trailer has not reported for more than 20 minutes."
+  },
+  "F-KB018-04": {
+    "doc_id": "KB-018",
+    "id": "F-KB018-04",
+    "page": null,
+    "section_path": [
+      "8 Rate limits"
+    ],
+    "sentence": "Telemetry API v2 allows 300 requests per minute for each API key."
+  },
+  "F-KB018-05": {
+    "doc_id": "KB-018",
+    "id": "F-KB018-05",
+    "page": null,
+    "section_path": [
+      "9 Version lifecycle"
+    ],
+    "sentence": "Telemetry API v1 will stop on 2025-09-30."
+  },
+  "F-KB019-01": {
+    "doc_id": "KB-019",
+    "id": "F-KB019-01",
+    "page": null,
+    "section_path": [
+      "1 Status of this reference"
+    ],
+    "sentence": "Version 1 is deprecated and its sunset date is 2025-09-30."
+  },
+  "F-KB019-02": {
+    "doc_id": "KB-019",
+    "id": "F-KB019-02",
+    "page": null,
+    "section_path": [
+      "5 Reading results"
+    ],
+    "sentence": "A response returns at most 100 readings."
+  },
+  "F-KB019-03": {
+    "doc_id": "KB-019",
+    "id": "F-KB019-03",
+    "page": null,
+    "section_path": [
+      "8 Rate limits"
+    ],
+    "sentence": "Telemetry API v1 allows 60 requests per minute for each API key."
+  },
+  "F-KB019-04": {
+    "doc_id": "KB-019",
+    "id": "F-KB019-04",
+    "page": null,
+    "section_path": [
+      "10 Moving to version 2"
+    ],
+    "sentence": "Version 2 uses different field names, returns readings newest first and pages with a cursor."
+  },
+  "F-KB020-01": {
+    "doc_id": "KB-020",
+    "id": "F-KB020-01",
+    "page": null,
+    "section_path": [
+      "2 What a booking is"
+    ],
+    "sentence": "A booking holds one dock slot for one truck and one load type."
+  },
+  "F-KB020-02": {
+    "doc_id": "KB-020",
+    "id": "F-KB020-02",
+    "page": null,
+    "section_path": [
+      "6 Creating a booking"
+    ],
+    "sentence": "A booking request for a slot that is already taken is refused with code E2101."
+  },
+  "F-KB020-03": {
+    "doc_id": "KB-020",
+    "id": "F-KB020-03",
+    "page": null,
+    "section_path": [
+      "9 Cancelling a booking"
+    ],
+    "sentence": "A booking in the state confirmed can be cancelled by the carrier until the truck is checked in at the gate."
+  },
+  "F-KB020-04": {
+    "doc_id": "KB-020",
+    "id": "F-KB020-04",
+    "page": null,
+    "section_path": [
+      "10 Rate limits and the Telemetry API"
+    ],
+    "sentence": "The Booking API has its own limit of 120 requests per minute for each API key, separate from the Telemetry API v2 limit stated in KB-018."
+  },
+  "F-KB021-01": {
+    "doc_id": "KB-021",
+    "id": "F-KB021-01",
+    "page": null,
+    "section_path": [
+      "4 Delivery format"
+    ],
+    "sentence": "Every webhook carries an event_id that stays the same across redeliveries."
+  },
+  "F-KB021-02": {
+    "doc_id": "KB-021",
+    "id": "F-KB021-02",
+    "page": null,
+    "section_path": [
+      "6 Checking the signature"
+    ],
+    "sentence": "The header X-Kestrel-Signature holds an HMAC of the raw request body, made with the shared secret of the endpoint."
+  },
+  "F-KB021-03": {
+    "doc_id": "KB-021",
+    "id": "F-KB021-03",
+    "page": null,
+    "section_path": [
+      "7 What counts as success"
+    ],
+    "sentence": "A delivery counts as successful only when the receiver answers with a status in the 200 range within 10 seconds."
+  },
+  "F-KB021-04": {
+    "doc_id": "KB-021",
+    "id": "F-KB021-04",
+    "page": null,
+    "section_path": [
+      "10 Failed deliveries and paused endpoints"
+    ],
+    "sentence": "An endpoint that keeps failing is paused and shown as suspended in the partner console."
+  },
+  "F-KB022-01": {
+    "doc_id": "KB-022",
+    "id": "F-KB022-01",
+    "page": null,
+    "section_path": [
+      "1 How to read an error"
+    ],
+    "sentence": "Codes that start with E1 are about the token."
+  },
+  "F-KB022-02": {
+    "doc_id": "KB-022",
+    "id": "F-KB022-02",
+    "page": null,
+    "section_path": [
+      "4 Request codes"
+    ],
+    "sentence": "A code E2002 or E2003 is also returned when the object exists but the key may not see it."
+  },
+  "F-KB022-03": {
+    "doc_id": "KB-022",
+    "id": "F-KB022-03",
+    "page": null,
+    "section_path": [
+      "11 When to contact the team"
+    ],
+    "sentence": "Give the team the code, the time of the request in UTC and the booking_id or trailer_id that was involved."
+  },
+  "F-KB023-01": {
+    "doc_id": "KB-023",
+    "id": "F-KB023-01",
+    "page": null,
+    "section_path": [
+      "2 Getting a token"
+    ],
+    "sentence": "The client secret is shown once when the client is created."
+  },
+  "F-KB023-02": {
+    "doc_id": "KB-023",
+    "id": "F-KB023-02",
+    "page": null,
+    "section_path": [
+      "5 Token lifetime"
+    ],
+    "sentence": "Access tokens last 30 minutes and cannot be extended."
+  },
+  "F-KB023-03": {
+    "doc_id": "KB-023",
+    "id": "F-KB023-03",
+    "page": null,
+    "section_path": [
+      "5 Token lifetime"
+    ],
+    "sentence": "Refresh tokens last 14 days and can be used once."
+  },
+  "F-KB023-04": {
+    "doc_id": "KB-023",
+    "id": "F-KB023-04",
+    "page": null,
+    "section_path": [
+      "6 Scopes"
+    ],
+    "sentence": "The scope webhooks:manage is needed to create or delete a webhook endpoint."
+  },
+  "F-KB024-01": {
+    "doc_id": "KB-024",
+    "id": "F-KB024-01",
+    "page": null,
+    "section_path": [
+      "2 Telemetry API v1 retirement"
+    ],
+    "sentence": "Telemetry API v1 stops on 2025-12-31."
+  },
+  "F-KB024-02": {
+    "doc_id": "KB-024",
+    "id": "F-KB024-02",
+    "page": null,
+    "section_path": [
+      "5 Booking API changes"
+    ],
+    "sentence": "The Booking API now accepts a priority flag on new bookings."
+  },
+  "F-KB024-03": {
+    "doc_id": "KB-024",
+    "id": "F-KB024-03",
+    "page": null,
+    "section_path": [
+      "6 Dock Scheduler changes"
+    ],
+    "sentence": "The Dock Scheduler now shows the carrier name beside every booked slot."
+  },
+  "F-KB024-04": {
+    "doc_id": "KB-024",
+    "id": "F-KB024-04",
+    "page": null,
+    "section_path": [
+      "9 Gateway software"
+    ],
+    "sentence": "Gateway software 4.2 adds a local buffer that holds readings while a trailer is out of coverage."
+  },
+  "F-KB025-01": {
+    "doc_id": "KB-025",
+    "id": "F-KB025-01",
+    "page": null,
+    "section_path": [
+      "5 Technician bands"
+    ],
+    "sentence": "Band T3: range 47,000 to 57,000 EUR a year, midpoint 52,000 EUR."
+  },
+  "F-KB025-02": {
+    "doc_id": "KB-025",
+    "id": "F-KB025-02",
+    "page": null,
+    "section_path": [
+      "6 Supervisor and manager bands"
+    ],
+    "sentence": "Band M2: range 68,000 to 82,000 EUR a year, midpoint 75,000 EUR."
+  },
+  "F-KB025-03": {
+    "doc_id": "KB-025",
+    "id": "F-KB025-03",
+    "page": null,
+    "section_path": [
+      "9 Setting pay for a new hire"
+    ],
+    "sentence": "A new hire may be offered no more than the midpoint of the band without approval from the People Operations director."
+  },
+  "F-KB025-04": {
+    "doc_id": "KB-025",
+    "id": "F-KB025-04",
+    "page": null,
+    "section_path": [
+      "10 Yearly pay review"
+    ],
+    "sentence": "The merit budget for FY25 is 3.5 percent of base pay for each depot team."
+  },
+  "F-KB025-05": {
+    "doc_id": "KB-025",
+    "id": "F-KB025-05",
+    "page": null,
+    "section_path": [
+      "11 Allowances"
+    ],
+    "sentence": "Night shift work carries an allowance of 12 percent of base pay for the hours worked between 22:00 and 06:00."
+  },
+  "F-KB026-01": {
+    "doc_id": "KB-026",
+    "id": "F-KB026-01",
+    "page": null,
+    "section_path": [
+      "4 Rating scale and distribution"
+    ],
+    "sentence": "Rating 3, meets expectations, was confirmed as the expected rating for most staff."
+  },
+  "F-KB026-02": {
+    "doc_id": "KB-026",
+    "id": "F-KB026-02",
+    "page": null,
+    "section_path": [
+      "4 Rating scale and distribution"
+    ],
+    "sentence": "The panel agreed to limit the top rating to 12 percent of each depot team."
+  },
+  "F-KB026-03": {
+    "doc_id": "KB-026",
+    "id": "F-KB026-03",
+    "page": null,
+    "section_path": [
+      "5 Cases discussed"
+    ],
+    "sentence": "Case B: a technician at Depot Sued was proposed for grade T3."
+  },
+  "F-KB026-04": {
+    "doc_id": "KB-026",
+    "id": "F-KB026-04",
+    "page": null,
+    "section_path": [
+      "6 Patterns the panel noticed"
+    ],
+    "sentence": "Ratings for night shift staff were on average lower than ratings for day shift staff, although their task lists were the same."
+  },
+  "F-KB027-01": {
+    "doc_id": "KB-027",
+    "id": "F-KB027-01",
+    "page": 1,
+    "section_path": [
+      "1 Summary"
+    ],
+    "sentence": "The exposed token was usable for nine days before it was found."
+  },
+  "F-KB027-02": {
+    "doc_id": "KB-027",
+    "id": "F-KB027-02",
+    "page": 1,
+    "section_path": [
+      "2 Impact"
+    ],
+    "sentence": "No customer readings were changed, and the token gave read access to the gateway status endpoint only."
+  },
+  "F-KB027-03": {
+    "doc_id": "KB-027",
+    "id": "F-KB027-03",
+    "page": 2,
+    "section_path": [
+      "5 Root cause"
+    ],
+    "sentence": "The root cause was a gateway service token that had been committed to a build script in the telemetry-gateway repository and was never rotated after the contractor handover."
+  },
+  "F-KB027-04": {
+    "doc_id": "KB-027",
+    "id": "F-KB027-04",
+    "page": 2,
+    "section_path": [
+      "7 Detection"
+    ],
+    "sentence": "An outside researcher reported the leaked secret through the public security mailbox."
+  },
+  "F-KB027-05": {
+    "doc_id": "KB-027",
+    "id": "F-KB027-05",
+    "page": 3,
+    "section_path": [
+      "12 Actions taken"
+    ],
+    "sentence": "The gateway token has been replaced and build scripts now read secrets from the vault at run time."
+  },
+  "F-KB028-01": {
+    "doc_id": "KB-028",
+    "id": "F-KB028-01",
+    "page": 1,
+    "section_path": [
+      "4 Findings"
+    ],
+    "sentence": "Finding AF-Q2-01 is rated high: two depots kept gateway firmware images on a shared drive without access logging."
+  },
+  "F-KB028-02": {
+    "doc_id": "KB-028",
+    "id": "F-KB028-02",
+    "page": 1,
+    "section_path": [
+      "4 Findings"
+    ],
+    "sentence": "Finding AF-Q2-02 is rated medium: the list of active vendor accounts did not match the list of active contracts."
+  },
+  "F-KB028-03": {
+    "doc_id": "KB-028",
+    "id": "F-KB028-03",
+    "page": 2,
+    "section_path": [
+      "4 Findings"
+    ],
+    "sentence": "Finding AF-Q2-03 is rated low: three depot door sensors were found with the default installer password still set."
+  },
+  "F-KB028-04": {
+    "doc_id": "KB-028",
+    "id": "F-KB028-04",
+    "page": 2,
+    "section_path": [
+      "7 Management response"
+    ],
+    "sentence": "The closing date for the high rated finding is 2025-10-31, and the other findings are due by the end of the year."
+  },
+  "F-KB029-01": {
+    "doc_id": "KB-029",
+    "id": "F-KB029-01",
+    "page": null,
+    "section_path": [
+      "4 Excursion notification"
+    ],
+    "sentence": "Kestrel must notify the customer's duty contact within 45 minutes of a confirmed excursion."
+  },
+  "F-KB029-02": {
+    "doc_id": "KB-029",
+    "id": "F-KB029-02",
+    "page": null,
+    "section_path": [
+      "4 Excursion notification"
+    ],
+    "sentence": "A load that has had a confirmed excursion is held at the depot until the customer's duty contact decides whether to accept it."
+  },
+  "F-KB029-03": {
+    "doc_id": "KB-029",
+    "id": "F-KB029-03",
+    "page": null,
+    "section_path": [
+      "5 Temperature range and records"
+    ],
+    "sentence": "Kestrel delivers the full temperature log of a load to the customer within 24 hours of delivery."
+  },
+  "F-KB029-04": {
+    "doc_id": "KB-029",
+    "id": "F-KB029-04",
+    "page": null,
+    "section_path": [
+      "8 Audit rights"
+    ],
+    "sentence": "The customer may audit Kestrel's cold chain records for its own loads once a year with 10 working days' notice."
+  },
+  "F-KB029-05": {
+    "doc_id": "KB-029",
+    "id": "F-KB029-05",
+    "page": null,
+    "section_path": [
+      "9 Ending the agreement"
+    ],
+    "sentence": "Either party may end the agreement with 90 days' written notice."
+  },
+  "F-KB030-01": {
+    "doc_id": "KB-030",
+    "id": "F-KB030-01",
+    "page": 2,
+    "section_path": [
+      "5 Secrets and keys"
+    ],
+    "sentence": "SC-04 | Secret storage | Gateway service tokens are stored in the vault and never in source code or build scripts."
+  },
+  "F-KB030-02": {
+    "doc_id": "KB-030",
+    "id": "F-KB030-02",
+    "page": 2,
+    "section_path": [
+      "5 Secrets and keys"
+    ],
+    "sentence": "SC-05 | Token rotation | Gateway service tokens are rotated every 90 days."
+  },
+  "F-KB030-03": {
+    "doc_id": "KB-030",
+    "id": "F-KB030-03",
+    "page": 2,
+    "section_path": [
+      "6 Data protection"
+    ],
+    "sentence": "SC-07 | Telemetry backup | Telemetry history is backed up each night and a restore test is run each quarter."
+  },
+  "F-KB030-04": {
+    "doc_id": "KB-030",
+    "id": "F-KB030-04",
+    "page": 3,
+    "section_path": [
+      "7 Customer data and incidents"
+    ],
+    "sentence": "SC-09 | Bulk export | A customer data export of more than 10,000 readings needs written approval from a compliance officer."
+  },
+  "F-KB030-05": {
+    "doc_id": "KB-030",
+    "id": "F-KB030-05",
+    "page": 3,
+    "section_path": [
+      "10 Controls with known gaps"
+    ],
+    "sentence": "Control SC-08 is in place at all depots, but the network diagram for Depot Sued is out of date."
+  },
+  "F-KB031-01": {
+    "doc_id": "KB-031",
+    "id": "F-KB031-01",
+    "page": null,
+    "section_path": [
+      "2 What was delivered"
+    ],
+    "sentence": "A Chillbox gateway can pair with up to 8 probes."
+  },
+  "F-KB031-02": {
+    "doc_id": "KB-031",
+    "id": "F-KB031-02",
+    "page": null,
+    "section_path": [
+      "5 Reporting"
+    ],
+    "sentence": "The probe reports a reading every 60 seconds while the trailer is moving."
+  },
+  "F-KB031-03": {
+    "doc_id": "KB-031",
+    "id": "F-KB031-03",
+    "page": null,
+    "section_path": [
+      "6 Battery"
+    ],
+    "sentence": "Chillbox batteries are rated for 18 months of normal reporting."
+  },
+  "F-KB031-04": {
+    "doc_id": "KB-031",
+    "id": "F-KB031-04",
+    "page": null,
+    "section_path": [
+      "6 Battery"
+    ],
+    "sentence": "A blinking amber light on the probe means the battery is low."
+  },
+  "F-KB031-05": {
+    "doc_id": "KB-031",
+    "id": "F-KB031-05",
+    "page": null,
+    "section_path": [
+      "7 Excursion alert limit"
+    ],
+    "sentence": "The Chillbox probe does not decide when an excursion has happened."
+  },
+  "F-KB032-01": {
+    "doc_id": "KB-032",
+    "id": "F-KB032-01",
+    "page": null,
+    "section_path": [
+      "2 Arriving at the depot"
+    ],
+    "sentence": "Visitors must sign in at the gate office and wear a visitor badge while on the yard."
+  },
+  "F-KB032-02": {
+    "doc_id": "KB-032",
+    "id": "F-KB032-02",
+    "page": null,
+    "section_path": [
+      "4 Food, washing and rest"
+    ],
+    "sentence": "The canteen is open from 05:00 to 22:00 every day except on public holidays."
+  },
+  "F-KB032-03": {
+    "doc_id": "KB-032",
+    "id": "F-KB032-03",
+    "page": null,
+    "section_path": [
+      "5 Lockers and lost property"
+    ],
+    "sentence": "Lost property is kept at the gate office for 30 days."
+  },
+  "F-KB032-04": {
+    "doc_id": "KB-032",
+    "id": "F-KB032-04",
+    "page": null,
+    "section_path": [
+      "8 Pay grades overview"
+    ],
+    "sentence": "The families are Operator, Technician, Supervisor and Manager."
+  }
+}

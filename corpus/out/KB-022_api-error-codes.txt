@@ -1,0 +1,81 @@
+Kestrel Cold Logistics is an invented company. Synthetic data.
+
+Doc ID: KB-022
+Title: API Error Codes
+Family: API error codes
+Version: 2.2
+Status: current
+Effective from: 2025-03-10
+Effective to: 
+Owner: Customer Integration team
+Review due: 2026-03-31
+Supersedes: 
+Superseded by: 
+Access groups: public
+
+API ERROR CODES
+
+1 How to read an error
+
+Every error response from the Kestrel APIs has two parts, a code and a message. The code starts with the letter E and four digits. The message is for people and can change in wording. Programs should look at the code only. The first digit of the code tells you where the problem is.
+
+Codes that start with E1 are about the token. Codes that start with E2 are about the content of the request. Codes that start with E3 are about limits and delivery. Codes that start with E5 are problems on the Kestrel side.
+
+2 Parts of an error answer
+
+A typical error answer has the fields code, message and request_id. The request_id is a short string that identifies the call in the gateway log. Customers should quote it when they contact the team, because it lets an engineer find the call without searching by time.
+
+3 Token codes
+
+- E1001: no token was sent. Add the Authorization header and try again.
+- E1002: the token has expired. Ask for a new token and send the request again.
+- E1003: the token is valid but does not have the scope this path needs. Ask the account owner for a wider scope.
+
+E1002 and E1003 are often confused. E1002 is about time: the token was good once and is not any more. E1003 is about permission: the token is good now but is not wide enough. The fix is different in each case, so read the code and not only the HTTP status.
+
+4 Request codes
+
+- E2001: the body is not valid JSON or a required field is missing.
+- E2002: the trailer_id does not match any trailer that the key can see.
+- E2003: the booking_id does not match any booking that the key can see.
+- E2101: the dock slot that was asked for is already taken. The answer lists the next free slots at the same depot.
+- E2102: the pallet count is more than the dock can lift in one slot.
+
+A code E2002 or E2003 is also returned when the object exists but the key may not see it. The answer is the same in both cases on purpose, so a caller cannot learn which objects exist.
+
+5 Limit codes
+
+- E3001: too many requests. The HTTP status is 429. Wait for the time in the Retry-After header, or one full minute if the header is missing.
+- E3002: the endpoint that should receive a webhook could not be reached.
+- E3003: the endpoint answered with an error status or took too long to answer.
+- E3004: the endpoint is suspended because earlier deliveries failed.
+
+6 Webhook codes
+
+Codes E3002, E3003 and E3004 appear in the partner console next to a failed webhook delivery. They tell the customer which part of the delivery went wrong: the address could not be reached, the receiver answered badly or too slowly, or the endpoint has been paused. The console shows the status the receiver returned, which is usually enough to find the cause.
+
+7 Retryable codes
+
+Some errors are worth trying again and some are not. A call that failed with a code in the E1 or E2 range will fail in the same way if it is repeated unchanged, so fix the call first. A call that failed with E3001 or a code in the E5 range may work later. Repeat such a call after a short wait, and make the wait longer each time.
+
+8 Server codes
+
+- E5001: Kestrel had an internal problem. The request was not processed.
+- E5002: a service behind the API did not answer in time. The request may or may not have been processed. Check before sending a booking again.
+- E5003: the API is down for planned maintenance. The message names the end time.
+
+9 Handling errors in client code
+
+Client code should keep a list of the codes it knows and treat any other code by its first digit. An unknown code that starts with E2 is a problem with the request, and the client should log it and stop. An unknown code that starts with E5 is a problem on the Kestrel side, and the client can wait and try later.
+
+New codes are added at the end of their group, and a code is never reused for a different problem. A code that is no longer sent is marked as retired and stays on this page. The Telemetry API v1 does not use these codes and answers with plain text messages.
+
+10 HTTP status and code
+
+The HTTP status gives the same hint in a coarser form. Status 401 goes with E1001 and E1002. Status 403 goes with E1003. Status 400 and 404 go with the E2 codes. Status 429 goes with E3001. Status 500, 502 and 503 go with the E5 codes.
+
+11 When to contact the team
+
+Customers should contact the Customer Integration team when an E5 code keeps coming back for more than an hour, or when a code appears that is not on this page. Give the team the code, the time of the request in UTC and the booking_id or trailer_id that was involved. Do not send tokens or secrets in the message.
+
+Archive ref: qk888adb3f5e. Check the document library for the current version before acting on this page.

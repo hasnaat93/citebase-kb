@@ -1,0 +1,89 @@
+Kestrel Cold Logistics is an invented company. Synthetic data.
+
+Doc ID: KB-024
+Title: Release Notes 2025.3
+Family: Kestrel release notes
+Version: 2025.3
+Status: current
+Effective from: 2025-07-14
+Effective to: 
+Owner: Release Management
+Review due: 2026-07-14
+Supersedes: 
+Superseded by: 
+Access groups: public
+
+RELEASE NOTES 2025.3
+
+1 Summary
+
+Release 2025.3 went live on 2025-07-14. It changes the Telemetry API, the Booking API, the Dock Scheduler and the gateway software that runs in the depots. Most changes are small. Read the section on the Telemetry API retirement before you plan work for the autumn.
+
+2 Telemetry API v1 retirement
+
+Telemetry API v1 is deprecated and every caller must move to v2. Telemetry API v1 stops on 2025-12-31. After that date a v1 request is refused.
+
+3 Telemetry API changes
+
+The alarm list can now be filtered by depot and by state. Alarm items carry the time the alarm started. The reading list returns a stale flag for trailers that stopped reporting. Dashboards that showed old values without a warning should use the flag.
+
+4 Dashboards and the yard view
+
+The yard view now groups trailers by depot and can be filtered by load type. A trailer with an open alarm is drawn with a bold outline, so that it can be told apart without relying on colour. The list view can be sorted by the time since the last report, which helps when a depot wants to find the trailers that have gone quiet.
+
+The temperature chart on the trailer page now shows the setpoint as a dashed line next to the measured values. Planners asked for this because a reading that looks high is often normal for a trailer that has just been loaded and is still pulling down to its setpoint.
+
+5 Booking API changes
+
+The Booking API now accepts a priority flag on new bookings. A booking with the flag set is shown at the top of the planner queue in the depot. The flag does not change the slot the dock gives to the truck.
+
+Cancelling a booking through the API now returns the cancelled booking in the response body. Earlier releases returned an empty body, which made it hard for client tools to confirm what was cancelled.
+
+6 Dock Scheduler changes
+
+The Dock Scheduler now shows the carrier name beside every booked slot. Planners asked for this because several carriers use similar trailer numbers. The slot colour still shows the load type.
+
+The day view loads faster for depots with many docks. The week view is unchanged. Printing a day view now fits on one sheet in landscape layout.
+
+7 Partner console
+
+The partner console has a new button that sends a test event to a webhook endpoint. The test event is signed in the same way as a real event. The list of recent deliveries now shows the time the receiver took to answer, which makes slow receivers easier to find.
+
+The client list shows the date a client secret was last replaced. Account owners asked for this so that they could see at a glance which clients had old secrets.
+
+8 Driver messages
+
+Drivers who have opted in now receive a text message when the dock is ready for their truck. The message contains the depot name, the dock number and the booking reference. Drivers who have not opted in see no change. The opt-in is set by the carrier in the Booking API or by the depot desk on request.
+
+9 Gateway software
+
+Gateway software 4.2 adds a local buffer that holds readings while a trailer is out of coverage. When the trailer reconnects, the buffered readings are sent in order and keep their original recording times. Before this release a gap in coverage left a gap in the chart.
+
+Gateway keys are renewed as part of routine key rotation. Customers and depot staff do not need to take any action for this release.
+
+10 Maintenance for this release
+
+The Booking API was unavailable for about twenty minutes on the night of 2025-07-13 while the new version was started. Callers received code E5003 during that time, as described in API Error Codes. The Telemetry API stayed available throughout. The Dock Scheduler was switched to read-only mode for the same period, so planners could look at the day view but not change it.
+
+11 Documentation
+
+The reference pages for the Telemetry API and the Booking API were reorganised so that each path has its own entry. The page with error codes now groups the codes by the first digit. Examples were added for paging through readings with a cursor.
+
+12 Fixes
+
+- A door event that arrived twice after a reconnect is now stored once.
+- Alarm acknowledgements made from a phone browser are saved correctly.
+- The trailer list no longer shows a trailer in two depots after a transfer.
+- Time stamps on exported readings now end with the letter Z so that spreadsheets read them as UTC.
+
+13 Known issues
+
+The export of a very long reading history can time out in the browser. Split the export into months until the next release. The depot map does not yet show trailers that are in transit between depots.
+
+14 Upgrade notes
+
+Depots receive the gateway update overnight, one depot at a time. Depot staff do not need to restart anything. If a gateway has not updated by the next morning, report it to the engineering team through the usual support channel and keep using the old software until it is fixed.
+
+Client developers should read the notes for the Telemetry API and the Booking API before the next planning meeting. Support agents should know that the stale flag is new, and that customers may ask why a trailer shows a warning instead of a temperature.
+
+Archive ref: qkb4bc9ddd36. Printed copies are not controlled.
