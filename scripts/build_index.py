@@ -1,11 +1,15 @@
 """Build the per-role indexes from a corpus folder (plan 3.1, 3.2).
 
     python scripts/build_index.py [--corpus DIR] [--out DIR] [--roles support engineer ...]
+                                  [--calibrate]
 
 Defaults: --corpus corpus/out, --out data/index, all four roles. Each role gets its own folder
 holding docs.json, chunks.json, bm25.json, vec.npz, relations.json and meta.json, computed from
-that role's visible documents only. Needs the `build` extra (pypdf, python-docx). The evidence
-floor is the default one here; a later step calibrates it on the dev questions.
+that role's visible documents only. Needs the `build` extra (pypdf, python-docx). Without
+--calibrate the evidence floor is the uncalibrated default. With --calibrate each role's floor is
+calibrated on the dev questions (evals/questions.jsonl) in the index's own default mode, using the
+passages that index ranks, and stored in meta.json (retrieval.evaluate.calibrate_index_dir). The
+committed data/index is built with --calibrate.
 """
 
 from __future__ import annotations
@@ -28,6 +32,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--corpus", type=Path, default=CORPUS_DIR, help="folder with the documents")
     ap.add_argument("--out", type=Path, default=INDEX_DIR, help="index root (one folder per role)")
     ap.add_argument("--roles", nargs="*", choices=ROLES, help="default: all four")
+    ap.add_argument(
+        "--calibrate", action="store_true", help="calibrate the evidence floor on the dev questions"
+    )
     args = ap.parse_args(argv)
     if not args.corpus.is_dir():
         ap.error(f"corpus folder not found: {args.corpus.name}")
@@ -41,6 +48,18 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(rel.superseded)} superseded, {len(rel.conflicts)} conflict pairs, "
             f"{len(rel.outdated_docs)} outdated -> {folder.name}/"
         )
+    if args.calibrate:
+        from citebase.retrieval.evaluate import calibrate_index_dir
+
+        for cal in calibrate_index_dir(args.out, list(built)):
+            f = cal.floor
+            print(
+                f"{cal.role}: floor min_bm25={f.min_bm25} min_cosine={f.min_cosine} "
+                f"min_coverage={f.min_coverage} from {cal.answerable_used} answerable dev questions "
+                f"({cal.ranking_misses} ranking misses left out); rejects "
+                f"{cal.unanswerable_rejected} of {cal.unanswerable_seen} unanswerable or unauthorised "
+                "dev questions"
+            )
     return 0
 
 

@@ -360,6 +360,7 @@ def fixture_role_index(
         chunks,
         fixture_relations(),
         vector_method=vector_method,
-        default_mode=default_mode,
+        # Pinned: the fixture's own default is hybrid whatever the bake-off chose for config.
+        default_mode=default_mode or "hybrid",
         floor=floor,
     )
