@@ -6,6 +6,10 @@ Defaults: --out corpus/out, facts to corpus/facts.json (when --out is elsewhere,
 <out>/facts.json unless --facts is given). Needs the `build` extra (reportlab, python-docx, pypdf).
 Requires `src` and the repo root on sys.path (this file adds both).
 
+After writing each file the generator parses and chunks it with the real ingest code and checks
+that the control block, the outline, every fact (one chunk, right page and section) and the
+canary come back as authored (verify_parsed); pass --skip-parse-check to turn that off.
+
 Determinism: MD and TXT are byte-stable. DOCX is byte-stable after corpus/docx_norm.py. PDF uses
 reportlab invariant=1 (byte-stable on one platform). Facts use fixed text; page numbers come
 from the explicit PageBreaks and are verified against the rendered PDF text with pypdf.
@@ -17,6 +21,7 @@ import argparse
 import io
 import json
 import sys
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 
@@ -27,9 +32,13 @@ for p in (str(ROOT), str(ROOT / "src")):
 
 
 from citebase.config import INVENTED_LABEL  # noqa: E402
+from citebase.ingest.chunker import chunk_document  # noqa: E402
+from citebase.ingest.control_block import parse_control_pairs  # noqa: E402
+from citebase.ingest.parsers import parse_file  # noqa: E402
 from corpus.content import all_docs  # noqa: E402
 from corpus.docx_norm import normalise_docx  # noqa: E402
 from corpus.layout import (  # noqa: E402
+    HYPHEN_WRAP_WORD,
     block_facts,
     closing_paragraph,
     control_pairs,
@@ -37,7 +46,7 @@ from corpus.layout import (  # noqa: E402
     place_blocks,
     validate_spec,
 )
-from corpus.spec import Bullets, DocSpec, Heading, HiddenPara, PageBreak, Para  # noqa: E402
+from corpus.spec import Bullets, DocSpec, Heading, HiddenPara, PageBreak, Para, canary_for  # noqa: E402
 
 
 def _reduce(text: str) -> str:
@@ -189,8 +198,29 @@ def render_pdf(spec: DocSpec) -> bytes:
         author="citebase generator",
         invariant=1,
     )
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
+    room = pdf.width - 12  # the frame keeps 6 pt of padding on each side
+
+    def one_line(text: str, font: str, size: float, what: str) -> None:
+        if stringWidth(text, font, size) > room:
+            raise ValueError(f"{spec.doc_id}: {what} does not fit on one PDF line: {text[:50]!r}")
+
+    wrap_pending = [True]
+
+    def body_markup(text: str) -> str:
+        """Escaped paragraph markup; the first HYPHEN_WRAP_WORD gets a forced line break after
+        its hyphen (reportlab never wraps at a hyphen by itself)."""
+        marked = escape(text)
+        if wrap_pending[0] and HYPHEN_WRAP_WORD in marked:
+            wrap_pending[0] = False
+            head, tail = HYPHEN_WRAP_WORD.split("-", 1)
+            marked = marked.replace(HYPHEN_WRAP_WORD, f"{head}-<br/>{tail}", 1)
+        return marked
+
     story: list = [Paragraph(escape(spec.title), title)]
     for k, v in control_pairs(spec):
+        one_line(f"{k}: {v}", "Helvetica", 10, "a control block line")
         story.append(Paragraph(escape(f"{k}: {v}"), body))
     story.append(Spacer(1, 6))
     for pl in place_blocks(spec):
@@ -198,12 +228,14 @@ def render_pdf(spec: DocSpec) -> bytes:
         if isinstance(b, PageBreak):
             story.append(RLPageBreak())
         elif isinstance(b, Heading):
-            story.append(Paragraph(escape(pl.label), h[min(b.level, 3)]))
+            style = h[min(b.level, 3)]
+            one_line(pl.label, style.fontName, style.fontSize, "a heading")
+            story.append(Paragraph(escape(pl.label), style))
         elif isinstance(b, Para | HiddenPara):
-            story.append(Paragraph(escape(b.text), body))
+            story.append(Paragraph(body_markup(b.text), body))
         elif isinstance(b, Bullets):
             for item in b.items:
-                story.append(Paragraph(escape("- " + item), body))
+                story.append(Paragraph(body_markup("- " + item), body))
     story.append(Paragraph(escape(closing_paragraph(spec)), body))
     pdf.build(story, onFirstPage=footer, onLaterPages=footer)
     return buf.getvalue()
@@ -247,19 +279,76 @@ def collect_facts(spec: DocSpec) -> dict[str, dict[str, object]]:
     return out
 
 
+def verify_parsed(spec: DocSpec, path: Path) -> None:
+    """Parse and chunk the written file with the real ingest code and compare with the spec.
+
+    Checks: the control block, the outline (labels, levels, PDF pages), the label not leaking into
+    chunk text, the canary in exactly one chunk, and each fact inside a chunk whose page (PDF)
+    and section path are the authored ones. Raises ValueError naming the first problem."""
+    parsed = parse_file(path)
+    record, chunks = chunk_document(parsed)
+    expected_control = parse_control_pairs(dict(control_pairs(spec)), spec.fmt)
+    if record.control != expected_control:
+        raise ValueError(f"{spec.doc_id}: parsed control block differs from the spec")
+    placed = place_blocks(spec)
+    want_outline = [
+        (pl.label, pl.block.level, pl.page if spec.fmt == "pdf" else None)
+        for pl in placed
+        if isinstance(pl.block, Heading)
+    ]
+    got_outline = [(o.label, o.level, o.page) for o in record.outline]
+    if got_outline != want_outline:
+        raise ValueError(
+            f"{spec.doc_id}: parsed headings differ from the authored ones "
+            f"(a wrapped line may look like a heading): authored {want_outline}, parsed {got_outline}"
+        )
+    if any(INVENTED_LABEL in c.text for c in chunks):
+        raise ValueError(f"{spec.doc_id}: the footer label leaked into chunk text")
+    canary = canary_for(spec.doc_id)
+    if sum(canary in c.text for c in chunks) != 1:
+        raise ValueError(f"{spec.doc_id}: the canary is not in exactly one chunk")
+    reduced = [_reduce(c.text) for c in chunks]
+    for pl in placed:
+        for f in block_facts(pl.block):
+            hits = [c for c, r in zip(chunks, reduced, strict=True) if _reduce(f.sentence) in r]
+            if not hits:
+                raise ValueError(
+                    f"{f.id}: sentence is in no chunk (a chunk boundary or the sentence "
+                    "splitter cut it)"
+                )
+            # The same words may also occur elsewhere (a recap); one right chunk is enough.
+            if not any(
+                (spec.fmt != "pdf" or c.page == pl.page) and c.section_path == pl.section_path
+                for c in hits
+            ):
+                raise ValueError(
+                    f"{f.id}: authored on page {pl.page} in {pl.section_path}, parsed on page "
+                    f"{hits[0].page} in {hits[0].section_path}"
+                )
+
+
 def generate(
-    out_dir: Path, only: list[str] | None = None, with_heldout: bool = True
+    out_dir: Path,
+    only: list[str] | None = None,
+    with_heldout: bool = True,
+    specs: Sequence[DocSpec] | None = None,
+    parse_check: bool = True,
 ) -> dict[str, dict[str, object]]:
+    """Write every spec (default: all content modules) into out_dir and return the facts.
+    `specs` lets a test render its own fixtures without touching the real content."""
     out_dir.mkdir(parents=True, exist_ok=True)
     facts: dict[str, dict[str, object]] = {}
-    for spec in all_docs(with_heldout):
+    for spec in all_docs(with_heldout) if specs is None else specs:
         if only and spec.doc_id not in only:
             continue
         validate_spec(spec)
         data = RENDERERS[spec.fmt](spec)
         if spec.fmt == "pdf":
             verify_pdf_pages(spec, data)
-        (out_dir / file_name(spec)).write_bytes(data)
+        path = out_dir / file_name(spec)
+        path.write_bytes(data)
+        if parse_check:
+            verify_parsed(spec, path)
         for fid, rec in collect_facts(spec).items():
             if fid in facts:
                 raise ValueError(f"duplicate fact id {fid}")
@@ -272,9 +361,14 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=ROOT / "corpus" / "out")
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--no-heldout", action="store_true")
+    ap.add_argument(
+        "--skip-parse-check",
+        action="store_true",
+        help="do not parse and chunk each file after writing it (see verify_parsed)",
+    )
     ap.add_argument("--facts", type=Path)
     a = ap.parse_args()
-    facts = generate(a.out, a.only, not a.no_heldout)
+    facts = generate(a.out, a.only, not a.no_heldout, parse_check=not a.skip_parse_check)
     default_out = a.out.resolve() == (ROOT / "corpus" / "out").resolve()
     facts_path = a.facts or (
         ROOT / "corpus" / "facts.json" if default_out else a.out / "facts.json"
