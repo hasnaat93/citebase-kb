@@ -60,6 +60,8 @@ Each level responds as fast as the problem requires. A load that is at risk come
 
 If a page is not accepted, the agent does not wait in silence. The agent pages again, then pages the next level up and records each step in the ticket.
 
+A page must be accepted within 15 minutes, and the agent pages again if it is not. The agent then pages the next level up and records each page in the ticket.
+
 ## 6 When not to escalate
 
 Do not escalate because a customer is upset. Escalate because the case needs a decision or a skill that the level below does not have. A customer who is upset needs a clear account of what is known and who is acting, and the agent can give that without paging anyone.

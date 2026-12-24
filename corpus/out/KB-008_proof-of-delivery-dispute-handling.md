@@ -72,6 +72,8 @@ Most disputes are settled on the first call or after one call to the depot. Some
 
 The agent who escalates stays on the case, keeps the customer informed of what is known and records each contact in the dispute.
 
+The depot operations manager must accept the page for an escalated dispute within 30 minutes. The agent who escalated sees in the on-call page when the manager has accepted it, and tells the customer who is now acting on the case.
+
 ## 8 Words to avoid
 
 - Do not say that the goods are lost. Say that the delivery is being checked.

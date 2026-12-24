@@ -279,6 +279,15 @@
     ],
     "sentence": "Dwell time is the period from the moment a trailer is checked in at the gate to the moment it is checked out."
   },
+  "F-KB005-91": {
+    "doc_id": "KB-005",
+    "id": "F-KB005-91",
+    "page": null,
+    "section_path": [
+      "5 Late arrivals"
+    ],
+    "sentence": "A trailer that arrives up to 20 minutes after the start of its slot still keeps the slot."
+  },
   "F-KB006-01": {
     "doc_id": "KB-006",
     "id": "F-KB006-01",
@@ -429,6 +438,15 @@
     ],
     "sentence": "The agent marks a dispute as delivered, not proven or open and does not use any other status."
   },
+  "F-KB008-91": {
+    "doc_id": "KB-008",
+    "id": "F-KB008-91",
+    "page": null,
+    "section_path": [
+      "7 Escalating a dispute"
+    ],
+    "sentence": "The depot operations manager must accept the page for an escalated dispute within 30 minutes."
+  },
   "F-KB009-01": {
     "doc_id": "KB-009",
     "id": "F-KB009-01",
@@ -488,6 +506,24 @@
     ],
     "sentence": "The reference probe must carry a valid certificate from the metrology lab."
   },
+  "F-KB009-91": {
+    "doc_id": "KB-009",
+    "id": "F-KB009-91",
+    "page": 3,
+    "section_path": [
+      "7 Calibration schedule"
+    ],
+    "sentence": "Each sensor is calibrated again every 6 months, and sooner after a replacement."
+  },
+  "F-KB009-92": {
+    "doc_id": "KB-009",
+    "id": "F-KB009-92",
+    "page": 3,
+    "section_path": [
+      "7 Calibration schedule"
+    ],
+    "sentence": "A supplier technician's account in the sensor register is reviewed every 30 days while the calibration work lasts."
+  },
   "F-KB010-01": {
     "doc_id": "KB-010",
     "id": "F-KB010-01",
@@ -534,6 +570,15 @@
       "3 How to escalate"
     ],
     "sentence": "An escalation note states the trailer or consignment, what was seen, what was tried and what is needed."
+  },
+  "F-KB010-91": {
+    "doc_id": "KB-010",
+    "id": "F-KB010-91",
+    "page": null,
+    "section_path": [
+      "5 Response expectations"
+    ],
+    "sentence": "A page must be accepted within 15 minutes, and the agent pages again if it is not."
   },
   "F-KB011-01": {
     "doc_id": "KB-011",
@@ -853,6 +898,15 @@
     ],
     "sentence": "The sponsor must remove a vendor account on the day the contract work ends."
   },
+  "F-KB017-91": {
+    "doc_id": "KB-017",
+    "id": "F-KB017-91",
+    "page": 4,
+    "section_path": [
+      "8 Review and removal"
+    ],
+    "sentence": "The review of a vendor account is held every 90 days for as long as the account stays open."
+  },
   "F-KB018-01": {
     "doc_id": "KB-018",
     "id": "F-KB018-01",
@@ -970,6 +1024,15 @@
     ],
     "sentence": "The Booking API has its own limit of 120 requests per minute for each API key, separate from the Telemetry API v2 limit stated in KB-018."
   },
+  "F-KB020-91": {
+    "doc_id": "KB-020",
+    "id": "F-KB020-91",
+    "page": null,
+    "section_path": [
+      "8 Late arrivals and changes"
+    ],
+    "sentence": "The depot keeps a slot for a truck that checks in up to 30 minutes after the start of its booked slot."
+  },
   "F-KB021-01": {
     "doc_id": "KB-021",
     "id": "F-KB021-01",
@@ -1006,6 +1069,15 @@
     ],
     "sentence": "An endpoint that keeps failing is paused and shown as suspended in the partner console."
   },
+  "F-KB021-91": {
+    "doc_id": "KB-021",
+    "id": "F-KB021-91",
+    "page": null,
+    "section_path": [
+      "8 Retry behaviour"
+    ],
+    "sentence": "The sender repeats a failed delivery at most 8 times."
+  },
   "F-KB022-01": {
     "doc_id": "KB-022",
     "id": "F-KB022-01",
@@ -1032,6 +1104,15 @@
       "11 When to contact the team"
     ],
     "sentence": "Give the team the code, the time of the request in UTC and the booking_id or trailer_id that was involved."
+  },
+  "F-KB022-91": {
+    "doc_id": "KB-022",
+    "id": "F-KB022-91",
+    "page": null,
+    "section_path": [
+      "7 Retryable codes"
+    ],
+    "sentence": "A webhook delivery that failed with a retryable code is repeated 5 times."
   },
   "F-KB023-01": {
     "doc_id": "KB-023",

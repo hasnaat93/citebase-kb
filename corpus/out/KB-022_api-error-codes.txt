@@ -58,6 +58,8 @@ Codes E3002, E3003 and E3004 appear in the partner console next to a failed webh
 
 Some errors are worth trying again and some are not. A call that failed with a code in the E1 or E2 range will fail in the same way if it is repeated unchanged, so fix the call first. A call that failed with E3001 or a code in the E5 range may work later. Repeat such a call after a short wait, and make the wait longer each time.
 
+A webhook delivery that failed with a retryable code is repeated 5 times. If the fifth repeat also fails, the event is given up and the console keeps the last code the receiver returned.
+
 8 Server codes
 
 - E5001: Kestrel had an internal problem. The request was not processed.

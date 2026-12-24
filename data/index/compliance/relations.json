@@ -6,7 +6,7 @@
       "a_passage": "p_88ef9fca",
       "b_doc": "KB-002",
       "b_passage": "p_b80fa1f5",
-      "cosine": 0.5971,
+      "cosine": 0.5967,
       "differing": [
         {
           "a": "10 min",
@@ -19,7 +19,7 @@
       "a_passage": "p_0258c64d",
       "b_doc": "KB-016",
       "b_passage": "p_eee863fd",
-      "cosine": 0.544,
+      "cosine": 0.5436,
       "differing": [
         {
           "a": "180 day",
@@ -32,7 +32,7 @@
       "a_passage": "p_1955ab57",
       "b_doc": "KB-024",
       "b_passage": "p_e7a7aa84",
-      "cosine": 0.7982,
+      "cosine": 0.8003,
       "differing": [
         {
           "a": "2025-09-30",

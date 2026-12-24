@@ -53,6 +53,8 @@ A delivery counts as successful only when the receiver answers with a status in 
 
 The sender repeats a failed delivery with a wait that grows after each failure. The repeats stop when the delivery succeeds or when the event has been waiting for longer than its delivery window. The window is the same for every endpoint. Engineers should not promise a customer an exact time of redelivery, because the wait includes a small random part that spreads the load.
 
+The sender repeats a failed delivery at most 8 times. After the last repeat has failed, the sender does not try that event again by itself. The customer can ask for the event to be sent again from the partner console once the receiver works.
+
 ## 9 Receivers and duplicates
 
 Because a delivery can be repeated, a receiver must treat the event_id as a key and ignore an event it has already stored. A receiver that sends an email or books a truck on every delivery will do it twice after a timeout. Customers who report duplicate emails from their own system nearly always have a receiver without this check.

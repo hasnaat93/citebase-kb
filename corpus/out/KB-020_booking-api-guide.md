@@ -60,6 +60,8 @@ When a truck arrives, the gate clerk finds the booking by booking_id or by the t
 
 A carrier whose truck will arrive late should change the planned arrival time through the API or phone the depot desk. The planner decides whether the slot can be kept or must be given to the next truck. A change made through the API shows up on the day view straight away.
 
+The depot keeps a slot for a truck that checks in up to 30 minutes after the start of its booked slot. A truck that checks in later than that loses the slot, and the planner gives the door to the next truck in the queue. The carrier then books a new slot.
+
 ## 9 Cancelling a booking
 
 A booking in the state confirmed can be cancelled by the carrier until the truck is checked in at the gate. After check-in, only the depot planner can cancel it. A cancelled booking cannot be reopened. The carrier must create a new one.

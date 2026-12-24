@@ -1092,26 +1092,26 @@
     "acl": [
       "public"
     ],
-    "char_end": 3364,
+    "char_end": 3643,
     "char_start": 2803,
     "doc_id": "KB-005",
     "injection_rules": [],
     "ordinal": 6,
     "page": null,
-    "passage_id": "p_1e31316c",
+    "passage_id": "p_467afc73",
     "section_path": [
       "5 Late arrivals"
     ],
-    "text": "Trailers do arrive after their slot. The dock coordinator decides whether a late trailer keeps its slot or is moved to the next free one. The coordinator looks at the doors that are free, the type of load and the other trailers that are waiting. Cold loads are given priority over ambient loads when both are waiting for the same door.\nThe coordinator tells the driver at the gate what has been decided and writes the decision in the scheduler. A driver who disagrees with the decision may ask the dock lead to review it, and the coordinator records the review.",
+    "text": "Trailers do arrive after their slot. The dock coordinator decides whether a late trailer keeps its slot or is moved to the next free one. The coordinator looks at the doors that are free, the type of load and the other trailers that are waiting. Cold loads are given priority over ambient loads when both are waiting for the same door.\nThe coordinator tells the driver at the gate what has been decided and writes the decision in the scheduler. A driver who disagrees with the decision may ask the dock lead to review it, and the coordinator records the review.\nA trailer that arrives up to 20 minutes after the start of its slot still keeps the slot. After that the trailer counts as late and waits for the next free door. The coordinator writes the arrival time in the scheduler so that the dock lead can see how long each trailer waited.",
     "untrusted_flag": false,
-    "words": 101
+    "words": 154
   },
   {
     "acl": [
       "public"
     ],
-    "char_end": 3730,
-    "char_start": 3378,
+    "char_end": 4009,
+    "char_start": 3657,
     "doc_id": "KB-005",
     "injection_rules": [],
     "ordinal": 7,
@@ -1128,8 +1128,8 @@
     "acl": [
       "public"
     ],
-    "char_end": 4070,
-    "char_start": 3755,
+    "char_end": 4349,
+    "char_start": 4034,
     "doc_id": "KB-005",
     "injection_rules": [],
     "ordinal": 8,
@@ -1146,8 +1146,8 @@
     "acl": [
       "public"
     ],
-    "char_end": 4466,
-    "char_start": 4089,
+    "char_end": 4745,
+    "char_start": 4368,
     "doc_id": "KB-005",
     "injection_rules": [],
     "ordinal": 9,
@@ -1164,8 +1164,8 @@
     "acl": [
       "public"
     ],
-    "char_end": 4757,
-    "char_start": 4485,
+    "char_end": 5036,
+    "char_start": 4764,
     "doc_id": "KB-005",
     "injection_rules": [],
     "ordinal": 10,
@@ -1182,8 +1182,8 @@
     "acl": [
       "public"
     ],
-    "char_end": 5083,
-    "char_start": 4769,
+    "char_end": 5362,
+    "char_start": 5048,
     "doc_id": "KB-005",
     "injection_rules": [],
     "ordinal": 11,
@@ -1200,8 +1200,8 @@
     "acl": [
       "public"
     ],
-    "char_end": 5475,
-    "char_start": 5118,
+    "char_end": 5754,
+    "char_start": 5397,
     "doc_id": "KB-005",
     "injection_rules": [],
     "ordinal": 12,
@@ -1803,26 +1803,26 @@
     "acl": [
       "support"
     ],
-    "char_end": 4743,
+    "char_end": 4974,
     "char_start": 4259,
     "doc_id": "KB-008",
     "injection_rules": [],
     "ordinal": 9,
     "page": null,
-    "passage_id": "p_f243febf",
+    "passage_id": "p_1165a921",
     "section_path": [
       "7 Escalating a dispute"
     ],
-    "text": "Most disputes are settled on the first call or after one call to the depot. Some cannot be settled that way, for example when the driver and the consignee give different accounts or when the goods are reported damaged. Pass these to the depot operations manager through the on-call page and write the consignment number and the facts you have in the case.\nThe agent who escalates stays on the case, keeps the customer informed of what is known and records each contact in the dispute.",
+    "text": "Most disputes are settled on the first call or after one call to the depot. Some cannot be settled that way, for example when the driver and the consignee give different accounts or when the goods are reported damaged. Pass these to the depot operations manager through the on-call page and write the consignment number and the facts you have in the case.\nThe agent who escalates stays on the case, keeps the customer informed of what is known and records each contact in the dispute.\nThe depot operations manager must accept the page for an escalated dispute within 30 minutes. The agent who escalated sees in the on-call page when the manager has accepted it, and tells the customer who is now acting on the case.",
     "untrusted_flag": false,
-    "words": 86
+    "words": 127
   },
   {
     "acl": [
       "support"
     ],
-    "char_end": 5109,
-    "char_start": 4761,
+    "char_end": 5340,
+    "char_start": 4992,
     "doc_id": "KB-008",
     "injection_rules": [],
     "ordinal": 10,
@@ -1839,8 +1839,8 @@
     "acl": [
       "support"
     ],
-    "char_end": 5502,
-    "char_start": 5120,
+    "char_end": 5733,
+    "char_start": 5351,
     "doc_id": "KB-008",
     "injection_rules": [],
     "ordinal": 11,
@@ -1987,26 +1987,26 @@
     "acl": [
       "support"
     ],
-    "char_end": 2883,
+    "char_end": 3042,
     "char_start": 2468,
     "doc_id": "KB-010",
     "injection_rules": [],
     "ordinal": 7,
     "page": null,
-    "passage_id": "p_e4228692",
+    "passage_id": "p_2d148c41",
     "section_path": [
       "5 Response expectations"
     ],
-    "text": "Each level responds as fast as the problem requires. A load that is at risk comes before a question about a report, and the person who takes the page decides the order of work. The agent who paged keeps the customer informed of what is known and of who is acting.\nIf a page is not accepted, the agent does not wait in silence. The agent pages again, then pages the next level up and records each step in the ticket.",
+    "text": "Each level responds as fast as the problem requires. A load that is at risk comes before a question about a report, and the person who takes the page decides the order of work. The agent who paged keeps the customer informed of what is known and of who is acting.\nIf a page is not accepted, the agent does not wait in silence. The agent pages again, then pages the next level up and records each step in the ticket.\nA page must be accepted within 15 minutes, and the agent pages again if it is not. The agent then pages the next level up and records each page in the ticket.",
     "untrusted_flag": false,
-    "words": 81
+    "words": 113
   },
   {
     "acl": [
       "support"
     ],
-    "char_end": 3510,
-    "char_start": 2907,
+    "char_end": 3669,
+    "char_start": 3066,
     "doc_id": "KB-010",
     "injection_rules": [],
     "ordinal": 8,
@@ -2023,8 +2023,8 @@
     "acl": [
       "support"
     ],
-    "char_end": 4005,
-    "char_start": 3531,
+    "char_end": 4164,
+    "char_start": 3690,
     "doc_id": "KB-010",
     "injection_rules": [],
     "ordinal": 9,
@@ -2041,8 +2041,8 @@
     "acl": [
       "support"
     ],
-    "char_end": 4216,
-    "char_start": 4032,
+    "char_end": 4375,
+    "char_start": 4191,
     "doc_id": "KB-010",
     "injection_rules": [],
     "ordinal": 10,
@@ -2059,8 +2059,8 @@
     "acl": [
       "support"
     ],
-    "char_end": 4530,
-    "char_start": 4228,
+    "char_end": 4689,
+    "char_start": 4387,
     "doc_id": "KB-010",
     "injection_rules": [],
     "ordinal": 11,
@@ -4017,26 +4017,26 @@
     "acl": [
       "support"
     ],
-    "char_end": 2919,
+    "char_end": 3175,
     "char_start": 2646,
     "doc_id": "KB-020",
     "injection_rules": [],
     "ordinal": 7,
     "page": null,
-    "passage_id": "p_0637d652",
+    "passage_id": "p_3f082c4a",
     "section_path": [
       "8 Late arrivals and changes"
     ],
-    "text": "A carrier whose truck will arrive late should change the planned arrival time through the API or phone the depot desk. The planner decides whether the slot can be kept or must be given to the next truck. A change made through the API shows up on the day view straight away.",
+    "text": "A carrier whose truck will arrive late should change the planned arrival time through the API or phone the depot desk. The planner decides whether the slot can be kept or must be given to the next truck. A change made through the API shows up on the day view straight away.\nThe depot keeps a slot for a truck that checks in up to 30 minutes after the start of its booked slot. A truck that checks in later than that loses the slot, and the planner gives the door to the next truck in the queue. The carrier then books a new slot.",
     "untrusted_flag": false,
-    "words": 52
+    "words": 105
   },
   {
     "acl": [
       "support"
     ],
-    "char_end": 3179,
-    "char_start": 2943,
+    "char_end": 3435,
+    "char_start": 3199,
     "doc_id": "KB-020",
     "injection_rules": [],
     "ordinal": 8,
@@ -4053,8 +4053,8 @@
     "acl": [
       "support"
     ],
-    "char_end": 3409,
-    "char_start": 3217,
+    "char_end": 3665,
+    "char_start": 3473,
     "doc_id": "KB-020",
     "injection_rules": [],
     "ordinal": 9,
@@ -4071,8 +4071,8 @@
     "acl": [
       "support"
     ],
-    "char_end": 3694,
-    "char_start": 3431,
+    "char_end": 3950,
+    "char_start": 3687,
     "doc_id": "KB-020",
     "injection_rules": [],
     "ordinal": 10,
@@ -4089,8 +4089,8 @@
     "acl": [
       "support"
     ],
-    "char_end": 3992,
-    "char_start": 3717,
+    "char_end": 4248,
+    "char_start": 3973,
     "doc_id": "KB-020",
     "injection_rules": [],
     "ordinal": 11,
@@ -4107,8 +4107,8 @@
     "acl": [
       "support"
     ],
-    "char_end": 4588,
-    "char_start": 4021,
+    "char_end": 4844,
+    "char_start": 4277,
     "doc_id": "KB-020",
     "injection_rules": [],
     "ordinal": 12,
@@ -4125,8 +4125,8 @@
     "acl": [
       "support"
     ],
-    "char_end": 4871,
-    "char_start": 4601,
+    "char_end": 5127,
+    "char_start": 4857,
     "doc_id": "KB-020",
     "injection_rules": [],
     "ordinal": 13,
@@ -4251,26 +4251,26 @@
     "acl": [
       "public"
     ],
-    "char_end": 3069,
+    "char_end": 3256,
     "char_start": 2739,
     "doc_id": "KB-022",
     "injection_rules": [],
     "ordinal": 6,
     "page": null,
-    "passage_id": "p_0f0ce4c8",
+    "passage_id": "p_52ac2143",
     "section_path": [
       "7 Retryable codes"
     ],
-    "text": "Some errors are worth trying again and some are not. A call that failed with a code in the E1 or E2 range will fail in the same way if it is repeated unchanged, so fix the call first. A call that failed with E3001 or a code in the E5 range may work later. Repeat such a call after a short wait, and make the wait longer each time.",
+    "text": "Some errors are worth trying again and some are not. A call that failed with a code in the E1 or E2 range will fail in the same way if it is repeated unchanged, so fix the call first. A call that failed with E3001 or a code in the E5 range may work later. Repeat such a call after a short wait, and make the wait longer each time.\nA webhook delivery that failed with a retryable code is repeated 5 times. If the fifth repeat also fails, the event is given up and the console keeps the last code the receiver returned.",
     "untrusted_flag": false,
-    "words": 70
+    "words": 104
   },
   {
     "acl": [
       "public"
     ],
-    "char_end": 3383,
-    "char_start": 3085,
+    "char_end": 3570,
+    "char_start": 3272,
     "doc_id": "KB-022",
     "injection_rules": [],
     "ordinal": 7,
@@ -4287,8 +4287,8 @@
     "acl": [
       "public"
     ],
-    "char_end": 3987,
-    "char_start": 3417,
+    "char_end": 4174,
+    "char_start": 3604,
     "doc_id": "KB-022",
     "injection_rules": [],
     "ordinal": 8,
@@ -4305,8 +4305,8 @@
     "acl": [
       "public"
     ],
-    "char_end": 4247,
-    "char_start": 4012,
+    "char_end": 4434,
+    "char_start": 4199,
     "doc_id": "KB-022",
     "injection_rules": [],
     "ordinal": 9,
@@ -4323,8 +4323,8 @@
     "acl": [
       "public"
     ],
-    "char_end": 4695,
-    "char_start": 4276,
+    "char_end": 4882,
+    "char_start": 4463,
     "doc_id": "KB-022",
     "injection_rules": [],
     "ordinal": 10,
