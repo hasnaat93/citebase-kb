@@ -1,0 +1,23 @@
+{
+  "config_hash": "5d06c3d6a93e",
+  "corpus_digest": "550e30b855e5d3ce54bcfe418c72980aab6a80be",
+  "default_mode": "hybrid",
+  "floor": {
+    "calibrated": false,
+    "min_bm25": 1.0,
+    "min_cosine": 0.1,
+    "min_coverage": 0.5
+  },
+  "groups": [
+    "hr",
+    "ops",
+    "public",
+    "support"
+  ],
+  "n_chunks": 302,
+  "n_docs": 24,
+  "role": "ops_manager",
+  "schema_version": 1,
+  "vector_dims": 32768,
+  "vector_method": "ngram"
+}

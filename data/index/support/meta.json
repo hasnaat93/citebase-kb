@@ -1,0 +1,21 @@
+{
+  "config_hash": "5d06c3d6a93e",
+  "corpus_digest": "11ff5b99ae7722af0759f5635468d29d35982849",
+  "default_mode": "hybrid",
+  "floor": {
+    "calibrated": false,
+    "min_bm25": 1.0,
+    "min_cosine": 0.1,
+    "min_coverage": 0.5
+  },
+  "groups": [
+    "public",
+    "support"
+  ],
+  "n_chunks": 254,
+  "n_docs": 20,
+  "role": "support",
+  "schema_version": 1,
+  "vector_dims": 32768,
+  "vector_method": "ngram"
+}

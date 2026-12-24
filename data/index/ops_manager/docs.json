@@ -1,0 +1,2166 @@
+{
+  "KB-001": {
+    "control": {
+      "access_groups": [
+        "support"
+      ],
+      "doc_id": "KB-001",
+      "effective_from": "2025-04-01",
+      "effective_to": null,
+      "family": "door-open-alarm",
+      "owner": "Support Operations",
+      "review_due": "2026-04-01",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Reefer Door-Open Alarm Response (Support Runbook)",
+      "version": "1.4"
+    },
+    "n_pages": null,
+    "n_words": 1090,
+    "outline": [
+      {
+        "label": "1 Purpose and scope",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 What the alarm means",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2.1 Door state and alarm state",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "2.2 Alarm threshold",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "2.2.1 Normal door activity",
+        "level": 3,
+        "page": null
+      },
+      {
+        "label": "2.3 What the alarm does not tell you",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "3 First call checks",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3.1 Cases that go to the depot at once",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "4 Opening the ticket",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Talking to the customer",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5.1 Notification",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "5.2 What to say",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "6 Handover and records",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Two examples",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Out of scope",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-001_reefer-door-open-alarm-response-support-runbook.md",
+    "source_type": "md"
+  },
+  "KB-002": {
+    "control": {
+      "access_groups": [
+        "public"
+      ],
+      "doc_id": "KB-002",
+      "effective_from": "2025-02-10",
+      "effective_to": null,
+      "family": "cold-room-alarm",
+      "owner": "Depot Operations",
+      "review_due": "2026-02-10",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Depot Cold Room Alarm Handling (Ops Guide)",
+      "version": "2.1"
+    },
+    "n_pages": 3,
+    "n_words": 1016,
+    "outline": [
+      {
+        "label": "1 Scope",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "2 Roles",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "3 Alarm types",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "3.1 Cold room alarms",
+        "level": 2,
+        "page": 1
+      },
+      {
+        "label": "3.2 Reefer trailer alarms",
+        "level": 2,
+        "page": 1
+      },
+      {
+        "label": "4 Alarm thresholds",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "4.1 Door-open alarm",
+        "level": 2,
+        "page": 2
+      },
+      {
+        "label": "4.2 Acknowledgement",
+        "level": 2,
+        "page": 2
+      },
+      {
+        "label": "4.3 Local notes",
+        "level": 2,
+        "page": 2
+      },
+      {
+        "label": "4.4 Return-air alarm",
+        "level": 2,
+        "page": 2
+      },
+      {
+        "label": "5 Actions on the dock",
+        "level": 1,
+        "page": 3
+      },
+      {
+        "label": "5.1 Door left open",
+        "level": 2,
+        "page": 3
+      },
+      {
+        "label": "5.2 Cold room doors",
+        "level": 2,
+        "page": 3
+      },
+      {
+        "label": "6 Records",
+        "level": 1,
+        "page": 3
+      },
+      {
+        "label": "7 Common causes",
+        "level": 1,
+        "page": 3
+      },
+      {
+        "label": "8 Handover",
+        "level": 1,
+        "page": 3
+      }
+    ],
+    "source_file": "KB-002_depot-cold-room-alarm-handling-ops-guide.pdf",
+    "source_type": "pdf"
+  },
+  "KB-003": {
+    "control": {
+      "access_groups": [
+        "public"
+      ],
+      "doc_id": "KB-003",
+      "effective_from": "2025-03-01",
+      "effective_to": null,
+      "family": "temperature-excursion",
+      "owner": "Cold Chain Quality",
+      "review_due": "2026-03-01",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [
+        "KB-004"
+      ],
+      "title": "Temperature Excursion Procedure v3 (2025)",
+      "version": "3.0"
+    },
+    "n_pages": 3,
+    "n_words": 1021,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "2 Scope and roles",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "3 Why a written definition",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "4 Terms used",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "5 What counts as an excursion",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "5.1 Definition",
+        "level": 2,
+        "page": 2
+      },
+      {
+        "label": "5.2 Alarms that are not excursions",
+        "level": 2,
+        "page": 2
+      },
+      {
+        "label": "5.3 The excursion clock",
+        "level": 2,
+        "page": 2
+      },
+      {
+        "label": "5.4 Which sensor to use",
+        "level": 2,
+        "page": 2
+      },
+      {
+        "label": "5.5 A worked example",
+        "level": 2,
+        "page": 2
+      },
+      {
+        "label": "5.6 Loads with two limits",
+        "level": 2,
+        "page": 2
+      },
+      {
+        "label": "6 Actions after an excursion",
+        "level": 1,
+        "page": 3
+      },
+      {
+        "label": "7 Customer notification",
+        "level": 1,
+        "page": 3
+      },
+      {
+        "label": "8 Decision on the product",
+        "level": 1,
+        "page": 3
+      },
+      {
+        "label": "9 Records",
+        "level": 1,
+        "page": 3
+      },
+      {
+        "label": "10 Review of this procedure",
+        "level": 1,
+        "page": 3
+      }
+    ],
+    "source_file": "KB-003_temperature-excursion-procedure-v3-2025.pdf",
+    "source_type": "pdf"
+  },
+  "KB-004": {
+    "control": {
+      "access_groups": [
+        "public"
+      ],
+      "doc_id": "KB-004",
+      "effective_from": "2023-03-01",
+      "effective_to": null,
+      "family": "temperature-excursion",
+      "owner": "Cold Chain Quality",
+      "review_due": null,
+      "status": "superseded",
+      "superseded_by": [
+        "KB-003"
+      ],
+      "supersedes": [],
+      "title": "Temperature Excursion Procedure v2 (2023)",
+      "version": "2.0"
+    },
+    "n_pages": 2,
+    "n_words": 710,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "2 Roles",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "3 Terms used",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "4 What counts as an excursion",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "4.1 Definition",
+        "level": 2,
+        "page": 1
+      },
+      {
+        "label": "4.2 The excursion clock",
+        "level": 2,
+        "page": 1
+      },
+      {
+        "label": "5 Door alarms",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "6 Actions after an excursion",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "7 Customer notification",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "8 A worked example",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "9 Cold rooms",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "10 Records",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "11 Review of this procedure",
+        "level": 1,
+        "page": 2
+      }
+    ],
+    "source_file": "KB-004_temperature-excursion-procedure-v2-2023.pdf",
+    "source_type": "pdf"
+  },
+  "KB-005": {
+    "control": {
+      "access_groups": [
+        "public"
+      ],
+      "doc_id": "KB-005",
+      "effective_from": "2025-01-15",
+      "effective_to": null,
+      "family": "dock-scheduling",
+      "owner": "Dock Operations",
+      "review_due": "2026-01-15",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Dock Appointment Scheduling Guide",
+      "version": "1.2"
+    },
+    "n_pages": null,
+    "n_words": 946,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 Roles",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3 How appointments work",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3.1 Booking",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "3.2 Slot order",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "3.3 Changes and cancellations",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "4 At the gate",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Late arrivals",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6 Door types",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Reading the scheduler",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Common problems",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Dock priorities",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "10 Records",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "11 What this guide does not cover",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-005_dock-appointment-scheduling-guide.docx",
+    "source_type": "docx"
+  },
+  "KB-006": {
+    "control": {
+      "access_groups": [
+        "public"
+      ],
+      "doc_id": "KB-006",
+      "effective_from": "2024-09-01",
+      "effective_to": null,
+      "family": "pre-trip-inspection",
+      "owner": "Fleet Maintenance",
+      "review_due": "2026-09-01",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Pre-trip Reefer Inspection",
+      "version": "2.0"
+    },
+    "n_pages": 2,
+    "n_words": 769,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "2 Before the trailer is loaded",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "2.1 Walk-round",
+        "level": 2,
+        "page": 1
+      },
+      {
+        "label": "2.2 Reefer unit",
+        "level": 2,
+        "page": 1
+      },
+      {
+        "label": "2.3 Pre-cool",
+        "level": 2,
+        "page": 1
+      },
+      {
+        "label": "3 Sensors and doors",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "4 Records",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "5 When a check fails",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "6 Common faults",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "7 Cold weather",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "8 Handover to the next driver",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "9 Driver notes",
+        "level": 1,
+        "page": 2
+      }
+    ],
+    "source_file": "KB-006_pre-trip-reefer-inspection.pdf",
+    "source_type": "pdf"
+  },
+  "KB-007": {
+    "control": {
+      "access_groups": [
+        "ops"
+      ],
+      "doc_id": "KB-007",
+      "effective_from": "2025-05-01",
+      "effective_to": null,
+      "family": "backhaul-matching",
+      "owner": "Network Planning",
+      "review_due": "2026-05-01",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Backhaul Load Matching Guide",
+      "version": "1.1"
+    },
+    "n_pages": null,
+    "n_words": 851,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 Roles",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3 How a match is found",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3.1 Sources of loads",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "3.2 Matching rules",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "3.3 Trailer and last cargo",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "4 Confirming a match",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 A worked match",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6 Partner carriers",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Why matches fail",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Approvals",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Measures",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "10 What this guide does not cover",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-007_backhaul-load-matching-guide.docx",
+    "source_type": "docx"
+  },
+  "KB-008": {
+    "control": {
+      "access_groups": [
+        "support"
+      ],
+      "doc_id": "KB-008",
+      "effective_from": "2025-02-01",
+      "effective_to": null,
+      "family": "pod-disputes",
+      "owner": "Support Quality",
+      "review_due": "2026-02-01",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Proof of Delivery Dispute Handling",
+      "version": "1.3"
+    },
+    "n_pages": null,
+    "n_words": 975,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 The proof of delivery record",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2.1 What each part shows",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "3 First checks",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3.1 Missing or unclear signature",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "3.2 Wrong address or wrong recipient",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "4 Examples",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 What to say",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6 Closing a dispute",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Escalating a dispute",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Words to avoid",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Records",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-008_proof-of-delivery-dispute-handling.md",
+    "source_type": "md"
+  },
+  "KB-010": {
+    "control": {
+      "access_groups": [
+        "support"
+      ],
+      "doc_id": "KB-010",
+      "effective_from": "2025-03-15",
+      "effective_to": null,
+      "family": "escalation-ladder",
+      "owner": "",
+      "review_due": "2026-03-15",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "On-call Escalation Ladder",
+      "version": "1.0"
+    },
+    "n_pages": null,
+    "n_words": 809,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 The levels",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2.1 Support agent",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "2.2 Depot shift lead",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "2.3 On-call telemetry engineer",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "2.4 Duty manager",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "3 How to escalate",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "4 After the page",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Response expectations",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6 When not to escalate",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 A page that works",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Handover between shifts",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Contacts",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-010_on-call-escalation-ladder.md",
+    "source_type": "md"
+  },
+  "KB-011": {
+    "control": {
+      "access_groups": [
+        "public"
+      ],
+      "doc_id": "KB-011",
+      "effective_from": "2024-11-01",
+      "effective_to": null,
+      "family": "depot-power-failure",
+      "owner": "Depot Facilities",
+      "review_due": "2026-11-01",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Depot Power Failure Playbook",
+      "version": "1.2"
+    },
+    "n_pages": null,
+    "n_words": 867,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 What a power failure does",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3 First actions",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "4 Backup battery",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Cold rooms",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5.1 Alarms during a power failure",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "6 Generator",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6.1 Reconnecting the cold rooms",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "6.1.1 Order of opening",
+        "level": 3,
+        "page": null
+      },
+      {
+        "label": "7 Reefer trailers on the dock",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Return to normal",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Customers",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "10 Roles",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "11 Drills",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "12 After the event",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-011_depot-power-failure-playbook.docx",
+    "source_type": "docx"
+  },
+  "KB-012": {
+    "control": {
+      "access_groups": [
+        "public"
+      ],
+      "doc_id": "KB-012",
+      "effective_from": "2025-03-15",
+      "effective_to": null,
+      "family": "pharma-handling",
+      "owner": "Cold Chain Quality",
+      "review_due": "2026-03-15",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Pharma Load Handling",
+      "version": "1.1"
+    },
+    "n_pages": 2,
+    "n_words": 746,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "2 Who this guide is for",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "3 Booking and labelling",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "4 Excursion limit for pharma loads",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "5 Reading the limit",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "6 Dock and yard rules",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "7 After an excursion",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "8 Customer contact",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "9 Training and audit",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "10 Records",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "11 What this guide does not cover",
+        "level": 1,
+        "page": 2
+      }
+    ],
+    "source_file": "KB-012_pharma-load-handling.pdf",
+    "source_type": "pdf"
+  },
+  "KB-013": {
+    "control": {
+      "access_groups": [
+        "ops"
+      ],
+      "doc_id": "KB-013",
+      "effective_from": "2024-11-01",
+      "effective_to": "2025-01-31",
+      "family": "capacity-plan",
+      "owner": "Network Planning",
+      "review_due": null,
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Holiday Peak Capacity Plan",
+      "version": "2024.1"
+    },
+    "n_pages": null,
+    "n_words": 660,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 The peak",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3 Extra capacity",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3.1 Trailers",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "3.2 Dock waves",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "3.3 Staffing",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "4 Review during the peak",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Forecast",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6 Allocation by depot",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Dock slot targets",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Communication",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Assumptions",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "10 Risks",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "11 After the peak",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-013_holiday-peak-capacity-plan.docx",
+    "source_type": "docx"
+  },
+  "KB-014": {
+    "control": {
+      "access_groups": [
+        "public"
+      ],
+      "doc_id": "KB-014",
+      "effective_from": "2025-03-01",
+      "effective_to": null,
+      "family": "data-retention",
+      "owner": "Records Management",
+      "review_due": "2026-03-01",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Data Retention Policy (2025)",
+      "version": "2.0"
+    },
+    "n_pages": 3,
+    "n_words": 789,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "2 Principles",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "3 Definitions",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "4 Scope",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "5 Retention periods",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "5.1 Delivery records",
+        "level": 2,
+        "page": 2
+      },
+      {
+        "label": "5.2 Cold chain records",
+        "level": 2,
+        "page": 2
+      },
+      {
+        "label": "5.3 Booking records",
+        "level": 2,
+        "page": 2
+      },
+      {
+        "label": "6 Records that are not listed",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "7 Where the periods come from",
+        "level": 1,
+        "page": 3
+      },
+      {
+        "label": "8 Deletion",
+        "level": 1,
+        "page": 3
+      },
+      {
+        "label": "9 Legal holds",
+        "level": 1,
+        "page": 3
+      },
+      {
+        "label": "10 Responsibilities",
+        "level": 1,
+        "page": 3
+      },
+      {
+        "label": "11 Reporting",
+        "level": 1,
+        "page": 3
+      },
+      {
+        "label": "12 Exceptions",
+        "level": 1,
+        "page": 3
+      }
+    ],
+    "source_file": "KB-014_data-retention-policy-2025.pdf",
+    "source_type": "pdf"
+  },
+  "KB-015": {
+    "control": {
+      "access_groups": [
+        "public"
+      ],
+      "doc_id": "KB-015",
+      "effective_from": "2022-06-01",
+      "effective_to": null,
+      "family": "data-retention",
+      "owner": "Records Management",
+      "review_due": null,
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Data Retention Policy (2022)",
+      "version": "1.0"
+    },
+    "n_pages": 2,
+    "n_words": 548,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "2 Scope",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "3 Retention periods",
+        "level": 1,
+        "page": 1
+      },
+      {
+        "label": "3.1 Delivery records",
+        "level": 2,
+        "page": 1
+      },
+      {
+        "label": "3.2 Cold chain records",
+        "level": 2,
+        "page": 1
+      },
+      {
+        "label": "3.3 Booking records",
+        "level": 2,
+        "page": 2
+      },
+      {
+        "label": "4 Definitions",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "5 Deletion",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "6 Requests from customers",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "7 Review",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "8 Records that are not listed",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "9 Exceptions",
+        "level": 1,
+        "page": 2
+      },
+      {
+        "label": "10 Responsibilities",
+        "level": 1,
+        "page": 2
+      }
+    ],
+    "source_file": "KB-015_data-retention-policy-2022.pdf",
+    "source_type": "pdf"
+  },
+  "KB-016": {
+    "control": {
+      "access_groups": [
+        "support"
+      ],
+      "doc_id": "KB-016",
+      "effective_from": "2025-04-15",
+      "effective_to": null,
+      "family": "customer-data-handling",
+      "owner": "Support Operations",
+      "review_due": "2026-04-15",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Customer Data Handling Policy",
+      "version": "1.1"
+    },
+    "n_pages": null,
+    "n_words": 518,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 What agents may look at",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3 What agents may share",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "4 Requests about a customer's own data",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Records agents use",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5.1 Delivery photos",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "5.2 Call recordings",
+        "level": 2,
+        "page": null
+      },
+      {
+        "label": "6 Training",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Mistakes and incidents",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Review",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-016_customer-data-handling-policy.docx",
+    "source_type": "docx"
+  },
+  "KB-018": {
+    "control": {
+      "access_groups": [
+        "support"
+      ],
+      "doc_id": "KB-018",
+      "effective_from": "2025-02-03",
+      "effective_to": null,
+      "family": "Telemetry API reference",
+      "owner": "Telemetry Platform team",
+      "review_due": "2026-08-31",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [
+        "KB-019"
+      ],
+      "title": "Telemetry API v2 Reference",
+      "version": "2.0"
+    },
+    "n_pages": null,
+    "n_words": 953,
+    "outline": [
+      {
+        "label": "1 Overview",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 Endpoints",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3 Query parameters",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "4 Reading results",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Door events and alarms",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6 Times and clocks",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Authentication",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Rate limits",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Version lifecycle",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "10 Changes from version 1",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "11 Errors",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "12 Examples",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-018_telemetry-api-v2-reference.md",
+    "source_type": "md"
+  },
+  "KB-019": {
+    "control": {
+      "access_groups": [
+        "support"
+      ],
+      "doc_id": "KB-019",
+      "effective_from": "2023-03-06",
+      "effective_to": null,
+      "family": "Telemetry API reference",
+      "owner": "Telemetry Platform team",
+      "review_due": null,
+      "status": "superseded",
+      "superseded_by": [
+        "KB-018"
+      ],
+      "supersedes": [],
+      "title": "Telemetry API v1 Reference (deprecated)",
+      "version": "1.0"
+    },
+    "n_pages": null,
+    "n_words": 705,
+    "outline": [
+      {
+        "label": "1 Status of this reference",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 Overview",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3 Fields",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "4 Endpoints",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Reading results",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6 Using the readings endpoint",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Authentication",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Rate limits",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Spreading the calls",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "10 Moving to version 2",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "11 Time handling and errors",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "12 Notes for support",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "13 Known problems",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-019_telemetry-api-v1-reference-deprecated.md",
+    "source_type": "md"
+  },
+  "KB-020": {
+    "control": {
+      "access_groups": [
+        "support"
+      ],
+      "doc_id": "KB-020",
+      "effective_from": "2025-04-22",
+      "effective_to": null,
+      "family": "Booking API guide",
+      "owner": "Customer Integration team",
+      "review_due": "2026-04-30",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Booking API Guide",
+      "version": "3.1"
+    },
+    "n_pages": null,
+    "n_words": 840,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 What a booking is",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3 Reading a booking",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "4 Dock and load types",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Booking states",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6 Creating a booking",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Checking in at the gate",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Late arrivals and changes",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Cancelling a booking",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "10 Rate limits and the Telemetry API",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "11 Access and scopes",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "12 The Dock Scheduler",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "13 Questions from customers",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "14 Contacts",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-020_booking-api-guide.md",
+    "source_type": "md"
+  },
+  "KB-022": {
+    "control": {
+      "access_groups": [
+        "public"
+      ],
+      "doc_id": "KB-022",
+      "effective_from": "2025-03-10",
+      "effective_to": null,
+      "family": "API error codes",
+      "owner": "Customer Integration team",
+      "review_due": "2026-03-31",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "API Error Codes",
+      "version": "2.2"
+    },
+    "n_pages": null,
+    "n_words": 849,
+    "outline": [
+      {
+        "label": "1 How to read an error",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 Parts of an error answer",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3 Token codes",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "4 Request codes",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Limit codes",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6 Webhook codes",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Retryable codes",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Server codes",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Handling errors in client code",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "10 HTTP status and code",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "11 When to contact the team",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-022_api-error-codes.txt",
+    "source_type": "txt"
+  },
+  "KB-024": {
+    "control": {
+      "access_groups": [
+        "public"
+      ],
+      "doc_id": "KB-024",
+      "effective_from": "2025-07-14",
+      "effective_to": null,
+      "family": "Kestrel release notes",
+      "owner": "Release Management",
+      "review_due": "2026-07-14",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Release Notes 2025.3",
+      "version": "2025.3"
+    },
+    "n_pages": null,
+    "n_words": 876,
+    "outline": [
+      {
+        "label": "1 Summary",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 Telemetry API v1 retirement",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3 Telemetry API changes",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "4 Dashboards and the yard view",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Booking API changes",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6 Dock Scheduler changes",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Partner console",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Driver messages",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Gateway software",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "10 Maintenance for this release",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "11 Documentation",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "12 Fixes",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "13 Known issues",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "14 Upgrade notes",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-024_release-notes-2025-3.txt",
+    "source_type": "txt"
+  },
+  "KB-025": {
+    "control": {
+      "access_groups": [
+        "hr"
+      ],
+      "doc_id": "KB-025",
+      "effective_from": "2025-01-01",
+      "effective_to": null,
+      "family": "Pay bands",
+      "owner": "People Operations",
+      "review_due": "2026-01-31",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Salary Bands FY25",
+      "version": "FY25"
+    },
+    "n_pages": null,
+    "n_words": 784,
+    "outline": [
+      {
+        "label": "1 Handling",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 Who the bands cover",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3 How the bands work",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "4 Operator bands",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Technician bands",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6 Supervisor and manager bands",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Moving between bands",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Market data",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Setting pay for a new hire",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "10 Yearly pay review",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "11 Allowances",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "12 Calendar and records",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "13 Questions",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "14 Exceptions",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-025_salary-bands-fy25.docx",
+    "source_type": "docx"
+  },
+  "KB-026": {
+    "control": {
+      "access_groups": [
+        "hr"
+      ],
+      "doc_id": "KB-026",
+      "effective_from": "2025-07-21",
+      "effective_to": null,
+      "family": "Calibration notes",
+      "owner": "People Operations",
+      "review_due": "2026-01-31",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Performance Calibration Notes",
+      "version": "FY25 mid-year"
+    },
+    "n_pages": null,
+    "n_words": 786,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 Preparation",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3 Who took part",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "4 Rating scale and distribution",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Cases discussed",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6 Patterns the panel noticed",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Promotion nominations",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Telling people",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Actions",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-026_performance-calibration-notes.docx",
+    "source_type": "docx"
+  },
+  "KB-031": {
+    "control": {
+      "access_groups": [
+        "public"
+      ],
+      "doc_id": "KB-031",
+      "effective_from": "2025-06-02",
+      "effective_to": null,
+      "family": "Chillbox handover",
+      "owner": "Fleet Telemetry team",
+      "review_due": "2026-06-30",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Vendor Handover Notes (Chillbox sensors)",
+      "version": "1.0"
+    },
+    "n_pages": null,
+    "n_words": 807,
+    "outline": [
+      {
+        "label": "1 Purpose",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 What was delivered",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3 Mounting",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "4 Door contact switch",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Reporting",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6 Battery",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Excursion alert limit",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Firmware",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Faults",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "10 Known quirks",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "11 Spare parts and returns",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "12 Storage of spares",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "13 Contacts",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-031_vendor-handover-notes-chillbox-sensors.txt",
+    "source_type": "txt"
+  },
+  "KB-032": {
+    "control": {
+      "access_groups": [
+        "public"
+      ],
+      "doc_id": "KB-032",
+      "effective_from": "2025-05-05",
+      "effective_to": null,
+      "family": "Depot facilities",
+      "owner": "Depot Services",
+      "review_due": "2026-05-31",
+      "status": "current",
+      "superseded_by": [],
+      "supersedes": [],
+      "title": "Depot Facilities FAQ",
+      "version": "1.3"
+    },
+    "n_pages": null,
+    "n_words": 1004,
+    "outline": [
+      {
+        "label": "1 About this FAQ",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "2 Arriving at the depot",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "3 Parking and overnight stays",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "4 Food, washing and rest",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "5 Lockers and lost property",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "6 Reporting a fault at the depot",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "7 Alarms and sensor questions",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "8 Pay grades overview",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "9 Fire and emergencies",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "10 Access for people with limited mobility",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "11 Phones, Wi-Fi and cameras",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "12 Recycling and waste",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "13 Visitors and deliveries",
+        "level": 1,
+        "page": null
+      },
+      {
+        "label": "14 Who to ask",
+        "level": 1,
+        "page": null
+      }
+    ],
+    "source_file": "KB-032_depot-facilities-faq.docx",
+    "source_type": "docx"
+  }
+}

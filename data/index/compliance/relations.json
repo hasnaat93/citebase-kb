@@ -1,0 +1,64 @@
+{
+  "config_hash": "dfe7c0a4b146",
+  "conflicts": [
+    {
+      "a_doc": "KB-001",
+      "a_passage": "p_88ef9fca",
+      "b_doc": "KB-002",
+      "b_passage": "p_b80fa1f5",
+      "cosine": 0.5971,
+      "differing": [
+        {
+          "a": "10 min",
+          "b": "7 min"
+        }
+      ]
+    },
+    {
+      "a_doc": "KB-014",
+      "a_passage": "p_0258c64d",
+      "b_doc": "KB-016",
+      "b_passage": "p_eee863fd",
+      "cosine": 0.544,
+      "differing": [
+        {
+          "a": "180 day",
+          "b": "90 day"
+        }
+      ]
+    },
+    {
+      "a_doc": "KB-018",
+      "a_passage": "p_1955ab57",
+      "b_doc": "KB-024",
+      "b_passage": "p_e7a7aa84",
+      "cosine": 0.7982,
+      "differing": [
+        {
+          "a": "2025-09-30",
+          "b": "2025-12-31"
+        }
+      ]
+    }
+  ],
+  "outdated_docs": [
+    "KB-013"
+  ],
+  "superseded": [
+    {
+      "method": "declared",
+      "new_doc": "KB-003",
+      "old_doc": "KB-004"
+    },
+    {
+      "method": "rule",
+      "new_doc": "KB-014",
+      "old_doc": "KB-015"
+    },
+    {
+      "method": "declared",
+      "new_doc": "KB-018",
+      "old_doc": "KB-019"
+    }
+  ]
+}

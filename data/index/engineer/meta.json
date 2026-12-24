@@ -1,0 +1,22 @@
+{
+  "config_hash": "5d06c3d6a93e",
+  "corpus_digest": "7d0fb3d169e552cec614d1813e9622ec37efcbed",
+  "default_mode": "hybrid",
+  "floor": {
+    "calibrated": false,
+    "min_bm25": 1.0,
+    "min_cosine": 0.1,
+    "min_coverage": 0.5
+  },
+  "groups": [
+    "engineering",
+    "public",
+    "support"
+  ],
+  "n_chunks": 305,
+  "n_docs": 24,
+  "role": "engineer",
+  "schema_version": 1,
+  "vector_dims": 32768,
+  "vector_method": "ngram"
+}
