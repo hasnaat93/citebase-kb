@@ -127,6 +127,57 @@ def test_scan_paths_skips_binary_and_missing_files(tmp_path: Path) -> None:
     assert scan_paths([binary, tmp_path / "missing.txt"]) == {}
 
 
+def test_scan_paths_skips_pdf_and_zip_by_their_magic_bytes(tmp_path: Path) -> None:
+    pdf = tmp_path / "a.pdf"
+    pdf.write_bytes(b"%PDF-1.4\n" + bad_strings()["uuid"].encode())
+    docx = tmp_path / "a.docx"
+    docx.write_bytes(b"PK\x03\x04" + bad_strings()["uuid"].encode())
+    assert scan_paths([pdf, docx]) == {}
+
+
+def extracted_text(path: Path) -> str:
+    """Text a reader of a PDF or DOCX would see, plus its metadata."""
+    if path.suffix == ".pdf":
+        from pypdf import PdfReader
+
+        reader = PdfReader(str(path))
+        meta = " ".join(str(v) for v in (reader.metadata or {}).values())
+        return meta + "\n" + "\n".join(page.extract_text() or "" for page in reader.pages)
+    from docx import Document
+
+    doc = Document(str(path))
+    props = doc.core_properties
+    meta = " ".join(
+        str(v) for v in (props.author, props.last_modified_by, props.title, props.comments)
+    )
+    cells = [cell.text for table in doc.tables for row in table.rows for cell in row.cells]
+    return meta + "\n" + "\n".join([p.text for p in doc.paragraphs] + cells)
+
+
+def test_extracted_text_scan_can_fail(tmp_path: Path) -> None:
+    from docx import Document
+
+    doc = Document()
+    doc.add_paragraph("mail " + "someone" + "@" + "corp.io")
+    doc.core_properties.author = user_name()
+    path = tmp_path / "probe.docx"
+    doc.save(str(path))
+    assert "email" in find_leaks(extracted_text(path))
+    doc = Document()
+    doc.core_properties.author = home_dir()
+    other = tmp_path / "meta.docx"
+    doc.save(str(other))
+    assert find_leaks(extracted_text(other))
+
+
+def test_generated_corpus_text_and_metadata_hold_no_personal_string(repo_root: Path) -> None:
+    files = sorted((repo_root / "corpus" / "out").glob("*"))
+    files = [f for f in files if f.suffix in (".pdf", ".docx")]
+    assert files, "no PDF or DOCX in corpus/out, so the scan would pass for the wrong reason"
+    leaks = {f.name: find_leaks(extracted_text(f)) for f in files}
+    assert {name: found for name, found in leaks.items() if found} == {}
+
+
 def repo_files(repo_root: Path) -> list[Path]:
     """Tracked files and untracked files that git would not ignore, plus traces/."""
     try:

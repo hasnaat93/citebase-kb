@@ -126,8 +126,14 @@ def scrub_text(text: str) -> str:
     return text
 
 
+_BINARY_MAGIC = (b"%PDF-", b"PK\x03\x04", b"\x89PNG", b"\x93NUMPY")
+
+
 def _is_binary(data: bytes) -> bool:
-    return b"\x00" in data[:_BINARY_SNIFF_BYTES]
+    """A NUL byte early on, or the magic bytes of a PDF, zip (DOCX, NPZ), PNG or NPY file.
+    Compressed streams look like random text, so a raw scan of them would match by chance;
+    tests scan the extracted text of the corpus files instead."""
+    return b"\x00" in data[:_BINARY_SNIFF_BYTES] or data.startswith(_BINARY_MAGIC)
 
 
 def scan_paths(paths: Iterable[Path]) -> dict[str, list[str]]:
