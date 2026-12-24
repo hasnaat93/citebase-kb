@@ -5,7 +5,7 @@
   "floor": {
     "calibrated": true,
     "min_bm25": 13.220702,
-    "min_cosine": 0.166849,
+    "min_cosine": 0.162297,
     "min_coverage": 0.5
   },
   "groups": [

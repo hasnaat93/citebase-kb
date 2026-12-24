@@ -116,24 +116,36 @@ Stale-hit rate (top-5 hits that come from a document the role's relations mark s
 
 ## Evidence floor
 
-Calibrated per role on the dev questions with `calibrate_floor`: the largest minimums that keep every answerable dev question whose gold passage was ranked. Then each unanswerable and restricted-for-role question is run through `search` with the floor on; a pass means the response is the standard not-found response (answerable questions pass when they are kept). The test split is only measured.
+Calibrated per role on the dev questions with `calibrate_floor`: the largest minimums that keep every passage that holds a gold fact found in the top 5 without the floor (one input per gold fact, so a multi-fact question keeps all its facts). Then each unanswerable and restricted-for-role question is run through `search` with the floor on; a pass means the response is the standard not-found response (answerable questions pass when they are kept). The test split is only measured.
 
 | Group | Dev | Test | Dev, uncalibrated default floor | Test, uncalibrated default floor |
 |---|---|---|---|---|
 | unanswerable rejected | 1 of 5 | 0 of 2 | 0 of 5 | 0 of 2 |
 | restricted, unauthorised role, rejected | 3 of 3 | 1 of 2 | 0 of 3 | 0 of 2 |
 | answerable kept | 30 of 35 | 19 of 23 | 34 of 35 | 22 of 23 |
-| answerable kept, gold passage ranked in the top 10 | 28 of 28 | 18 of 18 | 28 of 28 | 18 of 18 |
-| answerable kept, gold passage not ranked (ranking miss) | 2 of 7 | 1 of 5 | 6 of 7 | 4 of 5 |
+| answerable kept, a gold fact in the top 5 without the floor | 27 of 27 | 18 of 18 | 27 of 27 | 18 of 18 |
+| answerable kept, no gold fact in the top 5 (ranking miss) | 3 of 8 | 1 of 5 | 7 of 8 | 4 of 5 |
+
+Recall@5 by fact with the floor on, as a caller sees it with k=5 (passages below the floor are removed, so passages from ranks 6 to 10 can move up), against the floor-off numbers above. On dev the floor cannot lose a fact the ranking found, by construction; on test it can:
+
+| Kind | Dev, floor off | Dev, floor on | Test, floor off | Test, floor on |
+|---|---|---|---|---|
+| single document | 1.00 (n=13) | 1.00 (n=13) | 1.00 (n=7) | 1.00 (n=7) |
+| multi document | 0.88 (n=4) | 0.88 (n=4) | 1.00 (n=2) | 1.00 (n=2) |
+| paraphrase | 0.12 (n=8) | 0.12 (n=8) | 0.00 (n=4) | 0.00 (n=4) |
+| superseded | 0.75 (n=4) | 1.00 (n=4) | 1.00 (n=2) | 1.00 (n=2) |
+| conflict | 0.89 (n=3) | 0.89 (n=3) | 1.00 (n=6) | 1.00 (n=6) |
+| restricted (authorised role) | 1.00 (n=3) | 1.00 (n=3) | 0.50 (n=2) | 0.25 (n=2) |
+| overall | 0.75 (n=35) | 0.78 (n=35) | 0.78 (n=23) | 0.76 (n=23) |
 
 Per role calibration (dev questions used):
 
 | Role | min BM25 | min cosine | min coverage | answerable used | ranking misses | unanswerable seen |
 |---|---|---|---|---|---|---|
 | support | 13.680090 | 0.114234 | 0.50 | 13 | 5 | 3 |
-| engineer | 7.410602 | 0.161264 | 0.50 | 7 | 0 | 3 |
+| engineer | 10.195811 | 0.161264 | 0.50 | 6 | 1 | 3 |
 | ops_manager | 14.495181 | 0.141907 | 0.50 | 4 | 0 | 1 |
-| compliance | 13.220702 | 0.166849 | 0.50 | 4 | 2 | 1 |
+| compliance | 13.220702 | 0.162297 | 0.50 | 4 | 2 | 1 |
 
 Questions on which the shipped floor does not behave as intended (per-question list in the result file under `floor_accuracy`, keys `case.<id>`): q-paraphrase-01, q-paraphrase-03, q-paraphrase-04, q-paraphrase-05, q-paraphrase-06, q-paraphrase-07, q-paraphrase-09, q-paraphrase-11, q-paraphrase-12, q-restricted-r1-no, q-unanswerable-01, q-unanswerable-03, q-unanswerable-04, q-unanswerable-05, q-unanswerable-06, q-unanswerable-07.
 
