@@ -1,0 +1,27 @@
+# secrets and local config
+.env
+.env.*
+!.env.example
+.vercel
+.claude/settings.local.json
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# node (browser test helper only)
+node_modules/
+
+# scratch
+tmp/
+.scratch/
+*.log

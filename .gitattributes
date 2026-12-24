@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.pdf -text
+*.docx -text
+*.npz -text
+*.png -text
+*.ico -text

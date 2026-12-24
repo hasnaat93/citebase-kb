@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "index.py": {
+      "maxDuration": 10,
+      "excludeFiles": "{corpus/**,tests/**,docs/**,evals/prompts/**,.github/**,.venv/**,node_modules/**}"
+    }
+  }
+}

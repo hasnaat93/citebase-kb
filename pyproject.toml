@@ -1,0 +1,79 @@
+[project]
+name = "citebase-kb"
+version = "0.1.0"
+description = "Permission-aware, citation-checked knowledge-base search over an invented company's documents. Portfolio project; all data is synthetic."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Hasnat Ahmed" }]
+requires-python = ">=3.12,<3.13"
+# Runtime (hosted function): nothing else may be added here.
+dependencies = [
+  "fastapi>=0.115",
+  "numpy>=2.0",
+]
+
+[project.optional-dependencies]
+# Build time only: parse and generate documents.
+build = [
+  "pypdf>=5.0",
+  "python-docx>=1.1",
+  "reportlab>=4.2",
+]
+# Optional model driver.
+agent = [
+  "anthropic>=0.60",
+]
+dev = [
+  "pytest>=8.3",
+  "httpx>=0.27",
+  "uvicorn>=0.30",
+  "mcp>=2.4,<3",
+  "mypy>=1.13",
+  "ruff>=0.8",
+  "pypdf>=5.0",
+  "python-docx>=1.1",
+  "reportlab>=4.2",
+  "anthropic>=0.60",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/citebase"]
+
+[tool.uv]
+# Virtual project: the package is NOT installed into the venv, so `src` is not on
+# sys.path by accident. Tests and scripts put it there explicitly (see tests/conftest.py).
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "slow: takes more than a few seconds",
+]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+packages = ["citebase"]
+plugins = ["pydantic.mypy"]
+disallow_untyped_defs = true
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+[[tool.mypy.overrides]]
+module = ["pypdf.*", "docx.*", "reportlab.*", "mcp.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "."]
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
