@@ -53,6 +53,18 @@ jobs:
       - name: Hosted bundle size and contents
         run: uv run --no-sync python scripts/check_bundle.py
 
+      # The test suites build their own temporary indexes. This step checks the committed
+      # data/index, which the hosted site serves, against a fresh build from corpus/out.
+      - name: Committed index equals a fresh build
+        run: uv run --no-sync python .github/scripts/compare_index.py
+
+      - name: README results block is up to date
+        run: uv run --no-sync python scripts/make_results.py --check
+
+      # The README and .mcp.json start the server this way: the package is not installed.
+      - name: MCP server command from the README starts
+        run: PYTHONPATH=src uv run --no-sync python -m citebase.mcp_server --help
+
       - name: Retrieval number of the shipped index equals the committed one
         run: uv run --no-sync python evals/run_retrieval.py --fast
 

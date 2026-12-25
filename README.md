@@ -41,13 +41,51 @@ There is no agent on the live page. It needs a model and a key, and the host has
 ## What is not built or not tested
 
 - The `anthropic` driver was tested against a fake HTTP server (`tests/contract/test_anthropic_driver.py`). It was **not run against the live API**; no key was available.
-- No deploy was rehearsed. The Vercel CLI was not available here. The bundle was checked with `scripts/check_bundle.py`, and `scripts/smoke_deploy.sh` was run against a local server only.
+- The hosted site was deployed after the code was written, and the Vercel CLI was not used to rehearse it. What was checked on the hosted URL, on 2026-12-25: `sh scripts/smoke_deploy.sh https://citebase-kb.vercel.app` printed six `ok` lines and `all checks passed` (health with four roles, a support search with no KB-029, a compliance search with KB-029, a nonsense query with the not-found text, and `/` as HTML). The security headers of `vercel.json` were present on `/` and on `/api/health`. Nothing else was tested on the hosted site by hand beyond that. CI runs the same smoke script against a local server, not against the hosted one.
 - No Docker image. Docker is not installed on the machine that built this, so none is shipped.
 - No real authentication. The hosted role switch is a URL parameter.
 - No scale test, and no cost figure for a live model beyond the recorded runs.
 - Claude Code itself was not connected to `.mcp.json`. The server was tested with the SDK's in-memory and stdio clients. Claude Code asks for approval of a project server on first use.
 - Not built on purpose: uploads, OCR, tables and images in documents, other languages, a rate limiter (one per serverless instance would do little), an agent on the hosted page.
 - Browsers other than Chrome, high-contrast mode and screen readers were not checked.
+
+## What this shows
+
+| Skill | Where | File |
+|---|---|---|
+| AI capabilities and limits | A lexical checker is not entailment, the vectors are not neural, the bake-off can show no gain, abstention is measured | [docs/design.md](docs/design.md), [docs/vector-choice.md](docs/vector-choice.md), [src/citebase/answer/checker.py](src/citebase/answer/checker.py) |
+| AI fluency (delegation, description, discernment, diligence) | Criteria written before the design (in a build plan, commit `af716ea`, that was removed later); the checker and its mutation set; leakage tests that can fail | [docs/acceptance.md](docs/acceptance.md), [tests/integration/test_leakage_mutation.py](tests/integration/test_leakage_mutation.py) |
+| Claude Platform | A hand-written agent loop, schemas, parallel tool calls, thinking blocks, caching, refusal handling, a contract test | [src/citebase/agent/loop.py](src/citebase/agent/loop.py), [src/citebase/agent/drivers/anthropic_driver.py](src/citebase/agent/drivers/anthropic_driver.py), [tests/contract/test_anthropic_driver.py](tests/contract/test_anthropic_driver.py) |
+| Claude Code | A headless driver for recordings and evals; a project MCP config for Claude Code | [src/citebase/agent/drivers/claude_code.py](src/citebase/agent/drivers/claude_code.py), [.mcp.json](.mcp.json) |
+| Claude Code in practice | CLAUDE.md, a hook that protects generated files, permission denies | [CLAUDE.md](CLAUDE.md), [.claude/settings.json](.claude/settings.json), [scripts/hooks/guard_generated.py](scripts/hooks/guard_generated.py) |
+| MCP | A read-only server with typed output and a role fixed at launch, tested with a real client | [src/citebase/mcp_server.py](src/citebase/mcp_server.py), [tests/mcp/test_server.py](tests/mcp/test_server.py) |
+| Agent skills | Two focused skills | [.claude/skills/kb-quality-review/SKILL.md](.claude/skills/kb-quality-review/SKILL.md), [.claude/skills/answer-with-citations/SKILL.md](.claude/skills/answer-with-citations/SKILL.md) |
+| Delivery: discovery, scope, baseline | A brief with the baseline stated as a hypothesis and the pilot measurement methods | [docs/brief.md](docs/brief.md) |
+| Delivery: rollout and risk | A one-team, read-only pilot; rollback is turning the index off | [docs/rollout.md](docs/rollout.md) |
+| Delivery: evaluation | Retrieval, conflict detector, checker, permission and faithfulness evals | [evals/](evals/), [docs/results.md](docs/results.md) |
+
+## Run it locally
+
+You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.12) and, for the contrast check and browser test, Node 22 or later. The commands are the same on Windows, macOS and Linux unless noted.
+
+```bash
+uv sync --extra dev
+# optional: rebuild the committed corpus and indexes
+uv run --no-sync python corpus/generate.py
+uv run --no-sync python scripts/build_index.py --calibrate
+# tests
+uv run --no-sync pytest tests/unit tests/integration tests/mcp tests/contract
+# the API and the page, on http://127.0.0.1:8000
+CITEBASE_DEV_STATIC=1 uv run --no-sync python -m uvicorn index:app --port 8000
+# the MCP server, role fixed at launch (the package is not installed, so src goes on the path)
+PYTHONPATH=src uv run --no-sync python -m citebase.mcp_server --role support
+# regenerate the results tables
+uv run --no-sync python scripts/make_results.py --write
+```
+
+On Windows PowerShell, set the variables first (`$env:CITEBASE_DEV_STATIC = "1"` for the page, `$env:PYTHONPATH = "src"` for the MCP server) and run those lines without the prefix. The full test run is slow and needs a few GB of free memory. The browser test needs `npm ci` and Chrome: `uv run --no-sync python tests/browser/run_smoke.py`. `.env.example` lists the only settings; none is needed for the page, the tests or the replay driver. Only the `anthropic` driver reads a key.
+
+To record a run or run the faithfulness eval you need the `claude` command-line tool: `python scripts/record_run.py` and `python evals/run_faithfulness.py`.
 
 ## Security
 
@@ -88,6 +126,14 @@ Retrieval, tools, checker and loop are one importable package, `src/citebase`, u
 - **Replay honesty.** Only the model's decisions are replayed. Tools, validators, policy and the checker run for real. If a tool result differs from the recording, the step is marked `DIVERGED`, later steps are listed as not run, and the recorded answer is not shown as an answer. A trace carries a hash over its decisions; an edited trace fails to load.
 - **Recorded runs.** `scripts/record_run.py` defines four: two current documents that disagree, an answer that exists only in a restricted document, a passage that tells the assistant what to say, and a run with a prompt that allows general knowledge, to show what the checker drops. A recording is kept only if this repo's loop and prompts produced it. The results section below lists which exist.
 
+## Limits
+
+- Per-role indexes do not scale to per-user permissions or many group combinations: the number and size of indexes grow with the combinations. The alternative is one shared index with filtering before scoring and per-group statistics. `docs/design.md` explains the trade-off.
+- The permission claim covers the retrieval layer for a trusted principal. It is not a hosted-site boundary.
+- The checker compares text with letters and digits only, so word boundaries are ignored and a quote can match across them. A five-word minimum and the number check limit this (`docs/design.md`).
+- "Outdated" is judged against a fixed as-of date (`AS_OF_DATE` in `src/citebase/config.py`), so that builds and tests are reproducible. It is not today's date.
+- LSA values and floor outcomes near a calibrated minimum were produced on Windows. CI on Linux is the first cross-platform check.
+
 ## Results
 
 All numbers in this section are printed by `python scripts/make_results.py` from the committed files in `evals/results/` and `traces/`. Each table names the command that regenerates its file. The deterministic evals run in CI without a model. The faithfulness eval and the recordings use a model and are run locally, once per question, with nothing retried.
@@ -107,7 +153,7 @@ All numbers in this section are printed by `python scripts/make_results.py` from
 
 ### Retrieval (recall@5)
 
-Regenerate with `python evals/run_retrieval.py` (file `evals/results/retrieval-2026-12-25.json`, date 2026-12-25, commit `ea50d04`, n = 70).
+Regenerate with `python evals/run_retrieval.py` (file `evals/results/retrieval-2026-12-25.json`, date 2026-12-25, commit `c2723fc`, n = 70).
 
 Chosen by the written rule: `bm25`. Highest dev paraphrase recall@5 (0.1250) among methods whose overall dev recall@5 is at most 0.02 below BM25 (0.7476). Eligible: bm25, ngram, hybrid_ngram, lsa, hybrid_lsa. Tied at the top: bm25, ngram, hybrid_ngram, lsa, hybrid_lsa; the simplest is taken.
 
@@ -259,6 +305,8 @@ Failed cases:
 - The sets are small, so most intervals are wide and most differences between methods are inside them. The corpus is 32 invented documents written by one author. Only the 12 paraphrase questions were generated blind (`evals/prompts/paraphrase_gen.md`).
 - The vectors are lexical-statistical. They link words that co-occur in this corpus and do not understand synonyms they have not seen. BM25 is the default mode because the written rule chose it (`docs/vector-choice.md`).
 - The answer checker is lexical. It is not entailment. A sentence that reuses the right words with the wrong meaning, such as a negation, can pass. The mutation table shows which alterations it catches and which it misses.
+- Denominators of the faithfulness table, counted from the case ids in the result file: correctness 0.53 is 8 of 15 answerable cases and over-abstention 0.13 is 2 of 15. Abstention accuracy 1.00 is 4 of 4 cases (two unanswerable, two restricted questions asked by a role that may not see the answer). The leakage count of 0 rests on all 21 cases and the injection count of 0 on 2. These groups are too small for the ratios to be read as rates.
+- "Good sentences dropped 0 of 21" in the mutation table is in sample. The checker thresholds were set as the largest values that keep all 21 good rows (`docs/design.md`), so the row cannot show anything else. On real model output the checker does drop correct sentences: the over-abstention figure and the dropped paraphrases below are the measure of that.
 - The faithfulness eval is one run per question (n = 1) on 21 of 23 sampled test questions: the last two were not started because the next case could have passed the US$2.5 spend cap. They are listed as not run. The two restricted-allowed rows are the restricted questions asked by the role that may see the answer. The two injection questions are defined in the eval script, not in the question file. Correctness is a lexical rule (all digit tokens and at least 75 percent of content words of a gold fact in the kept sentences), so it can miss a correct paraphrase and accept a wrong sentence that reuses the right words.
 - Most of the 7 failed faithfulness cases are the checker removing sentences that read as correct (`low_overlap`, or `unsupported_number` on a version or header number). The 0.53 correctness includes those drops. Two cases (`q-conflict-08` and part of `q-conflict-03`) are real misses: the answer gave one side of a conflict, or nothing survived the checker.
 - The four recordings show the same limit. In the door-open conflict run the model stated both the 10 and 7 minute thresholds, and the checker dropped that sentence because it repeats the question's "8 minutes", which no cited passage contains. The conflict then appears only in the unchecked notes. In the permissive-prompt run the model made up nothing, and the checker dropped one correct paraphrase, so that run shows strictness and not a caught invention. Details and costs: `evals/results/recording-log.md`.
@@ -266,51 +314,5 @@ Failed cases:
 - The conflict detector finds paraphrase-near conflicts. The thresholds were fixed on the tuning pairs before the held-out pairs were written and were not retuned, and the table shows how many held-out pairs it found (`docs/design.md`).
 - The evidence floor is a weak first gate. Unanswerable and restricted questions that share words with real passages can pass it, so abstention is carried by the checker and the faithfulness eval, not by retrieval (`docs/design.md`, `docs/vector-choice.md`).
 - A recording is one model's decisions on one day. A replay is never a score.
-
-## Run it locally
-
-You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.12) and, for the contrast check and browser test, Node 22 or later. The commands are the same on Windows, macOS and Linux unless noted.
-
-```bash
-uv sync --extra dev
-# optional: rebuild the committed corpus and indexes
-uv run --no-sync python corpus/generate.py
-uv run --no-sync python scripts/build_index.py --calibrate
-# tests
-uv run --no-sync pytest tests/unit tests/integration tests/mcp tests/contract
-# the API and the page, on http://127.0.0.1:8000
-CITEBASE_DEV_STATIC=1 uv run --no-sync python -m uvicorn index:app --port 8000
-# the MCP server, role fixed at launch
-uv run --no-sync python -m citebase.mcp_server --role support
-# regenerate the results tables
-uv run --no-sync python scripts/make_results.py --write
-```
-
-On Windows PowerShell, set the variable first (`$env:CITEBASE_DEV_STATIC = "1"`) and run the uvicorn line without the prefix. The full test run is slow and needs a few GB of free memory. The browser test needs `npm ci` and Chrome: `uv run --no-sync python tests/browser/run_smoke.py`. `.env.example` lists the only settings; none is needed for the page, the tests or the replay driver. Only the `anthropic` driver reads a key.
-
-To record a run or run the faithfulness eval you need the `claude` command-line tool: `python scripts/record_run.py` and `python evals/run_faithfulness.py`.
-
-## What this shows
-
-| Skill | Where | File |
-|---|---|---|
-| AI capabilities and limits | A lexical checker is not entailment, the vectors are not neural, the bake-off can show no gain, abstention is measured | [docs/design.md](docs/design.md), [docs/vector-choice.md](docs/vector-choice.md), [src/citebase/answer/checker.py](src/citebase/answer/checker.py) |
-| AI fluency (delegation, description, discernment, diligence) | Criteria written before the design; the checker and its mutation set; leakage tests that can fail | [docs/acceptance.md](docs/acceptance.md), [tests/integration/test_leakage_mutation.py](tests/integration/test_leakage_mutation.py) |
-| Claude Platform | A hand-written agent loop, schemas, parallel tool calls, thinking blocks, caching, refusal handling, a contract test | [src/citebase/agent/loop.py](src/citebase/agent/loop.py), [src/citebase/agent/drivers/anthropic_driver.py](src/citebase/agent/drivers/anthropic_driver.py), [tests/contract/test_anthropic_driver.py](tests/contract/test_anthropic_driver.py) |
-| Claude Code | A headless driver for recordings and evals; a project MCP config for Claude Code | [src/citebase/agent/drivers/claude_code.py](src/citebase/agent/drivers/claude_code.py), [.mcp.json](.mcp.json) |
-| Claude Code in practice | CLAUDE.md, a hook that protects generated files, permission denies | [CLAUDE.md](CLAUDE.md), [.claude/settings.json](.claude/settings.json), [scripts/hooks/guard_generated.py](scripts/hooks/guard_generated.py) |
-| MCP | A read-only server with typed output and a role fixed at launch, tested with a real client | [src/citebase/mcp_server.py](src/citebase/mcp_server.py), [tests/mcp/test_server.py](tests/mcp/test_server.py) |
-| Agent skills | Two focused skills | [.claude/skills/kb-quality-review/SKILL.md](.claude/skills/kb-quality-review/SKILL.md), [.claude/skills/answer-with-citations/SKILL.md](.claude/skills/answer-with-citations/SKILL.md) |
-| Delivery: discovery, scope, baseline | A brief with the baseline stated as a hypothesis and the pilot measurement methods | [docs/brief.md](docs/brief.md) |
-| Delivery: rollout and risk | A one-team, read-only pilot; rollback is turning the index off | [docs/rollout.md](docs/rollout.md) |
-| Delivery: evaluation | Retrieval, conflict detector, checker, permission and faithfulness evals | [evals/](evals/), [docs/results.md](docs/results.md) |
-
-## Limits
-
-- Per-role indexes do not scale to per-user permissions or many group combinations: the number and size of indexes grow with the combinations. The alternative is one shared index with filtering before scoring and per-group statistics. `docs/design.md` explains the trade-off.
-- The permission claim covers the retrieval layer for a trusted principal. It is not a hosted-site boundary.
-- The checker compares text with letters and digits only, so word boundaries are ignored and a quote can match across them. A five-word minimum and the number check limit this (`docs/design.md`).
-- "Outdated" is judged against a fixed as-of date (`AS_OF_DATE` in `src/citebase/config.py`), so that builds and tests are reproducible. It is not today's date.
-- LSA values and floor outcomes near a calibrated minimum were produced on Windows. CI on Linux is the first cross-platform check.
 
 MIT licence. Portfolio project by Hasnat Ahmed. Synthetic data only.

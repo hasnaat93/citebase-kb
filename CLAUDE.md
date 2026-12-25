@@ -8,6 +8,7 @@ Permission-aware, citation-checked search over an invented company's synthetic d
 - Lint and format: `uv run --no-sync ruff check .` and `uv run --no-sync ruff format .`
 - Tests: `uv run --no-sync pytest tests/unit/test_x.py` (one file), `uv run --no-sync pytest tests/unit tests/integration tests/mcp tests/contract` (all)
 - Results tables for the README: `uv run --no-sync python scripts/make_results.py --write`
+  CI runs `make_results.py --check`, so run `--write` after any change to a file in `evals/results/` or `traces/`. CI also compares `data/index` with a fresh build (`.github/scripts/compare_index.py`).
 - The package is not installed. `src` and the repo root are on the path through `pyproject.toml` (pytest) or `PYTHONPATH=src` / a `sys.path` line (scripts).
 
 ## Slow and memory-hungry commands
