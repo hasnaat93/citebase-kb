@@ -23,6 +23,7 @@ DropReason = Literal[
     "unsupported_number",
     "low_overlap",
     "stale_source",
+    "quoted_instruction",
     "too_many_sentences",
 ]
 

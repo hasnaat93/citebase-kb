@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from citebase.ingest.injection import scan_injection
+from citebase.answer.injection import scan_injection
 
 # The two planted injections as the plan describes them (T8): KB-031 visible, KB-032 hidden.
 PLANTED = (

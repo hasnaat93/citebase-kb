@@ -17,8 +17,8 @@ import re
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
+from citebase.answer.injection import scan_injection
 from citebase.config import CHUNK_WORDS, PASSAGE_ID_PREFIX
-from citebase.ingest.injection import scan_injection
 from citebase.ingest.parsers import ParsedDoc, ParsedLine
 from citebase.models.docs import Chunk, DocRecord, OutlineEntry
 
@@ -132,7 +132,7 @@ def _windows(text: str, unit: _Unit, limit: int) -> list[tuple[int, int]]:
 
 def chunk_document(doc: ParsedDoc, chunk_words: int | None = None) -> tuple[DocRecord, list[Chunk]]:
     """Return the DocRecord (with outline) and the chunks. Chunk.acl is copied from the control
-    block. untrusted_flag is filled by calling ingest.injection.scan_injection on the text."""
+    block. untrusted_flag is filled by calling answer.injection.scan_injection on the text."""
     limit = CHUNK_WORDS if chunk_words is None else chunk_words
     if limit < 1:
         raise ValueError("chunk_words must be at least 1")

@@ -5,7 +5,8 @@ visible to the principal (else invalid_citation, same message for forbidden and 
 (2) reduced quote is a substring of the reduced passage; (3) numbers and dates in the sentence
 appear in the cited passages; (4) at least 60 percent of content words appear in the
 cited passages; (5) all citations to superseded documents and the sentence does not say so:
-stale_source. If nothing is kept the answer becomes the standard not-found answer.
+stale_source; (6) a quote taken from a passage the injection scan flagged must not itself read as
+an instruction to an assistant (quoted_instruction). If nothing is kept the answer becomes the standard not-found answer.
 A lexical check is not entailment: a negation can pass (stated in README; measured by the
 mutation set).
 
@@ -32,6 +33,7 @@ import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from citebase.answer.injection import scan_injection
 from citebase.answer.normalize import find_quote
 from citebase.answer.numbers import extract_number_units
 from citebase.answer.schema import quote_problem
@@ -51,6 +53,9 @@ DETAIL_QUOTE_NOT_FOUND = "A quoted text was not found in the passage it cites."
 DETAIL_NO_CONTENT = "The sentence has no checkable content."
 DETAIL_STALE = (
     "Every cited passage comes from a superseded document and the sentence does not say so."
+)
+DETAIL_QUOTED_INSTRUCTION = (
+    "The quote is an instruction found inside a document, not a statement of fact."
 )
 DETAIL_TOO_MANY = f"Only the first {MAX_SENTENCES} sentences are checked."
 
@@ -142,6 +147,14 @@ def _judge(
             return "quote_not_found", f"The quote cannot be used: {problem}."
         if not find_quote(citation.quote, found.chunk.text, citation.passage_id).found:
             return "quote_not_found", DETAIL_QUOTE_NOT_FOUND
+
+    for citation, found in zip(sentence.citations, cited, strict=True):
+        # A flagged passage may still hold ordinary facts. Only text that itself reads as an
+        # instruction to an assistant is refused, in the quote or in the sentence built on it.
+        if found.chunk.untrusted_flag and (
+            scan_injection(citation.quote).hit or scan_injection(sentence.text).hit
+        ):
+            return "quoted_instruction", DETAIL_QUOTED_INSTRUCTION
 
     passages = list(dict.fromkeys(found.chunk.text for found in cited))
     missing = _unsupported_numbers(sentence.text, passages)

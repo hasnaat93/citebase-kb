@@ -175,3 +175,18 @@ def test_unreadable_input_is_refused_and_missing_path_is_ignored(project: Path) 
     assert run_hook(project, None, tool_input={"command": "ls"}).returncode == 0
     assert run_hook(project, None, tool_input={"file_path": 5}).returncode == 0
     assert run_hook(project, None, tool_input={"file_path": ""}).returncode == 0
+
+
+def test_settings_json_wires_the_hook_and_denies_env_reads() -> None:
+    settings = json.loads(
+        (HOOK.parents[2] / ".claude" / "settings.json").read_text(encoding="utf-8")
+    )
+    entry = settings["hooks"]["PreToolUse"][0]
+    assert entry["matcher"] == "Edit|Write|MultiEdit"
+    command = entry["hooks"][0]["command"]
+    assert "scripts/hooks/guard_generated.py" in command
+    assert (HOOK.parents[2] / "scripts" / "hooks" / "guard_generated.py").is_file()
+    deny = settings["permissions"]["deny"]
+    assert "Read(./.env)" in deny
+    for folder in ("traces", "corpus/out", "data/index"):
+        assert any(rule.startswith("Bash(rm ") and folder in rule for rule in deny)

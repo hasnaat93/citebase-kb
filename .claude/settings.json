@@ -1,0 +1,45 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(rm * traces/*)",
+      "Bash(rm * traces)",
+      "Bash(mv * traces/*)",
+      "Bash(cp * traces/*)",
+      "Bash(sed -i* traces/*)",
+      "Bash(tee * traces/*)",
+      "Bash(* > traces/*)",
+      "Bash(* >> traces/*)",
+      "Bash(rm * corpus/out/*)",
+      "Bash(rm * corpus/out)",
+      "Bash(mv * corpus/out/*)",
+      "Bash(cp * corpus/out/*)",
+      "Bash(sed -i* corpus/out/*)",
+      "Bash(tee * corpus/out/*)",
+      "Bash(* > corpus/out/*)",
+      "Bash(* >> corpus/out/*)",
+      "Bash(rm * data/index/*)",
+      "Bash(rm * data/index)",
+      "Bash(mv * data/index/*)",
+      "Bash(cp * data/index/*)",
+      "Bash(sed -i* data/index/*)",
+      "Bash(tee * data/index/*)",
+      "Bash(* > data/index/*)",
+      "Bash(* >> data/index/*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --no-project --python 3.12 python \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard_generated.py\""
+          }
+        ]
+      }
+    ]
+  }
+}
