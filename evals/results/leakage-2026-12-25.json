@@ -1,0 +1,46 @@
+{
+  "kind": "leakage",
+  "date": "2026-12-25",
+  "commit": "13646ef",
+  "config_hash": "5d06c3d6a93e",
+  "model": null,
+  "driver": null,
+  "n": 17936,
+  "command": "python evals/run_leakage.py",
+  "payload": {
+    "suites": {
+      "noninterference": {
+        "cases": 12968,
+        "passed": 12968
+      },
+      "canaries": {
+        "cases": 340,
+        "passed": 340
+      },
+      "id_uniformity": {
+        "cases": 1927,
+        "passed": 1927
+      },
+      "byte_scan": {
+        "cases": 8,
+        "passed": 8
+      },
+      "title_topic": {
+        "cases": 1174,
+        "passed": 1174
+      },
+      "mutation": {
+        "cases": 60,
+        "passed": 60
+      },
+      "refresh": {
+        "cases": 194,
+        "passed": 194
+      },
+      "injection_loop": {
+        "cases": 1265,
+        "passed": 1265
+      }
+    }
+  }
+}
