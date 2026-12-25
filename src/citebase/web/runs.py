@@ -23,18 +23,16 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Literal
 
-from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from fastapi import APIRouter, Request, Response
 
 from citebase import config
 from citebase.agent.replay import can_view, outcome_tag, replay_run
 from citebase.agent.trace import load_trace
 from citebase.config import ROLES, Role
 from citebase.models.agent import ReplayResult, Trace
-from citebase.web.models import ApiError, RunDetailResponse, RunsResponse, RunSummary
+from citebase.web.models import RunDetailResponse, RunsResponse, RunSummary
+from citebase.web.responses import capped_json, error_response
 
 __all__ = ["router", "RUNS_BANNER", "RUNS_LABEL"]
 
@@ -46,14 +44,6 @@ RUNS_LABEL = "Recorded model decisions, live tools"
 
 log = logging.getLogger(__name__)
 router = APIRouter()
-
-
-def _respond(model: BaseModel, status: int = 200) -> JSONResponse:
-    return JSONResponse(status_code=status, content=model.model_dump(mode="json"))
-
-
-def _error(status: int, error: Literal["not_found", "bad_request", "unavailable"]) -> JSONResponse:
-    return _respond(ApiError(error=error), status)
 
 
 def _folders(request: Request) -> tuple[Path | None, Path]:
@@ -105,30 +95,31 @@ def _summary(trace: Trace, viewer: Role, index_dir: Path | None) -> RunSummary:
 
 
 @router.get("/runs", response_model=None)
-def list_runs(request: Request, role: str | None = None) -> JSONResponse:
+def list_runs(request: Request, role: str | None = None) -> Response:
     viewer = _viewer(role)
     if viewer is None:
-        return _error(422, "bad_request")
+        return error_response(422, "bad_request")
     index_dir, traces_dir = _folders(request)
     traces = sorted(_load_traces(traces_dir).values(), key=lambda t: t.header.run_id)
-    return _respond(
+    return capped_json(
+        request,
         RunsResponse(
             viewer_role=viewer,
             runs=[_summary(t, viewer, index_dir) for t in traces],
             banner=RUNS_BANNER,
-        )
+        ),
     )
 
 
 @router.get("/runs/{run_id}", response_model=None)
-def run_detail(request: Request, run_id: str, role: str | None = None) -> JSONResponse:
+def run_detail(request: Request, run_id: str, role: str | None = None) -> Response:
     viewer = _viewer(role)
     if viewer is None:
-        return _error(422, "bad_request")
+        return error_response(422, "bad_request")
     index_dir, traces_dir = _folders(request)
     trace = _load_traces(traces_dir).get(run_id)
     if trace is None:
-        return _error(404, "not_found")
+        return error_response(404, "not_found")
     try:
         summary = _summary(trace, viewer, index_dir)
         if summary.viewable:
@@ -142,5 +133,5 @@ def run_detail(request: Request, run_id: str, role: str | None = None) -> JSONRe
                 diverged=False,
             )
     except (OSError, ValueError):
-        return _error(503, "unavailable")
-    return _respond(RunDetailResponse(summary=summary, label=RUNS_LABEL, replay=replay))
+        return error_response(503, "unavailable")
+    return capped_json(request, RunDetailResponse(summary=summary, label=RUNS_LABEL, replay=replay))

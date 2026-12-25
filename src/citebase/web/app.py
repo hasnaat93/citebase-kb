@@ -15,7 +15,7 @@ Routes (all under /api; role is a query parameter and is checked against config.
 
 Decisions kept here so docs/design.md can quote them:
 
-* One response path. Every JSON body is built as bytes by `_json`, which refuses to exceed the
+* One response path. Every JSON body is built as bytes by `responses.capped_json` (also used by the runs routes), which refuses to exceed the
   cap (config.API_MAX_RESPONSE_BYTES, read from app.state at request time). Search responses are
   cut in a fixed order: BM25 term lists first, then whole explanations from the last hit back,
   then trailing hits. Doc and evals responses have their own cuts. A cut sets `truncated`.
@@ -80,7 +80,6 @@ from citebase.models.search import Explanation, SearchHit, principal_for
 from citebase.models.tools import VerifyQuoteOutput
 from citebase.retrieval.search import flags_for, search, snippet_of
 from citebase.web.models import (
-    ApiError,
     ApiSearchResponse,
     DocPassageRef,
     DocResponse,
@@ -93,6 +92,12 @@ from citebase.web.models import (
     VerifyDetail,
     VerifyRequest,
 )
+from citebase.web.responses import (
+    capped_json,
+    error_response,
+    response_cap,
+    unavailable,
+)
 from citebase.web.runs import router as runs_router
 
 log = logging.getLogger("citebase.web")
@@ -100,8 +105,6 @@ log = logging.getLogger("citebase.web")
 INDEX_DIR_ENV = "CITEBASE_INDEX_DIR"
 DEV_STATIC_ENV = "CITEBASE_DEV_STATIC"
 
-_JSON = "application/json"
-_ErrorKind = Literal["not_found", "bad_request", "unavailable"]
 _ROLE_LABELS: dict[Role, str] = {
     "support": "Support agent",
     "engineer": "Engineer",
@@ -118,40 +121,17 @@ class IndexUnavailable(Exception):
 
 
 # ------------------------------------------------------------------ response helpers
-def _error(status: int, error: _ErrorKind, headers: dict[str, str] | None = None) -> Response:
-    body = ApiError(error=error).model_dump_json().encode()
-    return Response(body, status_code=status, media_type=_JSON, headers=headers)
-
-
 def _not_found() -> Response:
     """The one answer for an unknown route, an unknown id and a forbidden id."""
-    return _error(404, "not_found")
+    return error_response(404, "not_found")
 
 
 def _bad(status: int = 422) -> Response:
-    return _error(status, "bad_request")
-
-
-def _unavailable() -> Response:
-    return _error(503, "unavailable")
-
-
-def _cap(request: Request) -> int:
-    return int(request.app.state.max_response_bytes)
+    return error_response(status, "bad_request")
 
 
 def _size(model: BaseModel) -> int:
     return len(model.model_dump_json().encode())
-
-
-def _json(request: Request, model: BaseModel, status: int = 200) -> Response:
-    """Serialise and enforce the response cap. Callers shorten first; this is the last guard, so
-    a body over the cap is never sent."""
-    body = model.model_dump_json().encode()
-    if len(body) > _cap(request):
-        log.error("response of %s bytes exceeded the cap after truncation", len(body))
-        return _unavailable()
-    return Response(body, status_code=status, media_type=_JSON)
 
 
 def _fewer_terms(explanation: Explanation | None) -> Explanation | None:
@@ -420,7 +400,7 @@ def roles_route(request: Request) -> Response:
         security_statement=config.SECURITY_STATEMENT,
         invented_label=config.INVENTED_LABEL,
     )
-    return _json(request, body)
+    return capped_json(request, body)
 
 
 @router.get("/search")
@@ -445,10 +425,10 @@ def search_route(
         explain=True,
     )
     body = ApiSearchResponse(role=role, result=result, default_mode=idx.meta.default_mode)
-    fitted = fit_search_response(body, _cap(request))
+    fitted = fit_search_response(body, response_cap(request))
     if fitted is None:
-        return _unavailable()
-    return _json(request, fitted)
+        return unavailable()
+    return capped_json(request, fitted)
 
 
 @router.get("/passage/{passage_id}")
@@ -473,7 +453,7 @@ def passage_route(request: Request, passage_id: str, role: Annotated[Role, Query
         neighbor_ids=neighbors,
         flags=flags_for(idx, chunk),
     )
-    return _json(request, body)
+    return capped_json(request, body)
 
 
 @router.get("/doc/{doc_id}")
@@ -512,10 +492,10 @@ def doc_route(request: Request, doc_id: str, role: Annotated[Role, Query()]) -> 
         outline=list(record.outline),
         passages=refs,
     )
-    cap = _cap(request)
+    cap = response_cap(request)
     while _size(body) > cap and body.passages:
         body = body.model_copy(update={"passages": body.passages[:-1], "truncated": True})
-    return _json(request, body)
+    return capped_json(request, body)
 
 
 async def _read_body(request: Request) -> bytes | None:
@@ -552,7 +532,7 @@ async def verify_route(request: Request) -> Response:
     detail = await run_in_threadpool(verify_quote, corpus, req.quote, req.passage_id)
     if detail is None:
         return _not_found()
-    return _json(request, detail)
+    return capped_json(request, detail)
 
 
 def _read_evals(results_dir: Path) -> list[EvalFile]:
@@ -585,7 +565,7 @@ def _read_evals(results_dir: Path) -> list[EvalFile]:
 def evals_route(request: Request) -> Response:
     files = _read_evals(Path(request.app.state.results_dir))
     body = EvalsResponse(files=files)
-    cap = _cap(request)
+    cap = response_cap(request)
     if _size(body) > cap:
         # Leave out the largest payloads first, then trailing files, until it fits.
         for i in sorted(range(len(files)), key=lambda i: -len(json.dumps(files[i].payload))):
@@ -596,7 +576,7 @@ def evals_route(request: Request) -> Response:
         while _size(body) > cap and files:
             files.pop()
             body = EvalsResponse(files=files, truncated=True)
-    return _json(request, body)
+    return capped_json(request, body)
 
 
 @router.get("/health")
@@ -615,7 +595,7 @@ def health_route(request: Request) -> Response:
     body = HealthResponse(
         ok=ok, python=platform.python_version(), roles_loaded=loaded, chunk_counts=counts
     )
-    return _json(request, body, status=200 if ok else 503)
+    return capped_json(request, body, status=200 if ok else 503)
 
 
 # ------------------------------------------------------------------ app factory
@@ -627,11 +607,11 @@ async def _on_http_exception(request: Request, exc: Exception) -> Response:
     err = cast(StarletteHTTPException, exc)
     if err.status_code == 404:
         return _not_found()
-    return _error(err.status_code, "bad_request", headers=dict(err.headers or {}))
+    return error_response(err.status_code, "bad_request", headers=dict(err.headers or {}))
 
 
 async def _on_unavailable(request: Request, exc: Exception) -> Response:
-    return _unavailable()
+    return unavailable()
 
 
 def _add_dev_static(app: FastAPI, root: Path) -> None:

@@ -229,3 +229,17 @@ def test_every_role_gets_a_valid_list_and_valid_details(client: TestClient, role
     for item in runs(client, role).runs:
         if item.viewable:
             assert detail(client, item.run_id, role).replay.viewer_role == role
+
+
+def test_run_responses_obey_the_response_size_cap(client: TestClient) -> None:
+    """The runs routes go through the same capped writer as every other route: a body over the
+    cap is replaced by the 503 error body, never sent."""
+    assert client.get("/api/runs", params={"role": "support"}).status_code == 200
+    detail_url = "/api/runs/fx-answered"
+    assert client.get(detail_url, params={"role": "support"}).status_code == 200
+    client.app.state.max_response_bytes = 200  # type: ignore[attr-defined]
+    for url in ("/api/runs", detail_url):
+        response = client.get(url, params={"role": "support"})
+        assert response.status_code == 503
+        assert response.json() == {"error": "unavailable"}
+        assert len(response.content) < 200
