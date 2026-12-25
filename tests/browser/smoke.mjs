@@ -141,8 +141,10 @@ for (const [w, h] of [[1280, 900], [360, 740]]) {
   await page.goto(real + "/#/evals?r=support");
   await page.waitForSelector(".eval-section table");
   const kinds = await page.$$eval(".eval-section", (els) => els.map((e) => e.dataset.kind));
-  ok("evals screen has a section for every kind " + tag, ["retrieval", "relations", "leakage", "mutation", "faithfulness", "recording-log"].every((k) => kinds.includes(k)), kinds.join());
-  ok("evals: missing kind says no file is committed", (await page.locator("[data-kind=recording-log] [data-state=no-file]").count()) === 1);
+  ok("evals screen has a section for every kind " + tag, ["retrieval", "relations", "leakage", "mutation", "faithfulness"].every((k) => kinds.includes(k)), kinds.join());
+  const faith = await page.locator("[data-kind=faithfulness]").innerText();
+  ok("evals: faithfulness lists its failures and the cases that were not run", /FAIL/.test(faith) && /NOT RUN/.test(faith));
+  ok("evals: faithfulness shows model, driver and n", /claude-code/.test(faith) && /n 21/.test(faith));
   ok("evals: every table sits in its own scroll container", await page.evaluate(() => [...document.querySelectorAll("#main table")].every((t) => t.closest(".scroll"))));
   ok("evals: numbers link to commands", (await page.locator("a.num-link").count()) > 20);
   await page.locator("a.num-link").first().click();
@@ -327,6 +329,32 @@ for (const [w, h] of [[1280, 900], [360, 740]]) {
   await page.waitForSelector(".timeline");
   ok("runs phone: detail has no horizontal scroll, step details are disclosures", (await noScroll(page)) && (await page.locator(".step details").count()) > 0);
   await page.screenshot({ path: `${out}/run-phone.png`, fullPage: true });
+  await page.context().close();
+}
+// ---- runs: the four recorded traces against the committed indexes
+{
+  const page = await open(1280, 900);
+  const seen = {};
+  for (const [role, id] of [["support", "r1_conflict"], ["support", "r2_insufficient"], ["engineer", "r3_injection"], ["compliance", "r1_conflict"]]) {
+    await page.goto(real + `/#/runs/${id}?r=${role}`);
+    await page.waitForSelector(".timeline");
+    await page.waitForTimeout(150);
+    seen[role + ":" + id] = await page.evaluate(() => ({
+      badges: [...document.querySelectorAll(".step .badge")].map((b) => b.textContent),
+      notValid: !!document.querySelector("[data-not-valid]"),
+      kept: document.querySelectorAll("[data-kept]").length,
+      dropped: document.querySelectorAll("[data-dropped]").length,
+    }));
+  }
+  console.log("real runs:", JSON.stringify(seen));
+  await page.goto(real + "/#/runs?r=support");
+  await page.waitForSelector("tr[data-run]");
+  const ids = await page.$$eval("tr[data-run]", (els) => els.map((e) => e.dataset.run));
+  ok("runs (recorded): the four traces are listed", ["r1_conflict", "r2_insufficient", "r3_injection", "r4_rejected"].every((id) => ids.includes(id)), ids.join());
+  ok("runs (recorded): a run replayed as its own role matches the recording", ["support:r1_conflict", "support:r2_insufficient", "engineer:r3_injection"].every((k) => seen[k].badges.length > 0 && seen[k].badges.every((b) => b === "matches recording") && !seen[k].notValid), JSON.stringify(seen));
+  ok("runs (recorded): the conflict run shows kept and dropped sentences", seen["support:r1_conflict"].kept > 0 && seen["support:r1_conflict"].dropped > 0);
+  ok("runs (recorded): a support run replayed as compliance diverges and is not shown as a valid answer", seen["compliance:r1_conflict"].badges.includes("DIVERGED") && seen["compliance:r1_conflict"].notValid);
+  ok("runs (recorded): no console errors", page.errs.length === 0, page.errs.join(" | "));
   await page.context().close();
 }
 await browser.close();

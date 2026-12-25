@@ -70,7 +70,7 @@ class Question(_M):
 
 
 class EvalEnvelope(_M):
-    kind: Literal["retrieval", "relations", "mutation", "leakage", "faithfulness", "recording-log"]
+    kind: Literal["retrieval", "relations", "mutation", "leakage", "faithfulness"]
     date: str
     commit: str = ""
     config_hash: str = ""

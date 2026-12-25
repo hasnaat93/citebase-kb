@@ -9,7 +9,6 @@ const KINDS = [
   ["leakage", "Permission leakage tests"],
   ["mutation", "Checker mutation set"],
   ["faithfulness", "Faithfulness (model in the loop)"],
-  ["recording-log", "Recording log"],
 ];
 
 let flashTimer = null;
@@ -245,7 +244,7 @@ export async function renderEvals(root, params) {
   clear(root);
   root.append(
     h("h1", {}, "Evals"),
-    h("p", {}, "Numbers from the committed files in evals/results/. Each number links to the command that produces it. Deterministic evals run in CI with no model. Model-in-the-loop evals are run locally and published with their failures. A replayed run is never reported as a score."));
+    h("p", {}, "Numbers from the committed files in evals/results/. Each number links to the command that produces it. Deterministic evals run in CI with no model. Model-in-the-loop evals are run locally and published with their failures. A replayed run is never reported as a score. The recorded runs are on the Runs screen; their attempts and costs are in evals/results/recording-log.md."));
   if (data.truncated) root.append(h("p", { class: "notice" }, "Some results were left out to keep the response within its size limit."));
   const files = data.files || [];
   for (const [kind, label] of KINDS) {

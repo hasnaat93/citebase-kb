@@ -1,4 +1,4 @@
-// The rank strip (plan 5, signature element): a recorder chart on ruled paper. x is rank 1 to 10,
+// The rank strip (the signature element): a recorder chart on ruled paper. x is rank 1 to 10,
 // the line is the evidence of each ranked passage, the dashed red line is the evidence floor.
 // Points below the floor are hollow and are not listed. SVG, no library.
 import { h, s, fmt } from "./dom.js";

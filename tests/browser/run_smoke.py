@@ -4,10 +4,10 @@
     CITEBASE_README_SHOT=docs/screenshot.png python tests/browser/run_smoke.py ...   (also writes the README image)
 
 * the first server uses the committed role indexes (data/index) and the committed eval results
-  (evals/results), with an empty trace folder, so the Search, Document, Quote and Evals screens
-  are checked against real data;
+  (evals/results) and the recorded traces (traces/), so the Search, Document, Quote, Evals and
+  Runs screens are checked against real data;
 * the second uses fixture indexes and fixture traces (tests/fixtures/traces), so the Runs screen
-  is checked against runs that match, diverge and are not viewable.
+  is also checked against runs that match, diverge and are not viewable in every combination.
 
 Both servers are threads of this process: nothing is left running. Needs Node, Chrome and
 `npm ci` (playwright-core only; no browser is downloaded).
@@ -63,13 +63,11 @@ def main() -> int:
     shots = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(tempfile.mkdtemp("-shots"))
     tmp = Path(tempfile.mkdtemp(prefix="citebase-smoke-"))
     try:
-        empty_traces = tmp / "no-traces"
-        empty_traces.mkdir()
         fixture_index = write_fixture_indexes(tmp / "fixture-index")
         fixture_traces = copy_traces(tmp / "fixture-traces")
         static = ROOT / "public"
         real = create_app(
-            INDEX_DIR, empty_traces, results_dir=ROOT / "evals" / "results", static_dir=static
+            INDEX_DIR, ROOT / "traces", results_dir=ROOT / "evals" / "results", static_dir=static
         )
         fixture = create_app(
             fixture_index, fixture_traces, results_dir=ROOT / "evals" / "results", static_dir=static
