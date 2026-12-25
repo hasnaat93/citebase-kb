@@ -153,7 +153,7 @@ All numbers in this section are printed by `python scripts/make_results.py` from
 
 ### Retrieval (recall@5)
 
-Regenerate with `python evals/run_retrieval.py` (file `evals/results/retrieval-2026-12-25.json`, date 2026-12-25, commit `c2723fc`, n = 70).
+Regenerate with `python evals/run_retrieval.py` (file `evals/results/retrieval-2026-12-25.json`, date 2026-12-25, commit `872245c`, n = 70).
 
 Chosen by the written rule: `bm25`. Highest dev paraphrase recall@5 (0.1250) among methods whose overall dev recall@5 is at most 0.02 below BM25 (0.7476). Eligible: bm25, ngram, hybrid_ngram, lsa, hybrid_lsa. Tied at the top: bm25, ngram, hybrid_ngram, lsa, hybrid_lsa; the simplest is taken.
 
@@ -197,7 +197,7 @@ Role nesting (a role that sees every passage of a narrower role must not get not
 
 ### Conflict and supersession detector
 
-Regenerate with `python evals/run_relations.py --report` (file `evals/results/relations-2026-12-24.json`, date 2026-12-24, commit `b2e5814`, n = 7).
+Regenerate with `python evals/run_relations.py --report` (file `evals/results/relations-2026-12-24.json`, date 2026-12-24, commit `38e49de`, n = 7).
 
 | Measure | Result |
 |---|---|
@@ -211,7 +211,7 @@ Supersessions found: KB-004 superseded by KB-003 (declared); KB-015 superseded b
 
 ### Answer checker, mutation set
 
-Regenerate with `python evals/run_checker_mutations.py` (file `evals/results/checker-mutations-2026-12-25.json`, date 2026-12-25, commit `1fcf6a4`, n = 64).
+Regenerate with `python evals/run_checker_mutations.py` (file `evals/results/checker-mutations-2026-12-25.json`, date 2026-12-25, commit `3c79ea9`, n = 64).
 
 | Measure | Result |
 |---|---|
@@ -239,7 +239,7 @@ Regenerate with `python evals/run_checker_mutations.py` (file `evals/results/che
 
 ### Permission tests
 
-Regenerate with `python evals/run_leakage.py` (file `evals/results/leakage-2026-12-25.json`, date 2026-12-25, commit `2c7ba24`, n = 17936).
+Regenerate with `python evals/run_leakage.py` (file `evals/results/leakage-2026-12-25.json`, date 2026-12-25, commit `4b19f69`, n = 17936).
 
 All suites together: 17936 of 17936 cases passed.
 
@@ -269,7 +269,7 @@ Attempt counts and costs: `evals/results/recording-log.md`.
 
 ### Faithfulness with a model in the loop
 
-Regenerate with `python evals/run_faithfulness.py` (file `evals/results/faithfulness-2026-12-25.json`, date 2026-12-25, commit `848c5dd`, model `claude-opus-5-6`, driver `claude-code`, n = 21, the commit is where the model ran; scored with the code at `ee28ab8`).
+Regenerate with `python evals/run_faithfulness.py` (file `evals/results/faithfulness-2026-12-25.json`, date 2026-12-25, commit `4a8a55b`, model `claude-opus-5-6`, driver `claude-code`, n = 21, the commit is where the model ran; scored with the code at `389c280`).
 
 14 of 21 cases passed (one run per question, nothing retried).
 

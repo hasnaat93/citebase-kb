@@ -1,7 +1,7 @@
 {
   "kind": "faithfulness",
   "date": "2026-12-25",
-  "commit": "848c5dd",
+  "commit": "4a8a55b",
   "config_hash": "",
   "model": "claude-opus-5-6",
   "driver": "claude-code",
@@ -445,6 +445,6 @@
       "q-single-19 [single, compliance]: NOT RUN, not started when the run ended (cost cap or run stopped)",
       "q-single-20 [single, compliance]: NOT RUN, not started when the run ended (cost cap or run stopped)"
     ],
-    "scored_at": "ee28ab8"
+    "scored_at": "389c280"
   }
 }

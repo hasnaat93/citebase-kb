@@ -3,7 +3,7 @@
   "final_text": "{\"sentences\":[{\"text\":\"The Telemetry API v2 rate limit is 300 requests per minute for each API key.\",\"citations\":[{\"passage_id\":\"p_a0dbc79b\",\"quote\":\"Telemetry API v2 allows 300 requests per minute for each API key.\"}]},{\"text\":\"If you go over the limit, the request receives status 429 and a Retry-After header that tells you how many seconds to wait.\",\"citations\":[{\"passage_id\":\"p_a0dbc79b\",\"quote\":\"A request over the limit receives status 429 and a Retry-After header that gives the wait in seconds.\"}]}],\"not_in_documents\":false,\"notes\":\"Source: KB-018, Telemetry API v2 Reference, version 2.0, status current, owner Telemetry Platform team. Its listed review date was 2026-08-31, which has passed, so confirm with the owner if the exact figure is critical. This limit is for v2; v1 is deprecated.\"}",
   "header": {
     "attempts_note": "attempt 1 of 3; see evals/results/recording-log.md",
-    "commit": "e3af59c43a1fc42aff266136bea28b1eb3ddcc78",
+    "commit": "d34988f68533b35c48eda52ba024360b549ff95d",
     "date": "2026-12-25",
     "driver": "claude-code",
     "model": "claude-opus-5-6",

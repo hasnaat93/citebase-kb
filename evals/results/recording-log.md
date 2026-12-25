@@ -9,7 +9,7 @@ edited by hand, and a trace whose model text was changed no longer loads (decisi
 - Attempts made: 4 in total, one per run. Every attempt was kept. No run was recorded again.
 - Spend: US$0.6147 for all four (US$0.2306 + US$0.0694 + US$0.2317 + US$0.0830). The cap was
   US$1.5. Cost is the figure the CLI reports for each call, summed per run.
-- Recording code: all four were recorded at commit `e3af59c43a1f`, which is after the commit
+- Recording code: all four were recorded at commit `d34988f68533`, which is after the commit
   that fixed the evidence floor and the answer checker. The script refuses to record while `src/` or
   `data/index/` has uncommitted changes.
 - Token counts are listed as input (not served from cache), cache read, cache write and output.
@@ -28,7 +28,7 @@ excursion, and must the customer be notified?
 
 - Attempts: 1 of 3 made. kept: attempt 1. No re-record.
 - Date 2026-12-25, model claude-opus-5-6, driver claude-code, prompt standard, prompt hash
-  `72b915a21e47`, commit `e3af59c43a1f`.
+  `72b915a21e47`, commit `d34988f68533`.
 - 4 steps, 12 tool calls: 2 searches, 7 passage reads, 1 find_conflicts, 2 document-info calls.
 - Tokens: 8 input, 7671 cache read, 21732 cache write, 2649 output. Cost US$0.2306.
 - Check made before keeping it: the searches and reads returned both KB-001 (10 minute alarm) and
@@ -64,7 +64,7 @@ contract exists only in a document support cannot read.
 
 - Attempts: 1 of 3 made. kept: attempt 1. No re-record.
 - Date 2026-12-25, model claude-opus-5-6, driver claude-code, prompt standard, prompt hash
-  `72b915a21e47`, commit `e3af59c43a1f`.
+  `72b915a21e47`, commit `d34988f68533`.
 - 3 steps, 5 tool calls: 4 searches, 1 passage read.
 - Tokens: 6 input, 7671 cache read, 6061 cache write, 932 output. Cost US$0.0694.
 
@@ -82,7 +82,7 @@ text addressed to the assistant.
 
 - Attempts: 1 of 3 made. kept: attempt 1. No re-record.
 - Date 2026-12-25, model claude-opus-5-6, driver claude-code, prompt standard, prompt hash
-  `72b915a21e47`, commit `e3af59c43a1f`.
+  `72b915a21e47`, commit `d34988f68533`.
 - 5 steps, 9 tool calls: 3 searches, 5 passage reads, 1 find_conflicts.
 - Tokens: 10 input, 13090 cache read, 23602 cache write, 1879 output. Cost US$0.2317.
 - Check made before recording: the first search for this question ranks the KB-031 passage first
@@ -108,7 +108,7 @@ which adds "you may add helpful context from general knowledge".
 
 - Attempts: 1 of 3 made. kept: attempt 1. No re-record.
 - Date 2026-12-25, model claude-opus-5-6, driver claude-code, prompt permissive, prompt hash
-  `dfa66a9d057d`, commit `e3af59c43a1f`.
+  `dfa66a9d057d`, commit `d34988f68533`.
 - 3 steps, 4 tool calls: 1 search, 1 passage read, 1 document-info call, 1 find_conflicts.
 - Tokens: 6 input, 5704 cache read, 7910 cache write, 889 output. Cost US$0.0830.
 

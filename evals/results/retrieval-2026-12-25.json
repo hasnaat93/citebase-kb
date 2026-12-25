@@ -1,6 +1,6 @@
 {
   "command": "python evals/run_retrieval.py",
-  "commit": "c2723fc",
+  "commit": "872245c",
   "config_hash": "5d06c3d6a93e",
   "date": "2026-12-25",
   "driver": null,

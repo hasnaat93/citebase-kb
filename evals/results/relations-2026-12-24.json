@@ -1,6 +1,6 @@
 {
   "command": "python evals/run_relations.py --report",
-  "commit": "b2e5814",
+  "commit": "38e49de",
   "config_hash": "dfe7c0a4b146",
   "date": "2026-12-24",
   "driver": null,

@@ -3,7 +3,7 @@
   "final_text": "{\"sentences\": [], \"not_in_documents\": true, \"notes\": \"not found in the documents searched. Searches run: (1) \\\"Alder Valley Dairy contract temperature excursion notification window\\\"; (2) \\\"customer notification deadline after temperature excursion\\\"; (3) \\\"Alder Valley Dairy\\\" (including superseded); (4) \\\"dairy customer agreement notify within hours of excursion\\\" (including superseded). Next step: ask the account team. The Temperature Excursion Procedure v3 (2025), section 7 (p_fca7b8ab), says notification time follows the customer's own agreed terms, that the account team holds those terms, and that no one outside the account team states a notification time from memory.\"}",
   "header": {
     "attempts_note": "attempt 1 of 3; see evals/results/recording-log.md",
-    "commit": "e3af59c43a1fc42aff266136bea28b1eb3ddcc78",
+    "commit": "d34988f68533b35c48eda52ba024360b549ff95d",
     "date": "2026-12-25",
     "driver": "claude-code",
     "model": "claude-opus-5-6",

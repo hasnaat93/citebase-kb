@@ -140,9 +140,9 @@ in `docs/results.md`, which `python scripts/make_results.py --write` regenerates
 
 ## Corpus lock, bake-off and floor
 
-- **Commit order for AC11.** Thresholds were committed first (`6b1c71f`), then the held-out
-  paragraphs (`ba5b1a0`, written without running the detector on them), then the regenerated
-  corpus and indexes (`b10afe1`), then the four held-out question rows (`e32d009`). The question
+- **Commit order for AC11.** Thresholds were committed first (`ea36fe9`), then the held-out
+  paragraphs (`3b5bf0d`, written without running the detector on them), then the regenerated
+  corpus and indexes (`9d1b9d2`), then the four held-out question rows (`911e3a4`). The question
   rows were added to the test split after the split was drawn; no existing row changed split.
 - **Held-out result: 0 of 4 found** at the committed thresholds (cosine 0.5, 1 shared topic
   term). Tuning pairs found 3 of 3, look-alikes flagged 0, flagged pairs among all other chunk
@@ -314,8 +314,8 @@ the numbers they were tuned on.
 
 ### Held-out conflicts: the order, from git
 
-The thresholds were committed first (`6b1c71f`), then the held-out paragraphs (`ba5b1a0`), then the
-regenerated corpus and indexes (`b10afe1`), then the four held-out question rows (`e32d009`).
+The thresholds were committed first (`ea36fe9`), then the held-out paragraphs (`3b5bf0d`), then the
+regenerated corpus and indexes (`9d1b9d2`), then the four held-out question rows (`911e3a4`).
 `git merge-base --is-ancestor` confirms each is an ancestor of the next. Several early commits were
 made within the same minute, so the order is the commit graph's, not the clock's. The detector found
 none of the four at the committed thresholds (`evals/results/relations-*.json`, `docs/results.md`),

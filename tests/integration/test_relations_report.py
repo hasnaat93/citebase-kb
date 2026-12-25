@@ -1,7 +1,7 @@
 """AC11, held-out half: `evals/run_relations.py --report` on the committed corpus.
 
-The thresholds were fixed on three tuning pairs and four look-alikes (commit 6b1c71f) before the
-held-out paragraphs existed (commit ba5b1a0). The committed result is what it is: the held-out
+The thresholds were fixed on three tuning pairs and four look-alikes (commit ea36fe9) before the
+held-out paragraphs existed (commit 3b5bf0d). The committed result is what it is: the held-out
 pairs are not found at those thresholds. These tests pin that result to the file, check the
 parts that must hold (tuning pairs, no look-alike, supersession by rule), and show with a
 looser threshold that the pairs are really there to be found, so the miss is a property of the
