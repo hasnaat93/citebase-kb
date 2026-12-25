@@ -38,15 +38,6 @@ jobs:
           uv run --no-sync mypy
           uv run --no-sync mypy --explicit-package-bases corpus evals scripts tests
 
-      # unit, integration, MCP client and driver contract tests. Among them:
-      #  - the corpus is generated twice into temporary folders and compared on extracted text,
-      #    parsed fields and chunks (never PDF bytes against the committed files);
-      #  - tests/unit/test_results_reproduce.py runs evals/run_relations.py --report,
-      #    evals/run_checker_mutations.py and evals/run_leakage.py and compares the numbers with
-      #    the committed result files.
-      - name: Tests
-        run: uv run --no-sync pytest --durations=10 tests/unit tests/integration tests/mcp tests/contract
-
       - name: Contrast of the stylesheet
         run: uv run --no-sync python scripts/check_contrast.py
 
@@ -78,6 +69,34 @@ jobs:
             sleep 1
           done
           sh scripts/smoke_deploy.sh http://127.0.0.1:8123
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - tests/unit --ignore=tests/unit/test_results_reproduce.py
+          - tests/unit/test_results_reproduce.py
+          - tests/integration
+          - tests/mcp tests/contract
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install (locked, dev extra)
+        run: uv sync --extra dev --locked
+      # unit, integration, MCP client and driver contract tests. Among them:
+      #  - the corpus is generated twice into temporary folders and compared on extracted text,
+      #    parsed fields and chunks (never PDF bytes against the committed files);
+      #  - tests/unit/test_results_reproduce.py runs evals/run_relations.py --report,
+      #    evals/run_checker_mutations.py and evals/run_leakage.py and compares the numbers with
+      #    the committed result files.
+      - name: Tests
+        run: uv run --no-sync pytest --durations=10 ${{ matrix.part }}
 
   # The browser test drives the Chrome that GitHub's Ubuntu image already has installed
   # (playwright-core only; no browser is downloaded). It also runs locally.
