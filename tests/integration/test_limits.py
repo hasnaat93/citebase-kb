@@ -22,8 +22,9 @@ from citebase.config import ROLES
 from citebase.index_store import RoleIndex, clear_index_cache, write_role_index
 from citebase.models.docs import Chunk
 from citebase.models.search import Explanation, SearchHit, SearchResponse, TermContribution
-from citebase.web.app import VerifyCorpus, create_app, fit_search_response, verify_quote
+from citebase.web.app import create_app, fit_search_response
 from citebase.web.models import ApiError, ApiSearchResponse, DocResponse, EvalsResponse
+from citebase.web.verify import VerifyCorpus, verify_quote
 from tests.fixtures_index import fixture_role_index, passage_id_of
 
 BAD_REQUEST = b'{"error":"bad_request"}'

@@ -43,11 +43,8 @@ import json
 import logging
 import os
 import platform
-import re
-import unicodedata
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Annotated, Literal, cast
+from typing import Annotated, cast
 
 from fastapi import APIRouter, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -59,28 +56,25 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from citebase import config
-from citebase.answer.normalize import find_quote, reduce_text
 from citebase.config import (
     API_CACHE_CONTROL,
     API_MAX_BODY_BYTES,
     API_MAX_K,
     API_MAX_QUERY_CHARS,
     DEFAULT_TOP_K,
-    QUOTE_MIN_REDUCED_CHARS,
-    QUOTE_MIN_WORDS,
     ROLE_GROUPS,
     ROLES,
     Role,
     SearchMode,
 )
 from citebase.index_store import RoleIndex, load_role_index
-from citebase.models.docs import Chunk
 from citebase.models.evals import EvalEnvelope
+from citebase.models.index import DiffValue
 from citebase.models.search import Explanation, SearchHit, principal_for
-from citebase.models.tools import VerifyQuoteOutput
 from citebase.retrieval.search import flags_for, search, snippet_of
 from citebase.web.models import (
     ApiSearchResponse,
+    ConflictingPassage,
     DocPassageRef,
     DocResponse,
     EvalFile,
@@ -89,7 +83,6 @@ from citebase.web.models import (
     PassageResponse,
     RoleInfo,
     RolesResponse,
-    VerifyDetail,
     VerifyRequest,
 )
 from citebase.web.responses import (
@@ -99,6 +92,7 @@ from citebase.web.responses import (
     unavailable,
 )
 from citebase.web.runs import router as runs_router
+from citebase.web.verify import VerifyCorpus, quote_too_short, verify_quote
 
 log = logging.getLogger("citebase.web")
 
@@ -112,8 +106,6 @@ _ROLE_LABELS: dict[Role, str] = {
     "compliance": "Compliance officer",
 }
 _EXPLANATION_TERMS_KEPT = 5  # BM25 terms kept per hit when a response must be shortened
-_MAX_QUOTE_WORDS_SCANNED = 300
-_MIN_NEAREST_RUN = 2  # words a passage must share with the quote to be called "nearest"
 
 
 class IndexUnavailable(Exception):
@@ -149,7 +141,9 @@ def fit_search_response(resp: ApiSearchResponse, cap: int) -> ApiSearchResponse 
 
     def build(items: list[SearchHit]) -> ApiSearchResponse:
         result = resp.result.model_copy(update={"hits": tuple(items)})
-        return resp.model_copy(update={"result": result, "truncated": True})
+        kept = {h.passage_id for h in items}
+        conflicts = [c for c in resp.conflicts if c.hit_passage_id in kept]
+        return resp.model_copy(update={"result": result, "conflicts": conflicts, "truncated": True})
 
     hits = [
         h.model_copy(update={"explanation": _fewer_terms(h.explanation)}) if h.explanation else h
@@ -169,6 +163,47 @@ def fit_search_response(resp: ApiSearchResponse, cap: int) -> ApiSearchResponse 
         if _size(out) <= cap:
             return out
     return None
+
+
+MAX_CONFLICTS_SHOWN = 3
+
+
+def conflicting_passages(idx: RoleIndex, hits: tuple[SearchHit, ...]) -> list[ConflictingPassage]:
+    """For each hit that carries a conflict flag, the passage on the other side of the pair, taken
+    from this role's own relations and passages. First pair per hit, hits in order, at most
+    MAX_CONFLICTS_SHOWN. A passage that is itself a hit is marked, not repeated elsewhere."""
+    shown = {h.passage_id for h in hits}
+    out: list[ConflictingPassage] = []
+    for hit in hits:
+        if not hit.flags.conflicts_with:
+            continue
+        for pair in idx.relations.conflicts:
+            if hit.passage_id not in (pair.a_passage, pair.b_passage):
+                continue
+            mine_is_a = pair.a_passage == hit.passage_id
+            other_id = pair.b_passage if mine_is_a else pair.a_passage
+            other = idx.chunk_by_id.get(other_id)
+            if other is None or other.doc_id not in idx.docs:
+                continue
+            control = idx.docs[other.doc_id].control
+            differing = [d if mine_is_a else DiffValue(a=d.b, b=d.a) for d in pair.differing]
+            out.append(
+                ConflictingPassage(
+                    hit_passage_id=hit.passage_id,
+                    passage_id=other.passage_id,
+                    doc_id=other.doc_id,
+                    title=control.title,
+                    version=control.version,
+                    section=" > ".join(other.section_path),
+                    snippet=snippet_of(other.text),
+                    differing=differing,
+                    in_results=other.passage_id in shown,
+                )
+            )
+            break
+        if len(out) >= MAX_CONFLICTS_SHOWN:
+            break
+    return out
 
 
 class _HeadersMiddleware:
@@ -213,68 +248,6 @@ def _doc_ids_in(idx: RoleIndex, ids: set[str], own: str) -> list[str]:
 
 
 # ------------------------------------------------------------------ quote checking
-_ASCII_NON_ALNUM = re.compile(r"[^a-z0-9]+")
-_WORD = re.compile(r"[^\W_]+")
-
-
-def reduced_stream(text: str) -> str:
-    """answer.normalize.reduce_text(text).stream, with a fast path for ASCII text (lower-casing
-    and dropping everything but a-z and 0-9 is exactly what the full function does there)."""
-    if text.isascii():
-        return _ASCII_NON_ALNUM.sub("", text.lower())
-    return reduce_text(text).stream
-
-
-@dataclass(frozen=True)
-class _Word:
-    norm: str
-    start: int  # offsets into the original text
-    end: int
-
-
-def _words(text: str) -> list[_Word]:
-    return [
-        _Word(unicodedata.normalize("NFKC", m.group()).casefold(), m.start(), m.end())
-        for m in _WORD.finditer(text)
-    ]
-
-
-def _has_digit(token: str) -> bool:
-    return any(ch.isdigit() for ch in token)
-
-
-@dataclass
-class _PassageWords:
-    stream: str
-    words: list[_Word]
-    positions: dict[str, list[int]]
-    numbers: frozenset[str]
-
-
-@dataclass
-class VerifyCorpus:
-    """Per-role-index data for the quote checker, built once per loaded index."""
-
-    index: RoleIndex
-    passages: dict[str, _PassageWords] = field(default_factory=dict)
-
-    @classmethod
-    def build(cls, index: RoleIndex) -> VerifyCorpus:
-        out: dict[str, _PassageWords] = {}
-        for chunk in index.chunks:
-            words = _words(chunk.text)
-            positions: dict[str, list[int]] = {}
-            for i, w in enumerate(words):
-                positions.setdefault(w.norm, []).append(i)
-            out[chunk.passage_id] = _PassageWords(
-                stream=reduced_stream(chunk.text),
-                words=words,
-                positions=positions,
-                numbers=frozenset(w.norm for w in words if _has_digit(w.norm)),
-            )
-        return cls(index, out)
-
-
 def _corpus(request: Request, idx: RoleIndex) -> VerifyCorpus:
     cache: dict[str, VerifyCorpus] = request.app.state.verify_cache
     entry = cache.get(idx.role)
@@ -282,109 +255,6 @@ def _corpus(request: Request, idx: RoleIndex) -> VerifyCorpus:
         entry = VerifyCorpus.build(idx)
         cache[idx.role] = entry
     return entry
-
-
-def longest_common_run(
-    quote_words: list[str], positions: dict[str, list[int]]
-) -> tuple[int, int, int]:
-    """Longest run of consecutive words shared by the quote and one passage: (length, index of
-    the run's last word in the quote, index of its last word in the passage). Sparse dynamic
-    programme: only word pairs that are equal are visited. Length 0 means nothing is shared."""
-    best = (0, -1, -1)
-    previous: dict[int, int] = {}
-    for qi, word in enumerate(quote_words):
-        current: dict[int, int] = {}
-        for pj in positions.get(word, ()):
-            length = previous.get(pj - 1, 0) + 1
-            current[pj] = length
-            if length > best[0]:
-                best = (length, qi, pj)
-        previous = current
-    return best
-
-
-def _too_short(quote: str) -> bool:
-    return (
-        len(quote.split()) < QUOTE_MIN_WORDS or len(reduced_stream(quote)) < QUOTE_MIN_REDUCED_CHARS
-    )
-
-
-def verify_quote(corpus: VerifyCorpus, quote: str, passage_id: str | None) -> VerifyDetail | None:
-    """The Check-a-quote result over one role's passages. None means that `passage_id` is not in
-    this role's index (the route answers it exactly like an unknown id)."""
-    idx = corpus.index
-    given: Chunk | None = None
-    if passage_id is not None:
-        given = idx.chunk_by_id.get(passage_id)
-        if given is None:
-            return None
-    wanted = reduced_stream(quote)
-
-    holder: Chunk | None = None
-    if wanted:
-        if given is not None and wanted in corpus.passages[given.passage_id].stream:
-            holder = given
-        else:
-            holder = next(
-                (c for c in idx.chunks if wanted in corpus.passages[c.passage_id].stream), None
-            )
-
-    if holder is not None and (given is None or holder is given):
-        match = find_quote(quote, holder.text, holder.passage_id)
-        if match.found and match.span is not None:
-            return VerifyDetail(
-                verdict="found_exact" if match.exact else "found_normalised",
-                match=VerifyQuoteOutput(
-                    found=True,
-                    passage_id=holder.passage_id,
-                    doc_id=holder.doc_id,
-                    page=holder.page,
-                    section=" > ".join(holder.section_path),
-                ),
-                passage_text=holder.text,
-                span_start=match.span.start,
-                span_end=match.span.end,
-            )
-        holder = None  # the fast stream and the exact finder disagreed: report not found
-
-    quote_words = _words(quote)[:_MAX_QUOTE_WORDS_SCANNED]
-    norms = [w.norm for w in quote_words]
-    nearest: Chunk | None = None
-    best = (0, -1, -1)
-    if holder is not None:  # the text is in a different visible passage than the one cited
-        nearest = holder
-        best = longest_common_run(norms, corpus.passages[holder.passage_id].positions)
-    else:
-        for chunk in idx.chunks:
-            run = longest_common_run(norms, corpus.passages[chunk.passage_id].positions)
-            if run[0] > best[0]:
-                best, nearest = run, chunk
-        if best[0] < _MIN_NEAREST_RUN:
-            nearest = None
-    detail = VerifyDetail(verdict="not_found", match=VerifyQuoteOutput(found=False))
-    if nearest is None:
-        return detail
-
-    passage = corpus.passages[nearest.passage_id]
-    length, q_end, p_end = best
-    reason: Literal["altered_word", "number_mismatch", "different_passage"]
-    if holder is not None:
-        reason = "different_passage"
-    elif {n for n in norms if _has_digit(n)} - passage.numbers:
-        reason = "number_mismatch"
-    else:
-        reason = "altered_word"
-    update: dict[str, object] = {
-        "nearest_passage_id": nearest.passage_id,
-        "nearest_reason": reason,
-        "passage_text": nearest.text,
-    }
-    if length:
-        q_first, p_first = q_end - length + 1, p_end - length + 1
-        update["longest_shared_run"] = quote[quote_words[q_first].start : quote_words[q_end].end]
-        update["span_start"] = passage.words[p_first].start
-        update["span_end"] = passage.words[p_end].end
-    return detail.model_copy(update=update)
 
 
 # ------------------------------------------------------------------ routes
@@ -424,7 +294,12 @@ def search_route(
         k=k,
         explain=True,
     )
-    body = ApiSearchResponse(role=role, result=result, default_mode=idx.meta.default_mode)
+    body = ApiSearchResponse(
+        role=role,
+        result=result,
+        default_mode=idx.meta.default_mode,
+        conflicts=conflicting_passages(idx, result.hits),
+    )
     fitted = fit_search_response(body, response_cap(request))
     if fitted is None:
         return unavailable()
@@ -525,7 +400,7 @@ async def verify_route(request: Request) -> Response:
         req = VerifyRequest.model_validate(data)
     except ValidationError:
         return _bad(422)
-    if _too_short(req.quote):
+    if quote_too_short(req.quote):
         return _bad(422)
     idx = _index(request, req.role)
     corpus = _corpus(request, idx)
