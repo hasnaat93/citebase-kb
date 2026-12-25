@@ -1,7 +1,7 @@
 """Knowledge-base quality report behind the kb-quality-review skill.
 
     python -m citebase.quality --role compliance --json
-    python -m citebase.quality --role compliance --markdown --out <scratch path>
+    python -m citebase.quality --role compliance --markdown --out <path outside the repo>
 
 Reads one role's built index (data/index/<role>/), evals/questions.jsonl and corpus/facts.json and
 lists what a person should look at:

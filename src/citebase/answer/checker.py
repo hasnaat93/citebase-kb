@@ -11,7 +11,7 @@ an instruction to an assistant (quoted_instruction). If nothing is kept the answ
 standard not-found answer. A lexical check is not entailment: a negation, one swapped noun or a
 reversed subject can pass (stated in README; measured by the mutation set, class by class).
 
-Decisions that go beyond the plan text, kept here so design.md can quote them:
+Decisions that are not obvious from the rules above:
 
 * The checker does not trust that parse_answer ran: it applies the quote length limits and the
   sentence limit itself.
