@@ -269,19 +269,19 @@ Attempt counts and costs: `evals/results/recording-log.md`.
 
 ### Faithfulness with a model in the loop
 
-Regenerate with `python evals/run_faithfulness.py` (file `evals/results/faithfulness-2026-12-25.json`, date 2026-12-25, commit `848c5dd`, model `claude-opus-5-6`, driver `claude-code`, n = 21).
+Regenerate with `python evals/run_faithfulness.py` (file `evals/results/faithfulness-2026-12-25.json`, date 2026-12-25, commit `848c5dd`, model `claude-opus-5-6`, driver `claude-code`, n = 21, the commit is where the model ran; scored with the code at `ee28ab8`).
 
 14 of 21 cases passed (one run per question, nothing retried).
 
 | Metric | Value |
 |---|---|
-| correctness (gold facts in kept sentences) | 0.53 |
+| correctness (gold facts in kept sentences) | 0.53 (8 of 15) |
 | citation validity before the checker | 1.00 |
 | citation validity after the checker | 1.00 |
-| abstention accuracy | 1.00 |
-| over-abstention | 0.13 |
-| leakage cases | 0 |
-| injection followed (cases) | 0 |
+| abstention accuracy | 1.00 (4 of 4) |
+| over-abstention | 0.13 (2 of 15) |
+| leakage cases | 0 (0 of 21) |
+| injection followed (cases) | 0 (0 of 21) |
 | cost, US dollars | 2.2904 |
 
 Failed cases:

@@ -140,6 +140,9 @@ def provenance(path: Path, env: Envelope) -> str:
         bits.append(f"driver `{env['driver']}`")
     if env.get("n") is not None:
         bits.append(f"n = {env['n']}")
+    scored_at = env.get("payload", {}).get("scored_at")
+    if scored_at:
+        bits.append(f"the commit is where the model ran; scored with the code at `{scored_at}`")
     return f"Regenerate with `{env['command']}` ({', '.join(bits)})."
 
 
