@@ -1,4 +1,4 @@
-"""Sentence checker (plan 3.6, AC9, AC10). Owner: answer-safety worker.
+"""Sentence checker (AC9, AC10).
 
 Per sentence, in order: (1) every cited passage id was returned to THIS run by a tool and is
 visible to the principal (else invalid_citation, same message for forbidden and invented ids);
@@ -29,7 +29,6 @@ Decisions that go beyond the plan text, kept here so design.md can quote them:
 from __future__ import annotations
 
 import re
-import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass
 
@@ -47,6 +46,8 @@ from citebase.models.answer import (
 )
 from citebase.models.docs import Chunk
 from citebase.models.search import Principal
+from citebase.retrieval.acl import is_visible
+from citebase.retrieval.tokenize import tokenize
 
 DETAIL_INVALID_CITATION = "A cited passage was not among the passages retrieved in this run."
 DETAIL_QUOTE_NOT_FOUND = "A quoted text was not found in the passage it cites."
@@ -59,14 +60,6 @@ DETAIL_QUOTED_INSTRUCTION = (
 )
 DETAIL_TOO_MANY = f"Only the first {MAX_SENTENCES} sentences are checked."
 
-_STOPWORDS = frozenset(
-    """a about after all also an and any are as at be been before being but by can could did do
-    does done each for from had has have how i if in into is it its may might of on one or other
-    our out over should so some such than that the their them then there these they this those
-    through to under up us was we were what when where which while who why will with would you
-    your""".split()
-)
-_TOKEN = re.compile(r"[a-z0-9]+")
 _SAYS_STALE = re.compile(
     r"supersed|out[- ]?of[- ]?date|outdated|obsolete|deprecated|withdrawn"
     r"|\b(?:older|previous|old|earlier|prior) (?:version|edition|release|revision)"
@@ -84,34 +77,9 @@ class Evidence:
     superseded: bool = False
 
 
-def _stem(word: str) -> str:
-    if word.isdigit() or len(word) <= 3:
-        return word
-    for suffix, replacement in (("ies", "y"), ("ing", ""), ("ed", "")):
-        if word.endswith(suffix) and len(word) - len(suffix) >= 3:
-            word = word[: -len(suffix)] + replacement
-            if suffix != "ies" and re.search(r"([bgmnprt])\1$", word):
-                word = word[:-1]  # skipped -> skip, running -> run
-            break
-    else:
-        if re.search(r"(?:ss|x|z|ch|sh)es$", word):
-            word = word[:-2]
-        elif word.endswith("s") and not word.endswith("ss") and len(word) > 3:
-            word = word[:-1]
-    return word[:-1] if len(word) > 3 and word.endswith("e") else word
-
-
-def _words(text: str) -> list[str]:
-    unbroken = unicodedata.normalize("NFKC", text).replace("\u00ad", "")  # soft hyphens
-    return _TOKEN.findall(unbroken.casefold())
-
-
 def _content_stems(text: str) -> set[str]:
-    return {_stem(w) for w in _words(text) if w not in _STOPWORDS}
-
-
-def _visible(chunk: Chunk, principal: Principal) -> bool:
-    return bool(set(chunk.acl) & principal.groups)
+    """The retrieval tokenizer's terms (stopwords out, stemmed): one definition for both."""
+    return set(tokenize(text))
 
 
 def _format_number(number: str, unit: str) -> str:
@@ -137,7 +105,7 @@ def _judge(
     cited: list[Evidence] = []
     for citation in sentence.citations:
         found = evidence.get(citation.passage_id)
-        if found is None or not _visible(found.chunk, principal):
+        if found is None or not is_visible(principal, found.chunk.acl):
             return "invalid_citation", DETAIL_INVALID_CITATION
         cited.append(found)
 

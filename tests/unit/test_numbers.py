@@ -1,4 +1,4 @@
-"""Number-with-unit and date extraction (plan 3.6 step 3)."""
+"""Number-with-unit and date extraction."""
 
 from __future__ import annotations
 
@@ -98,3 +98,30 @@ def test_a_different_unit_is_a_different_pair() -> None:
 
 def test_hyphen_before_a_digit_is_not_a_sign_when_a_word_is_attached() -> None:
     assert extract_number_units("KB-018 and 10-15 min") == {("10", "min"), ("15", "min")}
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("fires after seven minutes", {("7", "min")}),
+        ("within twenty-four hours", {("24", "h")}),
+        ("within Twenty four hours", {("24", "h")}),
+        ("after ten seconds", {("10", "s")}),
+        ("a ten-minute window", {("10", "min")}),
+        ("within half an hour", {("0.5", "h")}),
+        ("two hundred km and a hundred days", {("200", "km"), ("100", "day")}),
+        ("one week and three days", {("1", "week"), ("3", "day")}),
+        ("seventy-five percent", {("75", "%")}),
+    ],
+)
+def test_number_words_before_a_unit_equal_the_digits(
+    text: str, expected: set[tuple[str, str]]
+) -> None:
+    assert extract_number_units(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text", ["no minutes", "one of the options", "nine lives", "the second option", "tenant hours"]
+)
+def test_number_words_without_a_unit_are_not_read(text: str) -> None:
+    assert extract_number_units(text) == set()

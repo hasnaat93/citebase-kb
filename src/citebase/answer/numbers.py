@@ -1,6 +1,6 @@
-"""Number-with-unit and date extraction (plan 3.6 step 3, 3.5 conflict detection).
+"""Number-with-unit and date extraction.
 
-Owner: answer-safety worker. Used by the checker and by ingest.relations, so it stays pure and
+Used by the checker and by ingest.relations, so it stays pure and
 dependency-free (standard library only).
 
 A result is a set of normalised `(number, unit)` pairs:
@@ -19,6 +19,10 @@ A result is a set of normalised `(number, unit)` pairs:
 * a number may be joined to its unit by a hyphen ('10-minute window' is ('10', 'min'));
 * a dotted version such as '2.1.3' is kept as literal text with unit '' (it is not a
   quantity), and digits inside identifiers (KB-018, p_ab12cd34, v2) are not read at all.
+
+* a number written as words is read only when a unit follows it ('seven minutes',
+  'twenty-four hours', 'two hundred km', 'half an hour' = 0.5 h, 'ten-minute window'): it
+  becomes the same pair as the digits. A bare number word ('one of the options') is not read.
 
 A range such as '2-8 C' gives ('2', 'c') and ('8', 'c'): the unit after the range is shared by
 both ends.
@@ -131,6 +135,59 @@ _TIME_WORD = _alternation(list(_TIME_UNITS))
 _UNIT_WORD = _alternation([*_TIME_UNITS, *_OTHER_UNITS])
 _PER_CLAUSE = rf"(?:/|\bper\b)\s*(?P<base>{_TIME_WORD})(?![A-Za-z])"
 
+_ONES = {
+    w: i
+    for i, w in enumerate(
+        "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+        "fifteen sixteen seventeen eighteen nineteen".split()
+    )
+}
+_TENS = {
+    w: 10 * i
+    for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), start=2)
+}
+_WORD_UNIT = _alternation([w for w in [*_TIME_UNITS, *_OTHER_UNITS] if len(w) > 1])
+_NUMBER_WORD = (
+    rf"(?:(?:{_alternation(list(_ONES))}) hundred|(?:{_alternation(list(_TENS))})(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?"
+    rf"|{_alternation(list(_ONES))}|hundred)"
+)
+_WORDS_BEFORE_UNIT = re.compile(
+    rf"(?<![\w-])(?P<words>{_NUMBER_WORD}|half an?)(?P<sep>[\s-]+)(?P<unit>{_WORD_UNIT})(?![A-Za-z])",
+    re.IGNORECASE,
+)
+
+
+def _words_to_digits(words: str) -> str | None:
+    parts = words.lower().replace("-", " ").split()
+    if parts[0] == "half":
+        return "0.5"
+    if parts == ["hundred"]:
+        return "100"
+    total = 0
+    for part in parts:
+        if part == "hundred":
+            total *= 100
+        elif part in _TENS:
+            total += _TENS[part]
+        elif part in _ONES:
+            total += _ONES[part]
+        else:
+            return None
+    return str(total)
+
+
+def _read_number_words(text: str) -> str:
+    """'seven minutes' -> '7 minutes', 'half an hour' -> '0.5 hour' (only before a unit)."""
+
+    def swap(m: re.Match[str]) -> str:
+        digits = _words_to_digits(m.group("words"))
+        if digits is None:
+            return m.group(0)
+        return f"{digits}{m.group('sep')}{m.group('unit')}"
+
+    return _WORDS_BEFORE_UNIT.sub(swap, text)
+
+
 _DASHES = r"\-\u2010-\u2015"  # hyphen-minus and the Unicode hyphens and dashes
 _UNIT = re.compile(
     rf"[\s{_DASHES}]*(?:"
@@ -226,7 +283,7 @@ def _unit_at(text: str, pos: int) -> tuple[str, int]:
 
 def extract_number_units(text: str) -> set[NumUnit]:
     """Normalised (number, unit) pairs and ISO dates found in text. Unit '' means bare."""
-    found, rest = _extract_dates_and_times(normalize("NFKC", text))
+    found, rest = _extract_dates_and_times(_read_number_words(normalize("NFKC", text)))
     matches = list(_NUMBER.finditer(rest))
     range_starts: list[str] = []  # numbers that wait for the unit of the end of their range
     for i, m in enumerate(matches):

@@ -1,4 +1,4 @@
-"""Answer checker (plan 3.6, AC9, AC10) and the mutation set that measures it."""
+"""Answer checker (AC9, AC10) and the mutation set that measures it."""
 
 from __future__ import annotations
 
@@ -171,6 +171,31 @@ def test_number_and_date_check(text: str, kept: bool) -> None:
         assert reasons(result) == ["unsupported_number"]
 
 
+@pytest.mark.parametrize(
+    ("text", "kept"),
+    [
+        ("Staff must restart the compressor within ten minutes of a low-pressure alarm.", True),
+        ("Staff must restart the compressor within seven minutes of a low-pressure alarm.", False),
+        ("Staff must restart the compressor within ten seconds of a low-pressure alarm.", False),
+        ("Staff must restart the compressor within ten hours of a low-pressure alarm.", False),
+        (
+            "Staff must restart the compressor within a hundred minutes of a low-pressure alarm.",
+            False,
+        ),
+        ("Staff must restart the compressor within half an hour of a low-pressure alarm.", False),
+        (
+            "Staff must restart the compressor within twenty-four hours of a low-pressure alarm.",
+            False,
+        ),
+    ],
+)
+def test_numbers_written_as_words_are_checked_like_digits(text: str, kept: bool) -> None:
+    result = check([sentence(text, ("p_00000001", QUOTE))])
+    assert bool(result.kept) is kept
+    if not kept:
+        assert reasons(result) == ["unsupported_number"]
+
+
 def test_unsupported_number_detail_names_only_the_sentences_own_values() -> None:
     result = check(
         [sentence("Restart within 5 min or 10 s, see 2025-12-01.", ("p_00000001", QUOTE))]
@@ -211,7 +236,7 @@ def test_overlap_threshold_is_sixty_percent() -> None:
 
 
 def test_a_sentence_without_content_words_is_not_kept() -> None:
-    result = check([sentence("It is the one.", ("p_00000001", QUOTE))])
+    result = check([sentence("It is what it is.", ("p_00000001", QUOTE))])
     assert reasons(result) == ["low_overlap"]
     assert result.dropped[0].detail == "The sentence has no checkable content."
 
