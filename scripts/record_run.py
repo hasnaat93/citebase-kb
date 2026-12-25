@@ -135,7 +135,7 @@ def preflight(spec: RunSpec, model: str) -> list[str]:
         step_index=0,
         output_schema=answer_json_schema(),
     )
-    cmd = ClaudeCodeDriver(model=model).build_command(
+    cmd = ClaudeCodeDriver(model=model, executable=["claude"]).build_command(
         render_system(request), step_schema([t.name for t in tools])
     )
     first = runtime.call("search_kb", {"query": spec.question})
