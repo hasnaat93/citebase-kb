@@ -61,12 +61,14 @@ class Relations(_M):
 
 
 class FloorParams(_M):
-    """Evidence floor, calibrated per role index on the dev split. The retrieval owner defines
-    the exact test in retrieval/floor.py and documents it; these are the stored numbers."""
+    """Evidence floor: the same numbers in every role's index, calibrated once on the dev split
+    (see retrieval/floor.py for the rule). min_relative_bm25 is a share of the best BM25 score the
+    query's terms allow, between 0 and 1."""
 
-    min_bm25: float = 0.0
+    min_relative_bm25: float = 0.0
     min_cosine: float = 0.0
     min_coverage: float = 0.5
+    min_semantic_relative: float = 0.0  # relative bm25 a passage needs before its cosine counts
     calibrated: bool = False  # False until the bake-off step calibrates it
 
 

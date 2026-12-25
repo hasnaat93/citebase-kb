@@ -6,10 +6,11 @@
 Defaults: --corpus corpus/out, --out data/index, all four roles. Each role gets its own folder
 holding docs.json, chunks.json, bm25.json, vec.npz, relations.json and meta.json, computed from
 that role's visible documents only. Needs the `build` extra (pypdf, python-docx). Without
---calibrate the evidence floor is the uncalibrated default. With --calibrate each role's floor is
-calibrated on the dev questions (evals/questions.jsonl) in the index's own default mode, using the
-passages that index ranks, and stored in meta.json (retrieval.evaluate.calibrate_index_dir). The
-committed data/index is built with --calibrate.
+--calibrate the evidence floor is the uncalibrated default. With --calibrate one floor is
+calibrated on the dev questions of all roles (evals/questions.jsonl and
+evals/keyword_questions.jsonl) in the indexes' own default mode, using the passages each index
+ranks, and the same numbers are stored in every role's meta.json
+(retrieval.evaluate.calibrate_index_dir). The committed data/index is built with --calibrate.
 """
 
 from __future__ import annotations
@@ -51,15 +52,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.calibrate:
         from citebase.retrieval.evaluate import calibrate_index_dir
 
-        for cal in calibrate_index_dir(args.out, list(built)):
-            f = cal.floor
-            print(
-                f"{cal.role}: floor min_bm25={f.min_bm25} min_cosine={f.min_cosine} "
-                f"min_coverage={f.min_coverage} from {cal.answerable_used} answerable dev questions "
-                f"({cal.ranking_misses} ranking misses left out); rejects "
-                f"{cal.unanswerable_rejected} of {cal.unanswerable_seen} unanswerable or unauthorised "
-                "dev questions"
-            )
+        cal = calibrate_index_dir(args.out, list(built))
+        f = cal.floor
+        print(
+            f"floor, the same for every role: min_relative_bm25={f.min_relative_bm25} "
+            f"min_cosine={f.min_cosine} min_coverage={f.min_coverage} from "
+            f"{cal.answerable_used} answerable dev questions ({cal.ranking_misses} ranking misses "
+            f"left out); rejects {cal.unanswerable_rejected} of {cal.unanswerable_seen} "
+            "unanswerable or unauthorised dev questions"
+        )
     return 0
 
 

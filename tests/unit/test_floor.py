@@ -17,7 +17,7 @@ from citebase.retrieval.floor import (
     passes_floor,
 )
 
-F = FloorParams(min_bm25=2.0, min_cosine=0.4, min_coverage=0.5, calibrated=True)
+F = FloorParams(min_relative_bm25=2.0, min_cosine=0.4, min_coverage=0.5, calibrated=True)
 
 
 def test_lexical_path_needs_bm25_and_coverage() -> None:
@@ -54,8 +54,8 @@ def test_passes_agrees_with_evidence_everywhere() -> None:
     "params",
     [
         FloorParams(),  # the model's zero defaults
-        FloorParams(min_bm25=0.0, min_cosine=0.0, min_coverage=0.0, calibrated=True),
-        FloorParams(min_bm25=1e-9, min_cosine=1e-9, min_coverage=1e-9, calibrated=True),
+        FloorParams(min_relative_bm25=0.0, min_cosine=0.0, min_coverage=0.0, calibrated=True),
+        FloorParams(min_relative_bm25=1e-9, min_cosine=1e-9, min_coverage=1e-9, calibrated=True),
         default_floor(),
         F,
     ],
@@ -70,18 +70,22 @@ def test_a_query_without_any_signal_never_passes(params: FloorParams) -> None:
 
 
 def test_hard_lower_bounds_beat_a_lax_stored_floor() -> None:
-    lax = FloorParams(min_bm25=0.0, min_cosine=0.0, min_coverage=0.0, calibrated=True)
-    assert not passes_floor(lax, fl.ABS_MIN_BM25 / 2, 0.0, 1.0)
+    lax = FloorParams(min_relative_bm25=0.0, min_cosine=0.0, min_coverage=0.0, calibrated=True)
+    assert not passes_floor(lax, fl.ABS_MIN_RELATIVE_BM25 / 2, 0.0, 1.0)
     assert not passes_floor(lax, 0.0, fl.ABS_MIN_COSINE / 2, 0.0)
-    assert passes_floor(lax, fl.ABS_MIN_BM25, 0.0, fl.ABS_MIN_COVERAGE)
-    assert fl.effective_minimums(lax) == (fl.ABS_MIN_BM25, fl.ABS_MIN_COSINE, fl.ABS_MIN_COVERAGE)
+    assert passes_floor(lax, fl.ABS_MIN_RELATIVE_BM25, 0.0, fl.ABS_MIN_COVERAGE)
+    assert fl.effective_minimums(lax) == (
+        fl.ABS_MIN_RELATIVE_BM25,
+        fl.ABS_MIN_COSINE,
+        fl.ABS_MIN_COVERAGE,
+    )
 
 
 def test_default_floor_is_explicit_and_uncalibrated() -> None:
     for method in ("ngram", "lsa"):
         d = default_floor(method)
         assert d.calibrated is False
-        assert d.min_bm25 == fl.DEFAULT_MIN_BM25
+        assert d.min_relative_bm25 == fl.DEFAULT_MIN_RELATIVE_BM25
         assert d.min_cosine == fl.DEFAULT_MIN_COSINE[method]
         assert d.min_coverage == 0.5
     assert default_floor() == default_floor("ngram")
@@ -108,13 +112,13 @@ def test_calibration_thresholds_are_the_largest_that_keep_them() -> None:
     cal = calibrate_floor(ANSWERABLE, UNANSWERABLE)
     # cosine-only questions are (0.35) and (0.45): the smaller one sets min_cosine
     assert cal.min_cosine == pytest.approx(0.35)
-    # lexical questions the cosine path does not keep: (6.0, 0.30) and (3.0, 0.20); (4.0, 0.50)
-    # is kept by cosine. The weakest bm25 among the others is 3.0.
-    assert cal.min_bm25 == pytest.approx(3.0)
+    # the lexical path stands alone: the weakest of all three lexical questions sets it, also
+    # the one (4.0, 0.50) that the cosine path would keep as well
+    assert cal.min_relative_bm25 == pytest.approx(3.0)
     # raising either threshold by a hair loses a question
     for bump in (
         cal.model_copy(update={"min_cosine": cal.min_cosine + 1e-3}),
-        cal.model_copy(update={"min_bm25": cal.min_bm25 + 1e-3}),
+        cal.model_copy(update={"min_relative_bm25": cal.min_relative_bm25 + 1e-3}),
     ):
         assert count_passing(bump, ANSWERABLE) < len(ANSWERABLE)
 
@@ -122,7 +126,7 @@ def test_calibration_thresholds_are_the_largest_that_keep_them() -> None:
 def test_calibration_rounds_down_so_the_boundary_question_passes() -> None:
     values = [(2.1234567891, 0.0, 0.9), (0.0, 0.3333339, 0.1)]
     cal = calibrate_floor(values, [])
-    assert cal.min_bm25 <= 2.1234567891 and cal.min_bm25 > 2.123455
+    assert cal.min_relative_bm25 <= 2.1234567891 and cal.min_relative_bm25 > 2.123455
     assert cal.min_cosine <= 0.3333339 and cal.min_cosine > 0.33333
     assert count_passing(cal, values) == 2
 
@@ -154,7 +158,7 @@ def test_empty_answerable_gives_the_default_floor() -> None:
 def test_calibration_never_goes_below_the_hard_bounds() -> None:
     zero_cosine = [(0.0, 0.0, 0.0), (5.0, 0.0, 0.9)]
     cal = calibrate_floor(zero_cosine, [])
-    assert cal.min_cosine >= fl.ABS_MIN_COSINE and cal.min_bm25 >= fl.ABS_MIN_BM25
+    assert cal.min_cosine >= fl.ABS_MIN_COSINE and cal.min_relative_bm25 >= fl.ABS_MIN_RELATIVE_BM25
     # the impossible question is not kept, and count_passing says so
     assert count_passing(cal, zero_cosine) == 1
     assert not passes_floor(cal, 0.0, 0.0, 0.0)
@@ -164,3 +168,10 @@ def test_calibration_is_deterministic() -> None:
     assert calibrate_floor(ANSWERABLE, UNANSWERABLE) == calibrate_floor(
         list(reversed(ANSWERABLE)), list(reversed(UNANSWERABLE))
     )
+
+
+def test_the_lexical_minimum_does_not_depend_on_what_cosine_rescues() -> None:
+    """A dev question that cosine would keep anyway still sets the lexical minimum, so a keyword
+    query (high relative score, low cosine) is judged by the same number."""
+    values = [(0.6, 0.9, 1.0), (0.2, 0.9, 1.0), (0.0, 0.5, 0.0)]
+    assert calibrate_floor(values, []).min_relative_bm25 == pytest.approx(0.2)

@@ -13,7 +13,7 @@ Contract:
     documents stay in and are flagged.
   - Flags come from index.relations and chunk/doc fields, and only name documents that are in
     this role's index. No totals anywhere.
-  - Hits are the ranked passages among the top RANK_DEPTH whose evidence is at or above the
+  - Hits are the ranked passages (the whole ranking is judged) whose evidence is at or above the
     floor (retrieval.floor), best first, cut to k. If none is, the response is exactly the
     constant not-found response (models.search.SearchResponse): it depends on the role index,
     the mode and include_superseded, never on the query. The query is never echoed.
@@ -46,6 +46,7 @@ from citebase.retrieval.acl import AccessError, assert_visible
 from citebase.retrieval.explain import explanation_from_signals
 from citebase.retrieval.floor import FLOOR_THRESHOLD, evidence_value
 from citebase.retrieval.ranking import (
+    RANK_DEPTH,
     SCORE_DP,
     candidate_chunks,
     compute_signals,
@@ -137,10 +138,13 @@ def search(
 
     strip: list[StripPoint] = []
     above: list[str] = []
+    evidence_of: dict[str, float] = {}
     for rank, (pid, triple) in enumerate(judged, start=1):
         evidence = evidence_value(floor, *triple)
+        evidence_of[pid] = evidence
         ok = evidence >= FLOOR_THRESHOLD
-        strip.append(StripPoint(rank=rank, evidence=evidence, above_floor=ok))
+        if rank <= RANK_DEPTH:
+            strip.append(StripPoint(rank=rank, evidence=evidence, above_floor=ok))
         if ok:
             above.append(pid)
     passed = bool(above)
@@ -149,8 +153,6 @@ def search(
 
     ranked = [pid for pid, _ in judged]
     listed = above if apply_floor else ranked
-    evidence_of = {pt.rank: pt.evidence for pt in strip}
-    rank_of = {pid: i + 1 for i, pid in enumerate(ranked)}
     hits: list[SearchHit] = []
     for pid in listed[:k]:
         chunk = by_id[pid]
@@ -165,7 +167,7 @@ def search(
                 section=" > ".join(chunk.section_path),
                 snippet=snippet_of(chunk.text),
                 score=round(signals.score(used_mode, pid), SCORE_DP),
-                evidence=evidence_of[rank_of[pid]],
+                evidence=evidence_of[pid],
                 flags=flags_for(role_index, chunk),
                 explanation=(
                     explanation_from_signals(role_index, query, signals, pid) if explain else None

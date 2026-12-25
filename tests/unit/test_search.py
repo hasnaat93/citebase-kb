@@ -284,7 +284,7 @@ def test_a_mixed_query_of_known_and_unknown_words_is_not_a_canary(
 def test_unknown_words_cannot_pass_through_character_overlap() -> None:
     """Hashed n-grams give a misspelt word a real cosine. The vocabulary rule (floor.py) keeps a
     query whose words the role has never seen out, even under the most lax stored floor."""
-    lax = FloorParams(min_bm25=1e6, min_cosine=0.0, min_coverage=0.5, calibrated=True)
+    lax = FloorParams(min_relative_bm25=1e6, min_cosine=0.0, min_coverage=0.5, calibrated=True)
     index = fixture_role_index("support", vector_method="ngram", floor=lax)
     typo = "excursionz temperaturex"
     assert index.vectors.cosine(typo).max() > 0.3  # the raw similarity is there
@@ -321,7 +321,9 @@ def test_ordinary_and_paraphrased_questions_pass_the_gate(
 
 def test_the_paraphrase_can_pass_on_the_cosine_path_alone() -> None:
     question = "How long can the trailer door stay open before an alert is raised?"
-    cosine_only = FloorParams(min_bm25=1e6, min_cosine=0.2, min_coverage=0.5, calibrated=True)
+    cosine_only = FloorParams(
+        min_relative_bm25=1e6, min_cosine=0.2, min_coverage=0.5, calibrated=True
+    )
     got = search(
         principal_for("support"),
         question,
@@ -329,7 +331,7 @@ def test_the_paraphrase_can_pass_on_the_cosine_path_alone() -> None:
     )
     assert not got.not_found and got.hits[0].evidence >= 1.0
     # and shuts when the cosine minimum is out of reach as well
-    shut = FloorParams(min_bm25=1e6, min_cosine=0.99, min_coverage=0.5, calibrated=True)
+    shut = FloorParams(min_relative_bm25=1e6, min_cosine=0.99, min_coverage=0.5, calibrated=True)
     assert search(
         principal_for("support"), question, index=fixture_role_index("support", floor=shut)
     ) == not_found_response("hybrid", False)
@@ -525,8 +527,9 @@ def test_judged_triples_are_exactly_what_search_judges(
             ranked = search(
                 principal_for(role), query, index=index, mode=mode, apply_floor=False, k=10
             )
-            assert [pid for pid, _ in judged] == [h.passage_id for h in ranked.hits]
-            assert [evidence_value(floor, *t) for _, t in judged] == [
+            # the whole ranking is judged; the response shows its first RANK_DEPTH passages
+            assert [pid for pid, _ in judged][:10] == [h.passage_id for h in ranked.hits]
+            assert [evidence_value(floor, *t) for _, t in judged][:10] == [
                 p.evidence for p in ranked.strip
             ]
             gated = search(principal_for(role), query, index=index, mode=mode)
@@ -732,7 +735,7 @@ def test_make_role_index_records_what_it_built() -> None:
     index = built("support", "lsa")
     assert index.meta.role == "support" and index.meta.vector_method == "lsa"
     assert index.meta.vector_dims == index.vectors.dims <= index.meta.n_chunks
-    assert index.meta.floor.calibrated is False and index.meta.floor.min_bm25 > 0
+    assert index.meta.floor.calibrated is False and index.meta.floor.min_relative_bm25 > 0
     assert index.meta.groups == ("public", "support")
     assert [c.passage_id for c in index.chunks] == sorted(
         (c.passage_id for c in index.chunks),

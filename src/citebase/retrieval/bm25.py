@@ -73,6 +73,14 @@ class Bm25Index:
     def idf(self, term: str) -> float:
         return self._idf.get(term, 0.0)
 
+    def ceiling(self, terms: Iterable[str]) -> float:
+        """The best score a passage could reach for these distinct query terms: each term at its
+        limit idf * (k1 + 1), as term frequency grows. A term this index has never seen counts
+        with the idf of a term that occurs in no passage, so a word that is not in the role's
+        documents makes the ceiling higher and every score relative to it lower."""
+        unseen = math.log(1.0 + (self.n_chunks + 0.5) / 0.5)
+        return sum(self._idf.get(t, unseen) for t in terms) * (self.k1 + 1.0)
+
     # ------------------------------------------------------------------ scoring
     def _contribution(self, term: str, tf: int, doc_len: int) -> float:
         norm = self.k1 * (1.0 - self.b + self.b * doc_len / self.avgdl)

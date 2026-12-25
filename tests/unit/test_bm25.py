@@ -181,3 +181,20 @@ def test_from_dict_rejects_an_inconsistent_file(built: tuple[Bm25Index, dict[str
     data["n_chunks"] = 99
     with pytest.raises(ValueError):
         Bm25Index.from_dict(data)
+
+
+def test_ceiling_is_the_best_score_the_terms_allow(
+    built: tuple[Bm25Index, dict[str, str]],
+) -> None:
+    """Each known term at idf * (k1 + 1); a term the index has never seen counts with the idf of a
+    term in no passage. No passage reaches the ceiling, and a longer query has a higher one."""
+    index, ids = built
+    unseen = math.log(1.0 + (5 + 0.5) / 0.5)
+    assert index.ceiling(["alpha"]) == pytest.approx(IDF_DF2 * 2.2)
+    assert index.ceiling(["alpha", "gamma"]) == pytest.approx(2 * IDF_DF2 * 2.2)
+    assert index.ceiling(["zzz"]) == pytest.approx(unseen * 2.2)
+    assert index.ceiling([]) == 0.0
+    scores = index.score("alpha gamma", ids.values())
+    assert max(scores.values()) < index.ceiling(["alpha", "gamma"])
+    # the same word in a longer query gives a smaller share of a higher ceiling
+    assert index.ceiling(["alpha", "delta"]) > index.ceiling(["alpha"])

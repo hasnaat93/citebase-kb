@@ -4,9 +4,10 @@
   "default_mode": "bm25",
   "floor": {
     "calibrated": true,
-    "min_bm25": 13.220702,
-    "min_cosine": 0.162297,
-    "min_coverage": 0.5
+    "min_cosine": 0.113795,
+    "min_coverage": 0.5,
+    "min_relative_bm25": 0.205776,
+    "min_semantic_relative": 0.146265
   },
   "groups": [
     "compliance",

@@ -31,7 +31,9 @@ from __future__ import annotations
 import dataclasses
 import gc
 import json
-from collections.abc import Iterable, Sequence
+import re
+from collections import Counter
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -40,6 +42,7 @@ import numpy as np
 from citebase.answer.normalize import reduce_text
 from citebase.config import (
     FACTS_PATH,
+    KEYWORD_QUESTIONS_PATH,
     LSA_DIMS_CANDIDATES,
     QUESTIONS_PATH,
     ROLE_GROUPS,
@@ -57,6 +60,7 @@ from citebase.retrieval.floor import calibrate_floor
 from citebase.retrieval.indexing import make_role_index
 from citebase.retrieval.ranking import judged_triples
 from citebase.retrieval.search import search
+from citebase.retrieval.tokenize import STOPWORDS, normalise_text
 
 TOP_K = 5  # recall and precision are measured on this many chunks
 MRR_DEPTH = 10  # the API and the strip never go deeper
@@ -78,6 +82,16 @@ def load_questions(path: Path = QUESTIONS_PATH) -> list[Question]:
         for line in path.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+
+
+def load_keyword_questions(path: Path = KEYWORD_QUESTIONS_PATH) -> list[Question]:
+    """One to three word queries, written by hand, for the evidence floor only. They are not part
+    of the bake-off: the vector method is chosen on questions.jsonl alone."""
+    return load_questions(path)
+
+
+def load_floor_questions() -> list[Question]:
+    return load_questions() + load_keyword_questions()
 
 
 def load_facts(path: Path = FACTS_PATH) -> dict[str, Fact]:
@@ -306,25 +320,48 @@ def with_floor(index: RoleIndex, floor: FloorParams) -> RoleIndex:
 
 
 # ----------------------------------------------------------------------------- the floor
+Triple = tuple[float, float, float]
+
+
+@dataclass(frozen=True)
+class RoleTriples:
+    """What one role's dev questions give the calibration (see calibrate_floor)."""
+
+    role: Role
+    answerable: list[Triple]  # one per gold fact the floor-off top TOP_K holds
+    unanswerable: list[Triple]  # every judged passage of every question without gold facts
+    per_question_unanswerable: list[list[Triple]]
+    used: int  # dev questions with a gold fact in the floor-off top 5
+    misses: int  # answerable dev questions with no gold fact in the floor-off top 5
+
+
 @dataclass(frozen=True)
 class FloorCalibration:
-    role: Role
+    """The one floor of all roles, and what it was calibrated on (dev questions only)."""
+
     floor: FloorParams
-    answerable_used: int  # dev questions with a gold fact in the floor-off top 5
-    ranking_misses: int  # answerable dev questions with no gold fact in the floor-off top 5
+    roles: dict[Role, RoleTriples]
+    kept: int  # of the per-fact triples of all roles, how many pass the calibrated floor
     unanswerable_seen: int  # dev questions without gold facts that fed the calibration
-    kept: int  # of the per-fact triples, how many pass the calibrated floor (all, by design)
-    unanswerable_rejected: int  # of unanswerable_seen, how many the calibrated floor rejects
+    unanswerable_rejected: int  # of those, how many the calibrated floor rejects
+
+    @property
+    def answerable_used(self) -> int:
+        return sum(r.used for r in self.roles.values())
+
+    @property
+    def ranking_misses(self) -> int:
+        return sum(r.misses for r in self.roles.values())
 
 
 def _gold_triples(
     index: RoleIndex, role_eval: RoleEval, q: Question, mode: SearchMode
-) -> list[tuple[float, float, float]]:
+) -> list[Triple]:
     """One triple per gold fact the floor-off top TOP_K holds: that of the highest-ranked passage
     that contains the fact. These are exactly the passages whose loss would lower recall@5 by
     fact, so the floor is calibrated to keep every one of them."""
     judged = judged_triples(index, q.question, mode=mode)[:TOP_K]
-    out: list[tuple[float, float, float]] = []
+    out: list[Triple] = []
     for fact in q.gold_facts:
         for pid, triple in judged:
             if pid in role_eval.holders[fact]:
@@ -339,21 +376,17 @@ def gold_is_judged(index: RoleIndex, role_eval: RoleEval, q: Question, mode: Sea
     return bool(_gold_triples(index, role_eval, q, mode))
 
 
-def calibrate_role(
+def role_triples(
     index: RoleIndex, role_eval: RoleEval, dev_questions: Iterable[Question], mode: SearchMode
-) -> FloorCalibration:
-    """Per role floor from the dev questions of that role. Uses retrieval.floor.
-    calibrate_floor on the exact triples search() judges in the shipped mode, one per gold fact
-    found in the floor-off top 5, so no fact that the ranking found is lost to the floor
-    (recall@5 by fact with the floor on is at least the floor-off value on the dev split)."""
-    from citebase.retrieval.floor import count_passing
-
-    answerable: list[tuple[float, float, float]] = []
-    unanswerable: list[tuple[float, float, float]] = []
+) -> RoleTriples:
+    """The calibration inputs of one role: the exact triples search() judges in the shipped mode,
+    one per gold fact found in the floor-off top 5, so no fact that the ranking found is lost to
+    the floor (recall@5 by fact with the floor on is at least the floor-off value on dev)."""
+    answerable: list[Triple] = []
+    unanswerable: list[Triple] = []
+    per_question: list[list[Triple]] = []
     misses = 0
     used = 0
-    n_unanswerable = 0
-    per_question_unanswerable: list[list[tuple[float, float, float]]] = []
     for q in dev_questions:
         if q.role != index.role:
             continue
@@ -365,14 +398,132 @@ def calibrate_role(
                 answerable.extend(triples)
                 used += 1
         else:
-            n_unanswerable += 1
             triples = [t for _, t in judged_triples(index, q.question, mode=mode)]
             unanswerable.extend(triples)
-            per_question_unanswerable.append(triples)
-    floor = calibrate_floor(answerable, unanswerable, index.meta.vector_method)
-    kept = count_passing(floor, answerable)
-    rejected = sum(1 for ts in per_question_unanswerable if count_passing(floor, ts) == 0)
-    return FloorCalibration(index.role, floor, used, misses, n_unanswerable, kept, rejected)
+            per_question.append(triples)
+    return RoleTriples(index.role, answerable, unanswerable, per_question, used, misses)
+
+
+def collect_triples(
+    indexes: dict[Role, RoleIndex], facts: dict[str, Fact], dev: Sequence[Question]
+) -> list[RoleTriples]:
+    """role_triples for every role, plus: each answerable dev question of a narrower role is also
+    judged in every wider role that sees all its passages (same query, that role's index
+    statistics, the same gold passage). The floor is then calibrated to keep the passage in the
+    wider role as well, which is what the monotonicity test measures."""
+    out: list[RoleTriples] = []
+    for role, index in indexes.items():
+        borrowed = [
+            q.model_copy(update={"role": role})
+            for narrow, wide in nested_role_pairs()
+            if wide == role and narrow in indexes
+            for q in dev
+            if q.role == narrow and q.gold_facts
+        ]
+        role_eval = RoleEval.build(
+            role, list(index.docs.values()), index.chunks, [*dev, *borrowed], facts
+        )
+        if role_eval.unmatched_gold():
+            raise ValueError(
+                f"gold facts missing from the {role} index: {role_eval.unmatched_gold()}"
+            )
+        mode = index.meta.default_mode
+        own = role_triples(index, role_eval, dev, mode)
+        extra = role_triples(index, role_eval, borrowed, mode)
+        out.append(dataclasses.replace(own, answerable=own.answerable + extra.answerable))
+        del role_eval
+    return out
+
+
+def calibrate_pooled(
+    per_role: Iterable[RoleTriples], method: VectorMethod = "ngram"
+) -> FloorCalibration:
+    """One floor for every role, from the dev triples of all roles pooled."""
+    from citebase.retrieval.floor import count_passing
+
+    roles = {r.role: r for r in per_role}
+    answerable = [t for r in roles.values() for t in r.answerable]
+    unanswerable = [t for r in roles.values() for t in r.unanswerable]
+    floor = calibrate_floor(answerable, unanswerable, method)
+    questions = [qs for r in roles.values() for qs in r.per_question_unanswerable]
+    rejected = sum(1 for ts in questions if count_passing(floor, ts) == 0)
+    return FloorCalibration(
+        floor, roles, count_passing(floor, answerable), len(questions), rejected
+    )
+
+
+# ----------------------------------------------------------------------------- role monotonicity
+def nested_role_pairs() -> list[tuple[Role, Role]]:
+    """(narrow, wide) for every pair of roles where the wide role sees every group of the narrow
+    one. ops_manager is not inside compliance (it also sees hr), so that pair is not listed."""
+    return [
+        (narrow, wide)
+        for narrow in ROLE_GROUPS
+        for wide in ROLE_GROUPS
+        if narrow != wide and ROLE_GROUPS[narrow] < ROLE_GROUPS[wide]
+    ]
+
+
+_SURFACE_WORD = re.compile(r"[a-z][a-z0-9]{2,}")
+KEYWORD_MIN_PASSAGES = 3
+KEYWORD_PAIR_CAP = 300
+
+
+def generated_keyword_queries(index: RoleIndex) -> list[str]:
+    """Keyword queries made from the words of one role's passages, with no choice by anyone:
+    every word of three or more letters that is not a stopword and occurs in at least
+    KEYWORD_MIN_PASSAGES passages, and every pair of neighbouring such words that occurs in at
+    least two passages (every n-th pair, by sorted order, when there are more than
+    KEYWORD_PAIR_CAP). Sorted, no duplicates."""
+    single: Counter[str] = Counter()
+    pairs: Counter[str] = Counter()
+    for chunk in index.chunks:
+        words = [w for w in _SURFACE_WORD.findall(normalise_text(chunk.text)) if w not in STOPWORDS]
+        single.update(set(words))
+        pairs.update({f"{a} {b}" for a, b in zip(words, words[1:], strict=False)})
+    ones = sorted(w for w, n in single.items() if n >= KEYWORD_MIN_PASSAGES)
+    twos = sorted(w for w, n in pairs.items() if n >= 2)
+    if len(twos) > KEYWORD_PAIR_CAP:
+        step = len(twos) / KEYWORD_PAIR_CAP
+        twos = [twos[int(i * step)] for i in range(KEYWORD_PAIR_CAP)]
+    return ones + twos
+
+
+@dataclass(frozen=True)
+class MonotoneResult:
+    pairs: int  # nested role pairs
+    comparisons: int  # (pair, query, include_superseded) cases run
+    narrow_answers: int  # of those, cases where the narrower role got hits
+    violations: list[tuple[str, str, str, bool]]  # (narrow, wide, query, include_superseded)
+
+
+def check_monotone(
+    indexes: Mapping[Role, RoleIndex], queries: Mapping[Role, Sequence[str]]
+) -> MonotoneResult:
+    """For every nested pair (narrow, wide) and every query listed under the narrow role, with
+    include_superseded off and on: when the narrow role gets hits, the wide role must get hits
+    too. The wide role sees all the passages of the narrow one, so a "not found" there that the
+    narrow role does not get would read as a permission effect and is a floor defect."""
+    pairs = [(n, w) for n, w in nested_role_pairs() if n in indexes and w in indexes]
+    comparisons = 0
+    answered = 0
+    violations: list[tuple[str, str, str, bool]] = []
+    for narrow, wide in pairs:
+        for query in queries.get(narrow, ()):
+            for with_old in (False, True):
+                got = search(
+                    principal_for(narrow), query, index=indexes[narrow], include_superseded=with_old
+                )
+                comparisons += 1
+                if got.not_found:
+                    continue
+                answered += 1
+                other = search(
+                    principal_for(wide), query, index=indexes[wide], include_superseded=with_old
+                )
+                if other.not_found:
+                    violations.append((narrow, wide, query, with_old))
+    return MonotoneResult(len(pairs), comparisons, answered, violations)
 
 
 def recall_at_5(
@@ -444,28 +595,26 @@ def calibrate_index_dir(
     roles: Sequence[Role],
     questions: Sequence[Question] | None = None,
     facts: dict[str, Fact] | None = None,
-) -> list[FloorCalibration]:
-    """Calibrate the floor of already built role indexes on the dev questions and store it in each
-    meta.json (nothing else in the folder changes). Runs in the shipped mode of each index
-    (meta.default_mode) on the index's own chunks, so what is stored is what search() will judge.
-    Raises if a gold fact is missing from the role's chunks."""
-    questions = load_questions() if questions is None else questions
+) -> FloorCalibration:
+    """Calibrate the one floor on the dev questions (original questions and keyword questions)
+    over already built role indexes, and store the same numbers in each meta.json (nothing else
+    in the folder changes). Runs in the shipped mode of each index (meta.default_mode) on the
+    index's own chunks, so what is stored is what search() will judge. Raises if a gold fact is
+    missing from the role's chunks."""
+    questions = load_floor_questions() if questions is None else questions
     facts = load_facts() if facts is None else facts
     dev = [q for q in questions if q.split == "dev"]
-    out: list[FloorCalibration] = []
+    indexes = {role: read_role_index(role, index_dir) for role in roles}
+    method: VectorMethod = next(iter(indexes.values())).meta.vector_method
+    collected = collect_triples(indexes, facts, dev)
+    del indexes
+    gc.collect()
+    cal = calibrate_pooled(collected, method)
     for role in roles:
         index = read_role_index(role, index_dir)
-        role_eval = RoleEval.build(role, list(index.docs.values()), index.chunks, dev, facts)
-        if role_eval.unmatched_gold():
-            raise ValueError(
-                f"gold facts missing from the {role} index: {role_eval.unmatched_gold()}"
-            )
-        cal = calibrate_role(index, role_eval, dev, index.meta.default_mode)
         meta = index.meta.model_copy(update={"floor": cal.floor})
         (index_dir / role / "meta.json").write_text(
             dump_json(meta.model_dump(mode="json")), encoding="utf-8", newline="\n"
         )
-        out.append(cal)
-        del index, role_eval
-        gc.collect()
-    return out
+        del index
+    return cal

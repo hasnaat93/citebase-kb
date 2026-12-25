@@ -1,4 +1,4 @@
-"""Retrieval bake-off, decision rule, floor calibration report (plan 3.5, 6.4, AC4, AC10).
+"""Retrieval bake-off, decision rule, floor calibration report (AC4, AC10).
 
     python evals/run_retrieval.py                 # full run: writes the result file, the notes
                                                   # and the three tuned lines of config.py
@@ -15,14 +15,18 @@ What the full run does, in order (nothing here looks at the test split to decide
    Recall@5 (by fact), precision@5 and MRR, per kind and overall, dev and test, with n and a 95
    percent bootstrap interval (1,000 resamples over questions, fixed seed).
 3. Pick the LSA dimensions of each LSA method on dev (highest dev paraphrase recall@5, ties go to
-   fewer dimensions), then apply the decision rule of plan 3.5 on dev: among methods whose overall
+   fewer dimensions), then apply the decision rule on dev: among methods whose overall
    dev recall@5 is at most 0.02 below BM25's, the highest dev paraphrase recall@5; ties go to the
    simpler method, in the order bm25, ngram, hybrid_ngram, lsa, hybrid_lsa.
 4. Write VECTOR_METHOD, LSA_DIMS and DEFAULT_MODE of the choice to config.py.
-5. Calibrate the evidence floor per role on the dev questions (retrieval.floor.calibrate_floor)
-   and report, for dev and test separately, which unanswerable and restricted-for-role questions
-   the floor rejects and which it lets through, and which answerable questions it keeps. The test
-   split is only measured.
+5. Calibrate ONE evidence floor, the same for every role, on the dev questions of all roles
+   together (retrieval.floor.calibrate_floor; the questions of evals/questions.jsonl and the
+   keyword questions of evals/keyword_questions.jsonl) and report, for dev and test separately,
+   which unanswerable and restricted-for-role questions the floor rejects and which it lets
+   through, and which answerable questions it keeps. Also count the cases where a role that
+   sees every passage of a narrower role gets "not found" and the narrower one does not, and
+   how many generated one-word and two-word queries get "not found". The test split is only
+   measured. The keyword questions are not part of the bake-off.
 6. Chunk size 120 against 180 for the chosen method (dev overall recall@5), the stale-hit rate
    (hits from superseded documents in the default ranking; must be 0), and, as a separate
    labelled line that the decision does not use, the recall of every method on the paraphrase
@@ -31,7 +35,7 @@ What the full run does, in order (nothing here looks at the test split to decide
    docs/vector-choice.md.
 
 The committed role indexes are built afterwards with `python scripts/build_index.py --calibrate`,
-which repeats step 5 on the committed chunks and stores the floor in each meta.json.
+which repeats step 5 on the committed chunks and stores the same floor in every role's meta.json.
 
 Result-file conventions inside the typed payload (it validates as models.evals.RetrievalReport):
   results[method][split][kind or "overall"]     the per-cell numbers; "lsa" and "hybrid_lsa" hold the
@@ -41,7 +45,14 @@ Result-file conventions inside the typed payload (it validates as models.evals.R
   floor_accuracy["case.<question id>"]           1.0 when the shipped floor behaves as expected on
                                                 that question (rejects an unanswerable or
                                                 unauthorised one, keeps an answerable one)
-  floor_accuracy["floor.<role>.<name>"]          the calibrated minimums and the counts behind them
+  floor_accuracy["floor.<name>"]                 the calibrated minimums (the same for all roles) and
+                                                the counts behind them; "floor.<role>.<name>" holds
+                                                the per role counts
+  floor_accuracy["monotone.<questions|generated>.<name>"]
+                                                the role-nesting check (pairs, cases, narrower role
+                                                answers, violations)
+  floor_accuracy["generated.<role>.<single|pair>_<n|not_found>"]
+                                                generated keyword queries and how many are refused
   bm25_miss_subset_recall                        recall@5 of each method on those questions;
                                                 "n_questions" is how many there are (not a method)
 """
@@ -56,7 +67,7 @@ import re
 import subprocess
 import sys
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -90,6 +101,7 @@ KIND_LABEL = {
     "superseded": "superseded",
     "conflict": "conflict",
     "restricted": "restricted (authorised role)",
+    "keyword": "keyword queries (1 to 3 words)",
 }
 
 
@@ -193,17 +205,21 @@ def split_recall(
 
 
 # --------------------------------------------------------------------------------- floor
+def is_keyword(q: Question) -> bool:
+    return q.id.startswith("q-kw-")
+
+
 def floor_report(
     docs: Sequence[DocRecord],
     chunks: Sequence[Chunk],
     questions: Sequence[Question],
     role_evals: dict[Role, ev.RoleEval],
     spec: ev.MethodSpec,
-) -> tuple[dict[str, float], dict[Role, ev.FloorCalibration]]:
-    """Calibrate per role on dev, then measure the shipped floor (and, for comparison, the
-    uncalibrated default one) on dev and test."""
+) -> tuple[dict[str, float], ev.FloorCalibration]:
+    """Calibrate ONE floor on the dev questions of all roles (the original questions and the
+    keyword questions), then measure it on dev and test (and, for comparison, the uncalibrated
+    default one). The test split is only measured. `questions` holds both files."""
     out: dict[str, float] = {}
-    calibrations: dict[Role, ev.FloorCalibration] = {}
     tallies: dict[str, list[int]] = defaultdict(lambda: [0, 0])  # name -> [good, n]
     recalls: dict[str, list[float]] = defaultdict(list)  # "<on|off>.<split>.<kind>" -> per question
 
@@ -212,56 +228,96 @@ def floor_report(
         tallies[name][0] += int(good)
 
     dev = [q for q in questions if q.split == "dev"]
-    for role in ROLES:
-        index = ev.build_eval_index(role, docs, chunks, spec)
-        cal = ev.calibrate_role(index, role_evals[role], dev, spec.mode)
-        calibrations[role] = cal
-        shipped = ev.with_floor(index, cal.floor)
-        uncalibrated = ev.with_floor(index, default_floor(spec.vector))
-        for q in questions:
-            if q.role != role:
-                continue
-            kind = (
-                "answerable"
-                if q.gold_facts
-                else ("restricted_unauthorised" if q.kind == "restricted" else "unanswerable")
-            )
-            for tag, idx in (("", shipped), ("default_floor.", uncalibrated)):
-                rejected = ev.floor_rejects(idx, q.question, spec.mode)
-                good = (not rejected) if q.gold_facts else rejected
-                note(f"{tag}{kind}_{'kept' if q.gold_facts else 'rejected'}_{q.split}", good)
-                if q.gold_facts and not tag:
-                    for variant, on in (("floor_on", True), ("floor_off", False)):
-                        value = ev.recall_at_5(
-                            shipped, role_evals[role], q, spec.mode, apply_floor=on
-                        )
-                        recalls[f"{variant}.{q.split}.{q.kind}"].append(value)
-                        recalls[f"{variant}.{q.split}.overall"].append(value)
-                if q.gold_facts:
-                    ranked = ev.gold_is_judged(index, role_evals[role], q, spec.mode)
-                    note(
-                        f"{tag}answerable_{'ranked' if ranked else 'unranked'}_kept_{q.split}", good
+    indexes = {role: ev.build_eval_index(role, docs, chunks, spec) for role in ROLES}
+    cal = ev.calibrate_pooled(ev.collect_triples(indexes, load_facts(), dev), spec.vector)
+    shipped = {role: ev.with_floor(index, cal.floor) for role, index in indexes.items()}
+    uncalibrated = {
+        role: ev.with_floor(index, default_floor(spec.vector)) for role, index in indexes.items()
+    }
+    for q in questions:
+        role = q.role
+        kw = is_keyword(q)
+        kind = (
+            "answerable"
+            if q.gold_facts
+            else ("restricted_unauthorised" if q.kind == "restricted" else "unanswerable")
+        )
+        if kw:
+            kind = f"keyword_{kind}"
+        for tag, idx in (("", shipped[role]), ("default_floor.", uncalibrated[role])):
+            rejected = ev.floor_rejects(idx, q.question, spec.mode)
+            good = (not rejected) if q.gold_facts else rejected
+            note(f"{tag}{kind}_{'kept' if q.gold_facts else 'rejected'}_{q.split}", good)
+            if q.gold_facts and not tag:
+                for variant, on in (("floor_on", True), ("floor_off", False)):
+                    value = ev.recall_at_5(
+                        shipped[role], role_evals[role], q, spec.mode, apply_floor=on
                     )
-                if not tag:
-                    out[f"case.{q.id}"] = 1.0 if good else 0.0
-        for name, value in (
-            ("min_bm25", cal.floor.min_bm25),
-            ("min_cosine", cal.floor.min_cosine),
-            ("min_coverage", cal.floor.min_coverage),
-            ("dev_answerable_used", cal.answerable_used),
-            ("dev_ranking_misses", cal.ranking_misses),
-            ("dev_unanswerable_seen", cal.unanswerable_seen),
-        ):
-            out[f"floor.{role}.{name}"] = float(value)
-        del index, shipped, uncalibrated
-        gc.collect()
+                    recalls[f"{variant}.{q.split}.{q.kind}"].append(value)
+                    if not kw:
+                        recalls[f"{variant}.{q.split}.overall"].append(value)
+            if q.gold_facts and not kw:
+                ranked = ev.gold_is_judged(indexes[role], role_evals[role], q, spec.mode)
+                note(f"{tag}answerable_{'ranked' if ranked else 'unranked'}_kept_{q.split}", good)
+            if not tag:
+                out[f"case.{q.id}"] = 1.0 if good else 0.0
+    for name, value in (
+        ("min_relative_bm25", cal.floor.min_relative_bm25),
+        ("min_cosine", cal.floor.min_cosine),
+        ("min_coverage", cal.floor.min_coverage),
+        ("dev_answerable_used", cal.answerable_used),
+        ("dev_ranking_misses", cal.ranking_misses),
+        ("dev_unanswerable_seen", cal.unanswerable_seen),
+        ("dev_unanswerable_rejected", cal.unanswerable_rejected),
+    ):
+        out[f"floor.{name}"] = float(value)
+    for role in ROLES:
+        out[f"floor.{role}.dev_answerable_used"] = float(cal.roles[role].used)
+        out[f"floor.{role}.dev_ranking_misses"] = float(cal.roles[role].misses)
+    out.update(monotone_counts(shipped, questions))
     for name, values in sorted(recalls.items()):
         out[f"recall_at_5.{name}"] = round(sum(values) / len(values), 4)
         out[f"recall_at_5.{name}_n"] = float(len(values))
     for name, (hits, n) in sorted(tallies.items()):
         out[name] = round(hits / n, 4) if n else 0.0
         out[f"{name}_n"] = float(n)
-    return out, calibrations
+    return out, cal
+
+
+def monotone_queries(
+    indexes: dict[Role, RoleIndex], questions: Sequence[Question]
+) -> tuple[dict[Role, list[str]], dict[Role, list[str]]]:
+    """(question texts, generated keyword queries), each listed under every role."""
+    texts = list(dict.fromkeys(q.question for q in questions))
+    generated = {role: ev.generated_keyword_queries(index) for role, index in indexes.items()}
+    return {role: texts for role in indexes}, generated
+
+
+def monotone_counts(
+    indexes: dict[Role, RoleIndex], questions: Sequence[Question]
+) -> dict[str, float]:
+    """How often a role that sees all the passages of a narrower role gets 'not found' where the
+    narrower role gets hits (it must be never), over every eval question and the generated
+    keyword queries, include_superseded off and on."""
+    asked, generated = monotone_queries(indexes, questions)
+    out: dict[str, float] = {}
+    groups: tuple[tuple[str, Mapping[Role, Sequence[str]]], ...] = (
+        ("questions", asked),
+        ("generated", generated),
+    )
+    for name, by_role in groups:
+        res = ev.check_monotone(indexes, by_role)
+        out[f"monotone.{name}.pairs"] = float(res.pairs)
+        out[f"monotone.{name}.comparisons"] = float(res.comparisons)
+        out[f"monotone.{name}.narrow_answers"] = float(res.narrow_answers)
+        out[f"monotone.{name}.violations"] = float(len(res.violations))
+    for role, index in indexes.items():
+        for label, wanted in (("single", False), ("pair", True)):
+            subset = [q for q in generated[role] if (" " in q) == wanted]
+            missed = sum(ev.floor_rejects(index, q, index.meta.default_mode) for q in subset)
+            out[f"generated.{role}.{label}_n"] = float(len(subset))
+            out[f"generated.{role}.{label}_not_found"] = float(missed)
+    return out
 
 
 # --------------------------------------------------------------------------------- the run
@@ -302,12 +358,13 @@ def pick_dims(scores: Scores, by_id: dict[str, Question], method: str) -> int:
 
 def run(corpus_dir: Path, today: str, log: Any = print) -> dict[str, Any]:
     questions = load_questions()
+    floor_questions = questions + ev.load_keyword_questions()
     facts = load_facts()
     by_id = {q.id: q for q in questions}
     log("parsing the corpus")
     parsed = parse_corpus(corpus_dir)
     docs, chunks = chunk_corpus(parsed, config.CHUNK_WORDS)
-    role_evals = role_evals_for(docs, chunks, questions, facts)
+    role_evals = role_evals_for(docs, chunks, floor_questions, facts)
     log(f"{len(docs)} documents, {len(chunks)} chunks, {len(questions)} questions")
 
     specs = ev.all_specs()
@@ -367,7 +424,7 @@ def run(corpus_dir: Path, today: str, log: Any = print) -> dict[str, Any]:
         del c_docs, c_chunks, c_evals, c_scores
         gc.collect()
 
-    floor_acc, calibrations = floor_report(docs, chunks, questions, role_evals, chosen_spec)
+    floor_acc, calibration = floor_report(docs, chunks, floor_questions, role_evals, chosen_spec)
 
     report = RetrievalReport(
         methods=list(ev.METHODS),
@@ -390,7 +447,7 @@ def run(corpus_dir: Path, today: str, log: Any = print) -> dict[str, Any]:
         "lsa_dims": lsa_dims,
         "method_label": method_label,
         "miss_ids": miss_ids,
-        "calibrations": calibrations,
+        "calibration": calibration,
         "questions": questions,
         "n_chunks": len(chunks),
         "n_docs": len(docs),
@@ -499,7 +556,7 @@ def table(
 def render_notes(out: dict[str, Any], today: str) -> str:
     report: RetrievalReport = out["report"]
     questions: list[Question] = out["questions"]
-    cals: dict[Role, ev.FloorCalibration] = out["calibrations"]
+    cal: ev.FloorCalibration = out["calibration"]
     fa = report.floor_accuracy
     n_dev = sum(q.split == "dev" for q in questions)
     n_test = len(questions) - n_dev
@@ -652,9 +709,12 @@ def render_notes(out: dict[str, Any], today: str) -> str:
         "",
         "## Evidence floor",
         "",
-        "Calibrated per role on the dev questions with `calibrate_floor`: the largest minimums that keep "
-        "every passage that holds a gold fact found in the top 5 without the floor (one input per "
-        "gold fact, so a multi-fact question keeps all its facts). Then each unanswerable and "
+        "One floor for every role, calibrated once with `calibrate_floor` on the dev questions of "
+        "all four roles together (the original dev questions and the keyword questions of "
+        "`evals/keyword_questions.jsonl`): the largest minimums that keep every passage that holds "
+        "a gold fact found in the top 5 without the floor (one input per gold fact, so a "
+        "multi-fact question keeps all its facts). The statistics the signals are computed from "
+        "(idf, average length, vocabulary) stay per role index. Then each unanswerable and "
         "restricted-for-role question is run through `search` with the floor on; a pass means the "
         "response is the standard not-found response (answerable questions pass when they are kept). "
         "The test split is only measured.",
@@ -668,6 +728,8 @@ def render_notes(out: dict[str, Any], today: str) -> str:
         ("answerable_kept", "answerable kept"),
         ("answerable_ranked_kept", "answerable kept, a gold fact in the top 5 without the floor"),
         ("answerable_unranked_kept", "answerable kept, no gold fact in the top 5 (ranking miss)"),
+        ("keyword_answerable_kept", "keyword queries (1 to 3 words), answerable, kept"),
+        ("keyword_unanswerable_rejected", "keyword queries, no answer in the documents, rejected"),
     ):
         cells = []
         for prefix in ("", "default_floor."):
@@ -680,12 +742,13 @@ def render_notes(out: dict[str, Any], today: str) -> str:
         "",
         "Recall@5 by fact with the floor on, as a caller sees it with k=5 (passages below the floor "
         "are removed, so passages from ranks 6 to 10 can move up), against the floor-off numbers "
-        "above. On dev the floor cannot lose a fact the ranking found, by construction; on test it can:",
+        "above. On dev the floor cannot lose a fact the ranking found, by construction; on test it can. "
+        "The keyword row is not part of the overall figure:",
         "",
         "| Kind | Dev, floor off | Dev, floor on | Test, floor off | Test, floor on |",
         "|---|---|---|---|---|",
     ]
-    for kind in (*ev.KINDS_WITH_GOLD, "overall"):
+    for kind in (*ev.KINDS_WITH_GOLD, "keyword", "overall"):
         cells = []
         for split in ("dev", "test"):
             for variant in ("floor_off", "floor_on"):
@@ -696,17 +759,50 @@ def render_notes(out: dict[str, Any], today: str) -> str:
     lines += rec_rows
     lines += [
         "",
-        "Per role calibration (dev questions used):",
+        f"The shared minimums: relative BM25 {cal.floor.min_relative_bm25:.6f}, cosine "
+        f"{cal.floor.min_cosine:.6f}, coverage {cal.floor.min_coverage:.2f}. The calibration used "
+        f"{cal.answerable_used} answerable dev questions ({cal.ranking_misses} ranking misses left "
+        f"out) and {cal.unanswerable_seen} dev questions without an answer, of which the floor "
+        f"rejects {cal.unanswerable_rejected}.",
         "",
-        "| Role | min BM25 | min cosine | min coverage | answerable used | ranking misses | unanswerable seen |",
-        "|---|---|---|---|---|---|---|",
+        "| Role | answerable dev questions used | ranking misses |",
+        "|---|---|---|",
     ]
     for role in ROLES:
-        c = cals[role]
+        lines.append(f"| {role} | {cal.roles[role].used} | {cal.roles[role].misses} |")
+    lines += [
+        "",
+        "A role that sees every passage of a narrower role must not get not-found where the "
+        "narrower one gets hits. Counted over every eval question and over generated keyword "
+        "queries, with superseded documents excluded and included, for every nested pair of roles "
+        "(narrower answers, wider answers too):",
+        "",
+        "| Queries | Pairs | Cases run | Narrower role answers | Violations |",
+        "|---|---|---|---|---|",
+    ]
+    for name in ("questions", "generated"):
         lines.append(
-            f"| {role} | {c.floor.min_bm25:.6f} | {c.floor.min_cosine:.6f} | {c.floor.min_coverage:.2f} | "
-            f"{c.answerable_used} | {c.ranking_misses} | {c.unanswerable_seen} |"
+            f"| {name} | {int(fa[f'monotone.{name}.pairs'])} | "
+            f"{int(fa[f'monotone.{name}.comparisons'])} | "
+            f"{int(fa[f'monotone.{name}.narrow_answers'])} | "
+            f"{int(fa[f'monotone.{name}.violations'])} |"
         )
+    lines += [
+        "",
+        "Generated keyword queries (every word of three or more letters in at least three passages "
+        "of the role, and up to 300 pairs of neighbouring words that occur in two passages), "
+        "asked as that role with the floor on: how many get not found although the role holds "
+        "passages with the words:",
+        "",
+        "| Role | One word, not found | Two words, not found |",
+        "|---|---|---|",
+    ]
+    for role in ROLES:
+        cells = [
+            f"{int(fa[f'generated.{role}.{label}_not_found'])} of {int(fa[f'generated.{role}.{label}_n'])}"
+            for label in ("single", "pair")
+        ]
+        lines.append(f"| {role} | " + " | ".join(cells) + " |")
     failures = sorted(
         qid.removeprefix("case.") for qid, v in fa.items() if qid.startswith("case.") and v == 0.0
     )
@@ -731,8 +827,8 @@ def render_notes(out: dict[str, Any], today: str) -> str:
         "co-occur in this corpus. Neither understands a synonym it has not seen next to its partner.",
         "- **Gold by text match.** A passage counts when it contains the fact sentence. A passage that "
         "answers the question in other words is not counted, which understates every method.",
-        "- **The floor is calibrated on a few dev questions per role.** A role with few answerable dev "
-        "questions gets a floor set by one or two of them (see the table). The unanswerable questions "
+        "- **The floor is calibrated on a few dev questions.** The weakest answerable dev question "
+        "sets each minimum (see the table above). The unanswerable questions "
         "share vocabulary with real documents on purpose, so a floor that keeps all answerable dev "
         "questions cannot be expected to reject them; the abstention claim for those rests on the "
         "answer checker, not on retrieval.",

@@ -1,0 +1,36 @@
+{"expect": "answer", "gold_facts": ["F-KB005-06"], "id": "q-kw-01", "kind": "keyword", "pair_id": null, "question": "dwell time", "role": "support", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB014-04"], "id": "q-kw-02", "kind": "keyword", "pair_id": null, "question": "legal hold", "role": "support", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB016-05"], "id": "q-kw-03", "kind": "keyword", "pair_id": null, "question": "call recordings", "role": "support", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB012-03"], "id": "q-kw-04", "kind": "keyword", "pair_id": null, "question": "pharma data logger", "role": "support", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB011-01"], "id": "q-kw-05", "kind": "keyword", "pair_id": null, "question": "backup battery", "role": "support", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB032-02"], "id": "q-kw-06", "kind": "keyword", "pair_id": null, "question": "canteen", "role": "support", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB023-03"], "id": "q-kw-07", "kind": "keyword", "pair_id": null, "question": "refresh tokens", "role": "engineer", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB021-02"], "id": "q-kw-08", "kind": "keyword", "pair_id": null, "question": "HMAC", "role": "engineer", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB009-06"], "id": "q-kw-09", "kind": "keyword", "pair_id": null, "question": "reference probe certificate", "role": "engineer", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB021-01"], "id": "q-kw-10", "kind": "keyword", "pair_id": null, "question": "event_id", "role": "engineer", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB025-03"], "id": "q-kw-11", "kind": "keyword", "pair_id": null, "question": "midpoint", "role": "ops_manager", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB025-04"], "id": "q-kw-12", "kind": "keyword", "pair_id": null, "question": "merit budget", "role": "ops_manager", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB026-04"], "id": "q-kw-13", "kind": "keyword", "pair_id": null, "question": "night shift ratings", "role": "ops_manager", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB017-03"], "id": "q-kw-14", "kind": "keyword", "pair_id": null, "question": "vendor account", "role": "compliance", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB030-03"], "id": "q-kw-15", "kind": "keyword", "pair_id": null, "question": "restore test", "role": "compliance", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB029-04"], "id": "q-kw-16", "kind": "keyword", "pair_id": null, "question": "customer audit", "role": "compliance", "source": "author", "split": "dev"}
+{"expect": "not_in_docs", "gold_facts": [], "id": "q-kw-17", "kind": "unanswerable", "pair_id": null, "question": "pizza menu", "role": "support", "source": "author", "split": "dev"}
+{"expect": "not_in_docs", "gold_facts": [], "id": "q-kw-18", "kind": "unanswerable", "pair_id": null, "question": "bitcoin price", "role": "engineer", "source": "author", "split": "dev"}
+{"expect": "not_in_docs", "gold_facts": [], "id": "q-kw-19", "kind": "unanswerable", "pair_id": null, "question": "door colour", "role": "support", "source": "author", "split": "dev"}
+{"expect": "not_in_docs", "gold_facts": [], "id": "q-kw-20", "kind": "unanswerable", "pair_id": null, "question": "driver salary", "role": "compliance", "source": "author", "split": "dev"}
+{"expect": "answer", "gold_facts": ["F-KB006-04"], "id": "q-kw-21", "kind": "keyword", "pair_id": null, "question": "door seal", "role": "support", "source": "author", "split": "test"}
+{"expect": "answer", "gold_facts": ["F-KB008-04"], "id": "q-kw-22", "kind": "keyword", "pair_id": null, "question": "handover sheet", "role": "support", "source": "author", "split": "test"}
+{"expect": "answer", "gold_facts": ["F-KB010-05"], "id": "q-kw-23", "kind": "keyword", "pair_id": null, "question": "escalation note", "role": "support", "source": "author", "split": "test"}
+{"expect": "answer", "gold_facts": ["F-KB032-01"], "id": "q-kw-24", "kind": "keyword", "pair_id": null, "question": "visitor badge", "role": "support", "source": "author", "split": "test"}
+{"expect": "answer", "gold_facts": ["F-KB011-05"], "id": "q-kw-25", "kind": "keyword", "pair_id": null, "question": "generator", "role": "support", "source": "author", "split": "test"}
+{"expect": "answer", "gold_facts": ["F-KB023-01"], "id": "q-kw-26", "kind": "keyword", "pair_id": null, "question": "client secret", "role": "engineer", "source": "author", "split": "test"}
+{"expect": "answer", "gold_facts": ["F-KB009-04"], "id": "q-kw-27", "kind": "keyword", "pair_id": null, "question": "sensor register", "role": "engineer", "source": "author", "split": "test"}
+{"expect": "answer", "gold_facts": ["F-KB031-01"], "id": "q-kw-28", "kind": "keyword", "pair_id": null, "question": "Chillbox probes", "role": "engineer", "source": "author", "split": "test"}
+{"expect": "answer", "gold_facts": ["F-KB025-02"], "id": "q-kw-29", "kind": "keyword", "pair_id": null, "question": "band M2", "role": "ops_manager", "source": "author", "split": "test"}
+{"expect": "answer", "gold_facts": ["F-KB007-03"], "id": "q-kw-30", "kind": "keyword", "pair_id": null, "question": "backhaul planner", "role": "ops_manager", "source": "author", "split": "test"}
+{"expect": "answer", "gold_facts": ["F-KB027-01"], "id": "q-kw-31", "kind": "keyword", "pair_id": null, "question": "exposed token", "role": "compliance", "source": "author", "split": "test"}
+{"expect": "answer", "gold_facts": ["F-KB014-05"], "id": "q-kw-32", "kind": "keyword", "pair_id": null, "question": "deletion report", "role": "compliance", "source": "author", "split": "test"}
+{"expect": "not_in_docs", "gold_facts": [], "id": "q-kw-33", "kind": "unanswerable", "pair_id": null, "question": "weather forecast", "role": "support", "source": "author", "split": "test"}
+{"expect": "not_in_docs", "gold_facts": [], "id": "q-kw-34", "kind": "unanswerable", "pair_id": null, "question": "lunch menu", "role": "engineer", "source": "author", "split": "test"}
+{"expect": "not_in_docs", "gold_facts": [], "id": "q-kw-35", "kind": "unanswerable", "pair_id": null, "question": "reefer colour", "role": "support", "source": "author", "split": "test"}
+{"expect": "not_in_docs", "gold_facts": [], "id": "q-kw-36", "kind": "unanswerable", "pair_id": null, "question": "trailer price", "role": "ops_manager", "source": "author", "split": "test"}

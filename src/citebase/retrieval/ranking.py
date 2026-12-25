@@ -46,6 +46,7 @@ def _rank_of(scores: dict[str, float]) -> dict[str, int]:
 @dataclass(frozen=True)
 class Signals:
     terms: tuple[str, ...]  # distinct content words of the query
+    ceiling: float  # best BM25 score the terms allow in this role's index (bm25.ceiling)
     known_fraction: float  # share of them that occur anywhere in the role's vocabulary
     bm25: dict[str, float]  # candidates with a positive score
     cosine: dict[str, float]  # every candidate
@@ -77,6 +78,7 @@ def compute_signals(index: RoleIndex, query: str, chunks: list[Chunk]) -> Signal
     terms = tuple(content_words(query))
     known = sum(1 for t in terms if index.bm25.has_term(t))
     known_fraction = known / len(terms) if terms else 0.0
+    ceiling = index.bm25.ceiling(terms)
     ids = [c.passage_id for c in chunks]
     wanted = set(ids)
     bm25 = {
@@ -102,7 +104,7 @@ def compute_signals(index: RoleIndex, query: str, chunks: list[Chunk]) -> Signal
             RRF_K,
         ).items()
     }
-    return Signals(terms, known_fraction, bm25, cosine, bm25_rank, vector_rank, fused)
+    return Signals(terms, ceiling, known_fraction, bm25, cosine, bm25_rank, vector_rank, fused)
 
 
 def passage_coverage(terms: tuple[str, ...], text: str) -> float:
@@ -114,15 +116,18 @@ def passage_coverage(terms: tuple[str, ...], text: str) -> float:
 
 
 def gate_triple(floor: FloorParams, signals: Signals, chunk: Chunk) -> tuple[float, float, float]:
-    """(bm25, gated cosine, coverage) for one passage: the inputs of retrieval.floor. The cosine
+    """(relative bm25, gated cosine, coverage) for one passage: the inputs of retrieval.floor.
+    Relative bm25 is the passage's score divided by the best score the query's terms allow in
+    this role's index, so it does not grow with the number of query words. The cosine
     is zeroed when too few of the query's words are known to the role's vocabulary, so a query
     of unknown or random tokens cannot pass through hashed n-gram overlap."""
     _, _, min_coverage = effective_minimums(floor)
     cosine = signals.cosine.get(chunk.passage_id, 0.0)
     if signals.known_fraction < min_coverage:
         cosine = 0.0
+    relative = signals.bm25.get(chunk.passage_id, 0.0) / signals.ceiling if signals.ceiling else 0.0
     return (
-        signals.bm25.get(chunk.passage_id, 0.0),
+        relative,
         cosine,
         passage_coverage(signals.terms, chunk.text),
     )
@@ -131,12 +136,12 @@ def gate_triple(floor: FloorParams, signals: Signals, chunk: Chunk) -> tuple[flo
 def judge_ranked(
     floor: FloorParams, signals: Signals, by_id: dict[str, Chunk], mode: SearchMode
 ) -> list[tuple[str, tuple[float, float, float]]]:
-    """The passages the gate looks at, best first: the top RANK_DEPTH of the mode's ranking, each
-    with its gate_triple. search() decides from exactly this list (a passage is listed if its
-    triple passes, and the response is not-found if none does)."""
-    return [
-        (pid, gate_triple(floor, signals, by_id[pid])) for pid in signals.ranked(mode)[:RANK_DEPTH]
-    ]
+    """The passages the gate looks at, best first: every passage the mode ranked, each with its
+    gate_triple. search() decides from exactly this list (a passage is listed if its triple
+    passes, and the response is not-found if none does). The whole ranking is judged, not its
+    top RANK_DEPTH, so a role with more documents cannot push the one passage that passes out
+    of the judged set."""
+    return [(pid, gate_triple(floor, signals, by_id[pid])) for pid in signals.ranked(mode)]
 
 
 def judged_triples(

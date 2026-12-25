@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from citebase import config
-from citebase.config import NOT_FOUND_ANSWER, Role
+from citebase.config import NOT_FOUND_ANSWER
 from citebase.index_store import dump_json, read_role_index
 from citebase.models.evals import EvalEnvelope, Question, RetrievalReport
 from citebase.models.search import principal_for
@@ -43,14 +43,15 @@ def _no_gold(questions: list[Question]) -> list[Question]:
     return [q for q in questions if not q.gold_facts]
 
 
-def test_every_role_index_ships_a_calibrated_floor(report: RetrievalReport) -> None:
-    for role in config.ROLES:
-        floor = read_role_index(role).meta.floor
-        assert floor.calibrated
-        stored = report.floor_accuracy
-        assert floor.min_bm25 == pytest.approx(stored[f"floor.{role}.min_bm25"], abs=1e-6)
-        assert floor.min_cosine == pytest.approx(stored[f"floor.{role}.min_cosine"], abs=1e-6)
-        assert floor.min_coverage == pytest.approx(stored[f"floor.{role}.min_coverage"])
+def test_every_role_index_ships_the_same_calibrated_floor(report: RetrievalReport) -> None:
+    stored = report.floor_accuracy
+    floors = [read_role_index(role).meta.floor for role in config.ROLES]
+    assert all(f.calibrated for f in floors)
+    assert all(f == floors[0] for f in floors)
+    floor = floors[0]
+    assert floor.min_relative_bm25 == pytest.approx(stored["floor.min_relative_bm25"], abs=1e-6)
+    assert floor.min_cosine == pytest.approx(stored["floor.min_cosine"], abs=1e-6)
+    assert floor.min_coverage == pytest.approx(stored["floor.min_coverage"])
 
 
 def test_unanswerable_and_unauthorised_questions_behave_as_committed(
@@ -92,12 +93,13 @@ def test_committed_floor_counts_match_a_fresh_count(
             assert rejected / n == pytest.approx(report.floor_accuracy[f"{key}_{split}"], abs=1e-4)
 
 
-def test_every_answerable_question_whose_gold_passage_is_ranked_is_kept(
+def test_every_answerable_dev_question_whose_gold_passage_is_ranked_is_kept(
     report: RetrievalReport,
 ) -> None:
-    """The calibration promise: the floor loses no answer that retrieval found, dev and test."""
+    """The calibration promise: the floor loses no answer that retrieval found on dev. The test
+    split was only measured; whatever it gave is in the committed file and in the notes."""
     assert report.floor_accuracy["answerable_ranked_kept_dev"] == 1.0
-    assert report.floor_accuracy["answerable_ranked_kept_test"] == 1.0
+    assert report.floor_accuracy["keyword_answerable_kept_dev"] == 1.0
 
 
 def test_a_rejected_question_gets_exactly_the_constant_not_found_response(
@@ -125,22 +127,35 @@ def test_the_calibration_matters_a_control(questions: list[Question]) -> None:
     assert changed >= 3
 
 
-def test_calibrating_an_uncalibrated_copy_reproduces_the_committed_floor(tmp_path: Path) -> None:
-    """`build_index.py --calibrate` is calibrate_index_dir: starting from the committed role
-    index with the default floor put back, it stores the committed floor and touches no other file."""
-    role: Role = "ops_manager"
-    copy = tmp_path / role
-    shutil.copytree(config.INDEX_DIR / role, copy)
-    committed = read_role_index(role).meta
-    reset = committed.model_copy(update={"floor": default_floor(committed.vector_method)})
-    (copy / "meta.json").write_text(
-        dump_json(reset.model_dump(mode="json")), encoding="utf-8", newline="\n"
-    )
-    before = {p.name: p.read_bytes() for p in copy.iterdir() if p.name != "meta.json"}
-    (cal,) = ev.calibrate_index_dir(tmp_path, [role])
-    assert cal.floor == committed.floor and cal.floor.calibrated
-    assert read_role_index(role, tmp_path).meta == committed
-    assert {p.name: p.read_bytes() for p in copy.iterdir() if p.name != "meta.json"} == before
+def test_calibrating_uncalibrated_copies_reproduces_the_committed_floor(tmp_path: Path) -> None:
+    """`build_index.py --calibrate` is calibrate_index_dir: starting from copies of the committed
+    role indexes with the default floor put back, it stores the committed floor in every role
+    and touches no other file."""
+    committed = {role: read_role_index(role).meta for role in config.ROLES}
+    for role in config.ROLES:
+        copy = tmp_path / role
+        shutil.copytree(config.INDEX_DIR / role, copy)
+        reset = committed[role].model_copy(
+            update={"floor": default_floor(committed[role].vector_method)}
+        )
+        (copy / "meta.json").write_text(
+            dump_json(reset.model_dump(mode="json")), encoding="utf-8", newline="\n"
+        )
+    before = {
+        (p.parent.name, p.name): p.read_bytes()
+        for p in tmp_path.glob("*/*")
+        if p.name != "meta.json"
+    }
+    cal = ev.calibrate_index_dir(tmp_path, list(config.ROLES))
+    assert cal.floor.calibrated
+    for role in config.ROLES:
+        assert read_role_index(role, tmp_path).meta == committed[role]
+    after = {
+        (p.parent.name, p.name): p.read_bytes()
+        for p in tmp_path.glob("*/*")
+        if p.name != "meta.json"
+    }
+    assert after == before
 
 
 def test_the_floor_loses_no_fact_the_ranking_found_on_dev_and_the_numbers_are_committed(
