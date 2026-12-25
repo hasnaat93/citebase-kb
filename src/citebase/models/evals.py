@@ -43,7 +43,14 @@ class Fact(_M):
 
 
 QuestionKind = Literal[
-    "single", "multi", "paraphrase", "superseded", "conflict", "unanswerable", "restricted"
+    "single",
+    "multi",
+    "paraphrase",
+    "superseded",
+    "conflict",
+    "unanswerable",
+    "restricted",
+    "keyword",  # evals/keyword_questions.jsonl only: one to three words, for the evidence floor
 ]
 Expect = Literal["answer", "not_in_docs", "conflict", "superseded_note"]
 
@@ -125,6 +132,13 @@ class MutationReport(_M):
     non_negation_dropped: int
     negation_total: int
     negation_dropped: int
+    # Per alteration kind: {"total": n, "dropped": n}. designed_* counts the kinds the checker is
+    # meant to catch; weak_* the kinds a lexical check cannot read (see run_checker_mutations).
+    by_kind: dict[str, dict[str, int]] = {}
+    designed_total: int = 0
+    designed_dropped: int = 0
+    weak_total: int = 0
+    weak_dropped: int = 0
     failures: list[str] = []
 
 

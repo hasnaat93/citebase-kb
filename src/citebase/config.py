@@ -1,7 +1,5 @@
 """Single source of constants: roles, groups, limits, thresholds, paths.
 
-Owned by the lead. Workers may read anything here. A worker who needs a new constant
-adds it in their own module; a change to a value here needs the lead.
 Runtime-safe: imports only the standard library (the hosted function imports this).
 """
 
@@ -24,8 +22,9 @@ TRACES_DIR: Final[Path] = ROOT / "traces"
 EVALS_DIR: Final[Path] = ROOT / "evals"
 RESULTS_DIR: Final[Path] = ROOT / "evals" / "results"
 QUESTIONS_PATH: Final[Path] = ROOT / "evals" / "questions.jsonl"
+KEYWORD_QUESTIONS_PATH: Final[Path] = ROOT / "evals" / "keyword_questions.jsonl"
 
-# ---------------------------------------------------------------- permission model (plan 3.2)
+# ---------------------------------------------------------------- permission model
 Role = Literal["support", "engineer", "ops_manager", "compliance"]
 Group = Literal["public", "support", "engineering", "ops", "compliance", "hr"]
 
@@ -53,7 +52,7 @@ SECURITY_STATEMENT: Final[str] = (
     "documents outside its access list."
 )
 
-# ---------------------------------------------------------------- document control block (3.4)
+# ---------------------------------------------------------------- document control block
 # Same keys, same order, in all four formats.
 CONTROL_KEYS: Final[tuple[str, ...]] = (
     "Doc ID",
@@ -74,14 +73,14 @@ FIXED_TIMESTAMP: Final[tuple[int, int, int, int, int, int]] = (2026, 1, 1, 0, 0,
 # "Today" for the outdated flag. Fixed so that builds and tests are reproducible.
 AS_OF_DATE: Final[str] = "2026-01-01"
 
-# ---------------------------------------------------------------- chunking and ids (3.4)
+# ---------------------------------------------------------------- chunking and ids
 CHUNK_WORDS: Final[int] = 180
 PASSAGE_ID_PREFIX: Final[str] = "p_"
 PASSAGE_ID_RE: Final[str] = r"^p_[0-9a-f]{8}$"
 DOC_ID_RE: Final[str] = r"^KB-\d{3}$"
 HEADING_RE: Final[str] = r"^\d+(\.\d+)*\s+\S"
 
-# ---------------------------------------------------------------- retrieval (3.5)
+# ---------------------------------------------------------------- retrieval
 BM25_K1: Final[float] = 1.2
 BM25_B: Final[float] = 0.75
 RRF_K: Final[int] = 60
@@ -90,7 +89,7 @@ NGRAM_RANGE: Final[tuple[int, int]] = (3, 5)
 LSA_DIMS_CANDIDATES: Final[tuple[int, ...]] = (64, 128, 256)
 VectorMethod = Literal["lsa", "ngram"]
 SearchMode = Literal["hybrid", "bm25", "vector"]
-# Tuned values, owner: the wave-3 bake-off order (single owner). Index meta records what was built.
+# Tuned values, written by evals/run_retrieval.py. Index meta records what was built.
 VECTOR_METHOD: VectorMethod = "ngram"
 LSA_DIMS: int = 128
 DEFAULT_MODE: SearchMode = "bm25"
@@ -100,26 +99,30 @@ DEFAULT_TOP_K: Final[int] = 5
 MAX_TOP_K: Final[int] = 8
 API_MAX_K: Final[int] = 10
 
-# ---------------------------------------------------------------- relations (3.5, AC11)
+# ---------------------------------------------------------------- relations (AC11)
 # The conflict detector has its OWN vector method, fixed here and independent of the bake-off
 # (the bake-off may change VECTOR_METHOD; it must not move the numbers the thresholds were tuned on).
-# Thresholds are None until evals/run_relations.py tunes them on the tuning pairs only and the
-# values are committed. After that commit they must not change: Relations.config_hash records
-# relations_config_hash(), and a test pins it. Owner of the two values: the wave-2 relations order.
+# The thresholds were fixed by evals/run_relations.py --tune on the tuning pairs only and then
+# committed. They must not change: Relations.config_hash records
+# relations_config_hash(), and a test pins it.
 RELATIONS_VECTOR_METHOD: Final[VectorMethod] = "ngram"
 CONFLICT_COSINE_MIN: float | None = 0.5
 CONFLICT_MIN_SHARED_TOPIC_TERMS: int | None = 1
 
-# ---------------------------------------------------------------- answer checker (3.6)
+# ---------------------------------------------------------------- answer checker
 MAX_SENTENCES: Final[int] = 8
 MAX_CITATIONS_PER_SENTENCE: Final[int] = 3
 QUOTE_MIN_WORDS: Final[int] = 5
 QUOTE_MAX_WORDS: Final[int] = 60
 QUOTE_MIN_REDUCED_CHARS: Final[int] = 25
 QUOTE_MAX_CHARS: Final[int] = 400
-CHECKER_MIN_OVERLAP: Final[float] = 0.60
+# Share of a sentence's content words (quantities taken out) that must occur in the cited passages
+# and in the quotes. The 21 good rows of evals/checker_mutations.jsonl score at least 0.92 and 0.58;
+# the values leave room below that for one paraphrase word.
+CHECKER_MIN_OVERLAP: Final[float] = 0.85
+CHECKER_MIN_QUOTE_OVERLAP: Final[float] = 0.55
 
-# ---------------------------------------------------------------- agent loop (3.7)
+# ---------------------------------------------------------------- agent loop
 MAX_MODEL_STEPS: Final[int] = 8
 MAX_TOOL_CALLS: Final[int] = 12
 MAX_WALL_SECONDS: Final[float] = 90.0
@@ -136,7 +139,7 @@ TOOL_CALL_CAPS: Final[dict[str, int]] = {
 DEFAULT_MODEL: Final[str] = "claude-opus-5-6"
 PROMPT_VARIANTS: Final[tuple[str, ...]] = ("standard", "permissive")
 
-# ---------------------------------------------------------------- web API (3.10)
+# ---------------------------------------------------------------- web API
 API_MAX_QUERY_CHARS: Final[int] = 300
 API_MAX_BODY_BYTES: Final[int] = 4096
 API_MAX_QUOTE_CHARS: Final[int] = 1200

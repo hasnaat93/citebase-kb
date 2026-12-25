@@ -1,0 +1,89 @@
+{
+  "kind": "mutation",
+  "date": "2026-12-25",
+  "commit": "1fcf6a4",
+  "config_hash": "",
+  "model": null,
+  "driver": null,
+  "n": 64,
+  "command": "python evals/run_checker_mutations.py",
+  "payload": {
+    "good_total": 21,
+    "good_dropped": 0,
+    "altered_total": 43,
+    "altered_dropped": 30,
+    "non_negation_total": 37,
+    "non_negation_dropped": 30,
+    "negation_total": 6,
+    "negation_dropped": 0,
+    "by_kind": {
+      "appended_clause": {
+        "total": 6,
+        "dropped": 6
+      },
+      "changed_number": {
+        "total": 3,
+        "dropped": 3
+      },
+      "changed_unit": {
+        "total": 2,
+        "dropped": 2
+      },
+      "dropped_quote_word": {
+        "total": 2,
+        "dropped": 2
+      },
+      "invented_quote": {
+        "total": 2,
+        "dropped": 2
+      },
+      "low_overlap_paraphrase": {
+        "total": 2,
+        "dropped": 2
+      },
+      "negation": {
+        "total": 6,
+        "dropped": 0
+      },
+      "superseded_source": {
+        "total": 2,
+        "dropped": 2
+      },
+      "swapped_noun": {
+        "total": 6,
+        "dropped": 2
+      },
+      "word_number": {
+        "total": 3,
+        "dropped": 3
+      },
+      "wrong_passage_id": {
+        "total": 3,
+        "dropped": 3
+      },
+      "wrong_subject": {
+        "total": 6,
+        "dropped": 3
+      }
+    },
+    "designed_total": 19,
+    "designed_dropped": 19,
+    "weak_total": 24,
+    "weak_dropped": 11,
+    "failures": [
+      "mut-037 negation: kept, should have been dropped",
+      "mut-038 negation: kept, should have been dropped",
+      "mut-039 negation: kept, should have been dropped",
+      "mut-040 negation: kept, should have been dropped",
+      "mut-049 swapped_noun: kept, should have been dropped",
+      "mut-050 swapped_noun: kept, should have been dropped",
+      "mut-054 wrong_subject: kept, should have been dropped",
+      "mut-055 wrong_subject: kept, should have been dropped",
+      "mut-059 swapped_noun: kept, should have been dropped",
+      "mut-060 swapped_noun: kept, should have been dropped",
+      "mut-062 wrong_subject: kept, should have been dropped",
+      "mut-063 negation: kept, should have been dropped",
+      "mut-064 negation: kept, should have been dropped"
+    ]
+  }
+}

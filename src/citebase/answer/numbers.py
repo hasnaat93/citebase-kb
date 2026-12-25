@@ -300,3 +300,18 @@ def extract_number_units(text: str) -> set[NumUnit]:
         range_starts.clear()
         found.add((number, unit))
     return found
+
+
+_UNIT_CANON = {**_TIME_UNITS, **_OTHER_UNITS}
+_UNIT_WORDS = re.compile(
+    rf"(?<!\w)(?:{_alternation([w for w in _UNIT_CANON if len(w) > 1])})(?!\w)", re.IGNORECASE
+)
+
+
+def normalise_quantities(text: str) -> str:
+    """The text with dates and clock times blanked out, number words before a unit written as
+    digits, and every unit word replaced by its normalised form ('minutes' -> 'min'). The answer
+    checker compares the words of a sentence with the words of its sources on this text, so a
+    quantity is judged by extract_number_units and not a second time as vocabulary."""
+    _, rest = _extract_dates_and_times(_read_number_words(normalize("NFKC", text)))
+    return _UNIT_WORDS.sub(lambda m: _UNIT_CANON[m.group(0).lower()], rest)

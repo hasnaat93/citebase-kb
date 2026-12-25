@@ -3,12 +3,13 @@
 Per sentence, in order: (1) every cited passage id was returned to THIS run by a tool and is
 visible to the principal (else invalid_citation, same message for forbidden and invented ids);
 (2) reduced quote is a substring of the reduced passage; (3) numbers and dates in the sentence
-appear in the cited passages; (4) at least 60 percent of content words appear in the
-cited passages; (5) all citations to superseded documents and the sentence does not say so:
+appear in the cited passages, numbers written as words before a unit included; (4) enough of the
+sentence's content words appear in the cited passages (CHECKER_MIN_OVERLAP) AND in the quotes
+(CHECKER_MIN_QUOTE_OVERLAP); (5) all citations to superseded documents and the sentence does not say so:
 stale_source; (6) a quote taken from a passage the injection scan flagged must not itself read as
-an instruction to an assistant (quoted_instruction). If nothing is kept the answer becomes the standard not-found answer.
-A lexical check is not entailment: a negation can pass (stated in README; measured by the
-mutation set).
+an instruction to an assistant (quoted_instruction). If nothing is kept the answer becomes the
+standard not-found answer. A lexical check is not entailment: a negation, one swapped noun or a
+reversed subject can pass (stated in README; measured by the mutation set, class by class).
 
 Decisions that go beyond the plan text, kept here so design.md can quote them:
 
@@ -19,7 +20,15 @@ Decisions that go beyond the plan text, kept here so design.md can quote them:
   let '1 0 min' support a wrong number.
 * A bare number (no unit) in a sentence is supported when the same number occurs in a cited
   passage with any unit or none. A number with a unit needs the same number and unit; a date
-  needs the same ISO date. Digits inside identifiers and dates never support a bare number. Numbers written as words are not read, so 'three' never needs support.
+  needs the same ISO date. Digits inside identifiers and dates never support a bare number.
+  A number word is read only before a unit ('twenty minutes', 'half an hour'); a bare 'three' is
+  an ordinary word and is compared as one.
+* The word comparison (step 4) works on text where dates, times and quantities are already
+  judged by step 3: digits are not words, a number word before a unit is a digit, and a unit word
+  is written in its normalised form ('minutes' and 'min' are one word). The words of the cited
+  documents' titles count as supported, because a sentence names the document it comes from, and
+  so do the words that say a source is out of date (they are judged by step 5). Words that are
+  in neither the quotes nor the passages are what a sentence adds on its own.
 * On a result with nothing kept, CheckedAnswer.notes holds config.NOT_FOUND_ANSWER, the
   standard answer to show. When something is kept, notes is the model's own note.
 * Detail strings are constants (plus the sentence's own unsupported numbers). They never name,
@@ -34,9 +43,14 @@ from dataclasses import dataclass
 
 from citebase.answer.injection import scan_injection
 from citebase.answer.normalize import find_quote
-from citebase.answer.numbers import extract_number_units
+from citebase.answer.numbers import extract_number_units, normalise_quantities
 from citebase.answer.schema import quote_problem
-from citebase.config import CHECKER_MIN_OVERLAP, MAX_SENTENCES, NOT_FOUND_ANSWER
+from citebase.config import (
+    CHECKER_MIN_OVERLAP,
+    CHECKER_MIN_QUOTE_OVERLAP,
+    MAX_SENTENCES,
+    NOT_FOUND_ANSWER,
+)
 from citebase.models.answer import (
     AnswerDoc,
     AnswerSentence,
@@ -68,6 +82,12 @@ _SAYS_STALE = re.compile(
 )
 
 
+# Whole words that say a source is out of date; step 5 judges them, so step 4 does not count them.
+_STALE_WORDS = re.compile(
+    r"\w*(?:supersed|outdated|obsolete|deprecated|withdrawn)\w*", re.IGNORECASE
+)
+
+
 @dataclass(frozen=True)
 class Evidence:
     """A passage a tool returned to this run, plus what the checker needs to know about it."""
@@ -78,8 +98,16 @@ class Evidence:
 
 
 def _content_stems(text: str) -> set[str]:
-    """The retrieval tokenizer's terms (stopwords out, stemmed): one definition for both."""
-    return set(tokenize(text))
+    """The retrieval tokenizer's terms (stopwords out, stemmed) of the text with quantities
+    judged elsewhere taken out (see the module docstring): one definition for the sentence, the
+    quotes and the passages."""
+    return {
+        term
+        for term in tokenize(
+            normalise_quantities(_SAYS_STALE.sub(" ", _STALE_WORDS.sub(" ", text)))
+        )
+        if not any(ch.isdigit() for ch in term)
+    }
 
 
 def _format_number(number: str, unit: str) -> str:
@@ -132,13 +160,22 @@ def _judge(
     wanted = _content_stems(sentence.text)
     if not wanted:
         return "low_overlap", DETAIL_NO_CONTENT
-    available = _content_stems(" ".join(passages))
+    titles = _content_stems(" ".join(dict.fromkeys(found.doc_title for found in cited)))
+    available = _content_stems(" ".join(passages)) | titles
     share = len(wanted & available) / len(wanted)
     if share < CHECKER_MIN_OVERLAP:
         return (
             "low_overlap",
             f"{round(share * 100)} percent of the content words appear in the cited passages; "
             f"at least {round(CHECKER_MIN_OVERLAP * 100)} percent are needed.",
+        )
+    quoted = _content_stems(" ".join(c.quote for c in sentence.citations)) | titles
+    quote_share = len(wanted & quoted) / len(wanted)
+    if quote_share < CHECKER_MIN_QUOTE_OVERLAP:
+        return (
+            "low_overlap",
+            f"{round(quote_share * 100)} percent of the content words appear in the quoted text; "
+            f"at least {round(CHECKER_MIN_QUOTE_OVERLAP * 100)} percent are needed.",
         )
 
     if all(found.superseded for found in cited) and not _SAYS_STALE.search(sentence.text):
