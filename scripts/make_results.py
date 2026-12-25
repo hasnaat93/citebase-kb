@@ -58,10 +58,10 @@ Envelope = dict[str, Any]
 
 
 # ------------------------------------------------------------------ reading
-def newest_envelopes(results_dir: Path = RESULTS_DIR) -> dict[str, tuple[Path, Envelope]]:
+def newest_envelopes(results_dir: Path | None = None) -> dict[str, tuple[Path, Envelope]]:
     """The newest result file of each kind. Files that are not result envelopes are skipped."""
     found: dict[str, tuple[Path, Envelope]] = {}
-    for path in sorted(results_dir.glob("*.json")):
+    for path in sorted((results_dir or RESULTS_DIR).glob("*.json")):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -78,9 +78,9 @@ def newest_envelopes(results_dir: Path = RESULTS_DIR) -> dict[str, tuple[Path, E
     return found
 
 
-def load_traces(traces_dir: Path = TRACES_DIR) -> list[dict[str, Any]]:
+def load_traces(traces_dir: Path | None = None) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
-    for path in sorted(traces_dir.glob("*.json")):
+    for path in sorted((traces_dir or TRACES_DIR).glob("*.json")):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -92,7 +92,8 @@ def load_traces(traces_dir: Path = TRACES_DIR) -> list[dict[str, Any]]:
     return out
 
 
-def load_questions(path: Path = QUESTIONS) -> list[dict[str, Any]]:
+def load_questions(path: Path | None = None) -> list[dict[str, Any]]:
+    path = path or QUESTIONS
     if not path.exists():
         return []
     rows = []
