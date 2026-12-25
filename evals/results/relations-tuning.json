@@ -245,7 +245,7 @@
     {
       "cosine_min": 0.2,
       "feasible": false,
-      "flagged_chunk_pairs_max_over_roles": 5,
+      "flagged_chunk_pairs_max_over_roles": 6,
       "look_alikes_flagged_max_over_roles": 1,
       "min_shared_topic_terms": 1,
       "tuning_pairs_found_min_over_roles": 3
@@ -253,7 +253,7 @@
     {
       "cosine_min": 0.2,
       "feasible": false,
-      "flagged_chunk_pairs_max_over_roles": 5,
+      "flagged_chunk_pairs_max_over_roles": 6,
       "look_alikes_flagged_max_over_roles": 1,
       "min_shared_topic_terms": 2,
       "tuning_pairs_found_min_over_roles": 3
@@ -261,7 +261,7 @@
     {
       "cosine_min": 0.2,
       "feasible": false,
-      "flagged_chunk_pairs_max_over_roles": 5,
+      "flagged_chunk_pairs_max_over_roles": 6,
       "look_alikes_flagged_max_over_roles": 1,
       "min_shared_topic_terms": 3,
       "tuning_pairs_found_min_over_roles": 3
@@ -269,7 +269,7 @@
     {
       "cosine_min": 0.2,
       "feasible": false,
-      "flagged_chunk_pairs_max_over_roles": 5,
+      "flagged_chunk_pairs_max_over_roles": 6,
       "look_alikes_flagged_max_over_roles": 1,
       "min_shared_topic_terms": 4,
       "tuning_pairs_found_min_over_roles": 3
@@ -277,7 +277,7 @@
     {
       "cosine_min": 0.2,
       "feasible": false,
-      "flagged_chunk_pairs_max_over_roles": 5,
+      "flagged_chunk_pairs_max_over_roles": 6,
       "look_alikes_flagged_max_over_roles": 1,
       "min_shared_topic_terms": 5,
       "tuning_pairs_found_min_over_roles": 3
@@ -285,7 +285,7 @@
     {
       "cosine_min": 0.2,
       "feasible": false,
-      "flagged_chunk_pairs_max_over_roles": 4,
+      "flagged_chunk_pairs_max_over_roles": 5,
       "look_alikes_flagged_max_over_roles": 1,
       "min_shared_topic_terms": 6,
       "tuning_pairs_found_min_over_roles": 3
@@ -293,7 +293,7 @@
     {
       "cosine_min": 0.2,
       "feasible": false,
-      "flagged_chunk_pairs_max_over_roles": 4,
+      "flagged_chunk_pairs_max_over_roles": 5,
       "look_alikes_flagged_max_over_roles": 1,
       "min_shared_topic_terms": 7,
       "tuning_pairs_found_min_over_roles": 3
@@ -301,7 +301,7 @@
     {
       "cosine_min": 0.2,
       "feasible": false,
-      "flagged_chunk_pairs_max_over_roles": 4,
+      "flagged_chunk_pairs_max_over_roles": 5,
       "look_alikes_flagged_max_over_roles": 1,
       "min_shared_topic_terms": 8,
       "tuning_pairs_found_min_over_roles": 3

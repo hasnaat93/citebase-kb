@@ -37,9 +37,12 @@ jobs:
           uv run --no-sync mypy
           uv run --no-sync mypy --explicit-package-bases corpus evals scripts tests
 
-      # unit (includes the corpus regeneration check: the corpus is generated twice into temporary
-      # folders and compared on extracted text, parsed fields and chunks, never on PDF bytes
-      # against the committed files), integration, MCP client and driver contract tests.
+      # unit, integration, MCP client and driver contract tests. Among them:
+      #  - the corpus is generated twice into temporary folders and compared on extracted text,
+      #    parsed fields and chunks (never PDF bytes against the committed files);
+      #  - tests/unit/test_results_reproduce.py runs evals/run_relations.py --report,
+      #    evals/run_checker_mutations.py and evals/run_leakage.py and compares the numbers with
+      #    the committed result files.
       - name: Tests
         run: uv run --no-sync pytest tests/unit tests/integration tests/mcp tests/contract
 
@@ -51,17 +54,6 @@ jobs:
 
       - name: Retrieval number of the shipped index equals the committed one
         run: uv run --no-sync python evals/run_retrieval.py --fast
-
-      - name: Conflict report and checker mutations
-        run: |
-          out="$(mktemp -d)"
-          uv run --no-sync python evals/run_relations.py --report --out-dir "$out"
-          uv run --no-sync python evals/run_checker_mutations.py --out-dir "$out"
-
-      - name: Permission checks without pytest
-        run: |
-          out="$(mktemp -d)"
-          uv run --no-sync python evals/run_leakage.py --out-dir "$out"
 
       - name: ASGI entry smoke and deploy smoke script against a local server
         run: |
