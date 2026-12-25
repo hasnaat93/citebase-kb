@@ -270,6 +270,7 @@ To record a run or run the faithfulness eval you need the `claude` command-line 
 - Per-role indexes do not scale to per-user permissions or many group combinations: the number and size of indexes grow with the combinations. The alternative is one shared index with filtering before scoring and per-group statistics. `docs/design.md` explains the trade-off.
 - The permission claim covers the retrieval layer for a trusted principal. It is not a hosted-site boundary.
 - The checker compares text with letters and digits only, so word boundaries are ignored and a quote can match across them. A five-word minimum and the number check limit this (`docs/design.md`).
+- "Outdated" is judged against a fixed as-of date (`AS_OF_DATE` in `src/citebase/config.py`), so that builds and tests are reproducible. It is not today's date.
 - LSA values and floor outcomes near a calibrated minimum were produced on Windows. CI on Linux is the first cross-platform check.
 
 MIT licence. Portfolio project by Hasnat Ahmed. Synthetic data only.
