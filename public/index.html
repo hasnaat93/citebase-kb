@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>citebase-kb: permission-aware search with checkable quotes</title>
+  <meta name="description" content="Search over an invented company's synthetic documents, as four different roles. See why a passage ranked, which documents conflict, and check any quote with no model.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="citebase-kb: permission-aware search with checkable quotes">
+  <meta property="og:description" content="Search over an invented company's synthetic documents as four roles. See why a passage ranked, which documents conflict, and check any quote with no model.">
+  <meta property="og:image" content="/og.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="citebase-kb: permission-aware search with checkable quotes">
+  <meta name="twitter:description" content="Search over an invented company's synthetic documents as four roles. See why a passage ranked and check any quote with no model.">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the content</a>
+  <div id="health-banner" class="health-banner" role="alert" hidden>
+    <div class="header-inner">
+      <p>The search index is unavailable, so searches and document pages will fail for now.</p>
+      <button type="button" id="health-retry" class="btn-secondary">Check again</button>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-bar">
+        <p class="brand">citebase<span>-kb</span></p>
+        <nav class="site-nav" aria-label="Screens">
+          <a href="#/search" data-route="search">Search</a>
+          <a href="#/quote" data-route="quote">Check a quote</a>
+          <a href="#/runs" data-route="runs">Agent runs</a>
+          <a href="#/evals" data-route="evals">Evals</a>
+        </nav>
+        <div class="role-pick">
+          <label for="role">Role</label>
+          <select id="role" name="role">
+            <option value="support">Support agent</option>
+            <option value="engineer">Engineer</option>
+            <option value="ops_manager">Operations manager</option>
+            <option value="compliance">Compliance officer</option>
+          </select>
+        </div>
+      </div>
+      <div class="header-notes">
+        <p class="invented">Kestrel Cold Logistics is invented. Demo role switch, not a login. All data is synthetic.</p>
+        <p class="security-note">The hosted role switch is a demo over public synthetic data, not a login; the claim tested here is that a trusted principal passed to retrieval cannot see ranking influence from documents outside its access list.</p>
+      </div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <noscript><p class="notice">This page needs JavaScript. It has no framework and no build step, but it draws every screen in the browser.</p></noscript>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Portfolio project by Hasnat Ahmed · synthetic data · source on <a href="https://github.com/hasnaat93/citebase-kb">GitHub</a></p>
+    </div>
+  </footer>
+  <div id="live-status" class="sr-only" role="status" aria-live="polite"></div>
+</body>
+</html>

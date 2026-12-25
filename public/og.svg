@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#F4F7F8"/>
+  <path d="M0 40h1200M0 80h1200M0 120h1200M0 160h1200M0 200h1200M0 240h1200M0 280h1200M0 320h1200M0 360h1200M0 400h1200M0 440h1200M0 480h1200M0 520h1200M0 560h1200M0 600h1200M40 0v630M80 0v630M120 0v630M160 0v630M200 0v630M240 0v630M280 0v630M320 0v630M360 0v630M400 0v630M440 0v630M480 0v630M520 0v630M560 0v630M600 0v630M640 0v630M680 0v630M720 0v630M760 0v630M800 0v630M840 0v630M880 0v630M920 0v630M960 0v630M1000 0v630M1040 0v630M1080 0v630M1120 0v630M1160 0v630" stroke="#D5E0E6" stroke-width="1" fill="none"/>
+  <line x1="0" y1="440" x2="1200" y2="440" stroke="#B3261E" stroke-width="4" stroke-dasharray="16 10"/>
+  <text x="1150" y="425" text-anchor="end" font-family="Consolas, monospace" font-size="28" font-weight="600" fill="#B3261E">floor</text>
+  <polyline points="680,200 760,230 840,290 920,380 1000,480 1080,510 1150,530" fill="none" stroke="#0B5C7A" stroke-width="6"/>
+  <g fill="#0B5C7A"><circle cx="680" cy="200" r="11"/><circle cx="760" cy="230" r="11"/><circle cx="840" cy="290" r="11"/><circle cx="920" cy="380" r="11"/></g>
+  <g fill="#FFFFFF" stroke="#0B5C7A" stroke-width="4"><circle cx="1000" cy="480" r="10"/><circle cx="1080" cy="510" r="10"/><circle cx="1150" cy="530" r="10"/></g>
+  <rect x="60" y="150" width="560" height="330" fill="#FFFFFF" stroke="#44566A" stroke-width="2"/>
+  <text x="90" y="230" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="600" fill="#12202B">citebase-kb</text>
+  <text x="90" y="290" font-family="Segoe UI, Arial, sans-serif" font-size="30" fill="#12202B">Search that shows who can see what,</text>
+  <text x="90" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="30" fill="#12202B">why a passage ranked, and whether</text>
+  <text x="90" y="370" font-family="Segoe UI, Arial, sans-serif" font-size="30" fill="#12202B">a quote is really in the documents.</text>
+  <text x="90" y="440" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#44566A">Invented company. All data is synthetic.</text>
+  <text x="90" y="590" font-family="Segoe UI, Arial, sans-serif" font-size="26" fill="#12202B">Portfolio project by Hasnat Ahmed</text>
+</svg>
