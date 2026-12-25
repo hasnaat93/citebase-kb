@@ -110,3 +110,57 @@ repo at the time of writing; none of it is a result for the README yet.
 - `q-unanswerable-01` (customs forms for air freight) is the planted T10 case: KB-005 and KB-012
   say air freight is declined, so a cited refusal is a supported answer that the row grades as
   a failed abstention. Floor wording for T10 is decided in wave 3.
+
+## Corpus lock, bake-off and floor (wave 3)
+
+- **Commit order for AC11.** Thresholds were committed first (`6b1c71f`), then the held-out
+  paragraphs (`ba5b1a0`, written without running the detector on them), then the regenerated
+  corpus and indexes (`b10afe1`), then the four held-out question rows (`e32d009`). The question
+  rows were added to the test split after the split was drawn; no existing row changed split.
+- **Held-out result: 0 of 4 found** at the committed thresholds (cosine 0.5, 1 shared topic
+  term). Tuning pairs found 3 of 3, look-alikes flagged 0, flagged pairs among all other chunk
+  pairs 0. The held-out passages score cosine 0.21 to 0.27 against each other (KB-005/020 0.26,
+  KB-008/010 0.25 to 0.26, KB-009/017 0.21, KB-021/022 0.26 to 0.27) although each pair has
+  differing values and 12 to 14 shared topic terms. Only the cosine misses. With the cosine at
+  0.15 the same code finds all four (a control test); the thresholds were not retuned. What this
+  says: the detector finds conflicts between near-identical wording, not between differently
+  worded passages. The per-role diagnostics are printed by `evals/run_relations.py --report` but
+  not stored, because the result envelope has no field for them.
+- **Vector method.** Five methods were compared on the dev split. All tie on dev paraphrase
+  recall@5 (0.125, 1 of 8), so the written simplicity order picks BM25, and `DEFAULT_MODE` is
+  `bm25`. Neither hybrid beats BM25 on the test split (0.76 and 0.78 against 0.78); pure LSA at
+  64 dimensions scores 0.83 on test, inside the intervals. BM25 misses 11 of 12 paraphrases and
+  LSA recovers 1 of those 11. Details and caveats: `docs/vector-choice.md`.
+- **Evidence floor, and AC10 as originally written does not hold.** The floor is calibrated per
+  role from the dev split (one input per gold fact found in the floor-off top 5; stored in
+  `meta.json`; `scripts/build_index.py --calibrate`). It rejects 1 of 5 dev and 0 of 2 test
+  unanswerable questions, and 3 of 3 dev and 1 of 2 test restricted-for-role questions. Retrieval
+  alone cannot hold these at the floor: the air-freight customs question (the planted T10 case)
+  matches public text that really mentions air freight, and other unanswerable questions share
+  vocabulary with answerable ones. The floor is therefore a weak first gate, and the abstention
+  claim (AC10) moves to the answer checker and the faithfulness eval. Cost of the floor on
+  answerable questions: 27 of 27 dev and 18 of 18 test questions with a gold fact in the top 5
+  are kept, but only 3 of 8 dev and 1 of 5 test questions whose gold fact is not in the top 5.
+  Recall with the floor on is 0.78 dev and 0.76 test (floor off 0.75 and 0.78). The shipped floor
+  answers "not found" for 9 of 12 paraphrases, which shows in recordings.
+- **Checker defect found by the permission suite.** A sentence that quoted the injected
+  instruction itself ("The excursion limit is 20 C", citing KB-031) was kept, because the checker
+  never looked at the injection flag. A quote from a flagged passage is now dropped as
+  `quoted_instruction` when the quote or the sentence itself matches an injection rule. Ordinary
+  facts from a flagged passage are still kept. The scan can miss a phrasing it has no rule for.
+- **Leakage suite.** Check functions return violation lists and never assert, so the tests, the
+  mutation tests and `evals/run_leakage.py` use the same code. The mutants (an all-documents
+  index, the same with the ACL checks removed, a global index with post-hoc filtering) fail every
+  check family for every role. The global-index variant returns no forbidden hit, but shows a
+  score or rank difference on a shared passage for 97 of 99 queries in BM25 mode and 99 of 99 in
+  vector mode: the leak through shared statistics that per-role indexes avoid.
+- **MCP server.** The SDK decorator ignores unknown arguments (checked on mcp 2.4.1: an extra
+  `role` was accepted), so `CitebaseServer.call_tool` validates the raw arguments against the
+  strict input models first. The refusal is a tool result with `isError` true and one text block
+  `{"detail":"role: extra_forbidden","error":"invalid_input"}`; the value is never echoed. The
+  output is the typed model dump, so `structured_content` includes null fields, unlike the loop's
+  compact text. The server is read-only, has none of the loop's per-run call caps, and was tested
+  with the SDK's in-memory and stdio clients, not from Claude Code itself (a project-scoped server
+  needs the user's approval on first use).
+- **Static UI.** No framework or build step, system fonts. Matched terms in the reader use a
+  JavaScript port of the Python stemmer, compared against the Python one by a test.
