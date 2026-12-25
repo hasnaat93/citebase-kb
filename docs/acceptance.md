@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-The criteria were written in the build plan before the design and the code (commit `af716ea`, 2026-12-24; that plan file was removed later). This table was committed after the code and its statuses were updated after the runs. Each one names the test or eval that checks it. A criterion that is not met, or has not been run, is marked. Measured values are in [results.md](results.md), which `python scripts/make_results.py --write` regenerates from `evals/results/`; they are not repeated here.
+The criteria were drafted before the code. This table was committed after the code and its statuses were updated after the runs. Each one names the test or eval that checks it. A criterion that is not met, or has not been run, is marked. Measured values are in [results.md](results.md), which `python scripts/make_results.py --write` regenerates from `evals/results/`; they are not repeated here.
 
 Status words: **met** (the check passes), **met as a report** (the criterion asks for a measurement and the measurement exists, including a bad one), **not met**, **not run yet**, **reworded** (the first wording did not hold; the new wording is stated).
 

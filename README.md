@@ -4,7 +4,7 @@ Permission-aware, citation-checked search over an invented company's documents. 
 
 **Live demo: https://citebase-kb.vercel.app**
 
-![The search screen: the same query shown to two roles, with the rank strip](docs/screenshot.png)
+![The search screen: a passage, why it ranked, and the rank strip with the evidence floor](docs/screenshot.png)
 
 ## The problem
 
@@ -29,7 +29,7 @@ There is no agent on the live page. It needs a model and a key, and the host has
 
 ## What is built
 
-- A generator for 32 synthetic documents (12 PDF, 10 DOCX, 7 MD, 3 TXT; `ls corpus/out`) with planted traps: a declared and an undeclared supersession, two conflicting pairs, an outdated document, restricted answers, two prompt injections, and questions that no document answers.
+- A generator for 32 synthetic documents (12 PDF, 10 DOCX, 7 MD, 3 TXT; `ls corpus/out`) with planted traps: three superseded documents (two declared, one that only a rule can find), seven conflicting pairs, an outdated document, restricted answers, two prompt injections, and questions that no document answers.
 - Ingest for all four formats, with a control block, page-then-section chunking and an injection scan.
 - Four role indexes, each built only from the documents that role may see. BM25 is written by hand. Vectors are lexical-statistical (character n-grams, and an SVD of TF-IDF), not neural. A query is encoded inside the hosted function with no model call.
 - An evidence floor, detection of superseded and conflicting documents, and a retrieval bake-off with a written decision rule (`docs/vector-choice.md`).
@@ -54,7 +54,7 @@ There is no agent on the live page. It needs a model and a key, and the host has
 | Skill | Where | File |
 |---|---|---|
 | AI capabilities and limits | A lexical checker is not entailment, the vectors are not neural, the bake-off can show no gain, abstention is measured | [docs/design.md](docs/design.md), [docs/vector-choice.md](docs/vector-choice.md), [src/citebase/answer/checker.py](src/citebase/answer/checker.py) |
-| AI fluency (delegation, description, discernment, diligence) | Criteria written before the design (in a build plan, commit `af716ea`, that was removed later); the checker and its mutation set; leakage tests that can fail | [docs/acceptance.md](docs/acceptance.md), [tests/integration/test_leakage_mutation.py](tests/integration/test_leakage_mutation.py) |
+| AI fluency (delegation, description, discernment, diligence) | Criteria drafted before the code; the checker and its mutation set; leakage tests that can fail | [docs/acceptance.md](docs/acceptance.md), [tests/integration/test_leakage_mutation.py](tests/integration/test_leakage_mutation.py) |
 | Claude Platform | A hand-written agent loop, schemas, parallel tool calls, thinking blocks, caching, refusal handling, a contract test | [src/citebase/agent/loop.py](src/citebase/agent/loop.py), [src/citebase/agent/drivers/anthropic_driver.py](src/citebase/agent/drivers/anthropic_driver.py), [tests/contract/test_anthropic_driver.py](tests/contract/test_anthropic_driver.py) |
 | Claude Code | A headless driver for recordings and evals; a project MCP config for Claude Code | [src/citebase/agent/drivers/claude_code.py](src/citebase/agent/drivers/claude_code.py), [.mcp.json](.mcp.json) |
 | Claude Code in practice | CLAUDE.md, a hook that protects generated files, permission denies | [CLAUDE.md](CLAUDE.md), [.claude/settings.json](.claude/settings.json), [scripts/hooks/guard_generated.py](scripts/hooks/guard_generated.py) |

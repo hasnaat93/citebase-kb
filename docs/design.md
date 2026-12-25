@@ -344,7 +344,7 @@ Each item says what went wrong, how it was found and what was done.
 
 1. **The floor was calibrated per role on a few questions.** One-word queries got "not found" for
    many common words, and a role that sees every passage of a narrower role could get "not found"
-   where the narrower one answered. An early review found it by probing the first deploy. The floor
+   where the narrower one answered. It was found by probing the first deploy. The floor
    is now one rule for every role, calibrated on dev only, with a monotonicity test over every
    question and generated keyword queries. It still does not reject unanswerable or restricted
    questions that share words with real passages, so AC10 was reworded and the abstention claim moved

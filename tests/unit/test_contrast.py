@@ -134,6 +134,7 @@ def test_no_external_resources_and_no_framework() -> None:
         urls = re.findall(r"https?://[^\s\"')]+", text)
         allowed = {
             "https://github.com/hasnaat93/citebase-kb",
+            "https://citebase-kb.vercel.app/og.png",  # link previews need a full address
             "http://www.w3.org/2000/svg",
         }  # the SVG namespace is a name, not a request
         assert [u for u in urls if u not in allowed] == [], (path.name, urls)
