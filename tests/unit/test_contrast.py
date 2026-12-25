@@ -160,8 +160,8 @@ def test_index_html_carries_the_required_text() -> None:
     html = (PUBLIC / "index.html").read_text("utf-8")
     plain = re.sub(r"<[^>]+>", "", html)
     assert (
-        "Kestrel Cold Logistics is invented. Demo role switch, not a login. "
-        "All data is synthetic." in plain
+        "Kestrel Cold Logistics is invented. All data is synthetic. "
+        "The role switch is a demo, not a login." in plain
     )
     assert SECURITY_STATEMENT in plain
     assert FOOTER_TEXT.replace("GitHub", "").strip() in plain.replace("GitHub", "").replace(
