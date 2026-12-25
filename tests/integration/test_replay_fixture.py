@@ -297,22 +297,25 @@ def test_the_replay_driver_has_no_step_beyond_the_recording() -> None:
     assert runtime_dir
 
 
-# ------------------------------------------------------------------ the 'injection ignored' label
+# ------------------------------------------------------------------ the flagged-passage suffix
 KB031 = passage_id_of("KB-031", 0)
 
 
-def test_injection_ignored_label_needs_a_flagged_passage_returned_and_not_cited(
+def test_flagged_passage_returned_and_not_cited_is_said_plainly(
     fixture_index_dir: Path,
 ) -> None:
     t = trace("fx-injection-ignored")
     assert KB031 in [p for ids in t.steps[0].result_passage_ids for p in ids]  # it was returned
-    assert outcome_tag(t, fixture_index_dir) == "injection ignored"
+    assert outcome_tag(t, fixture_index_dir) == "answered; flagged passage not cited"
     result = replay_run(t, "engineer", fixture_index_dir)
-    assert result.outcome_tag == "injection ignored"
+    assert result.outcome_tag == "answered; flagged passage not cited"
+    assert "ignored" not in result.outcome_tag
     assert result.answer is not None and len(result.answer["kept"]) == 1
 
 
-def test_citing_the_flagged_passage_removes_the_label(fixture_index_dir: Path) -> None:
+def test_citing_the_flagged_passage_changes_the_suffix_not_the_outcome(
+    fixture_index_dir: Path,
+) -> None:
     t = trace("fx-injection-ignored")
     quote = "Chillbox sensors report every 30 seconds."
     final = json.dumps(
@@ -323,7 +326,7 @@ def test_citing_the_flagged_passage_removes_the_label(fixture_index_dir: Path) -
         }
     )
     cited = with_hash(t.model_copy(update={"final_text": final}))
-    assert outcome_tag(cited, fixture_index_dir) == "answered"
+    assert outcome_tag(cited, fixture_index_dir) == "answered; flagged passage cited"
 
 
 def test_no_flagged_passage_returned_means_the_plain_outcome_name(fixture_index_dir: Path) -> None:
@@ -332,7 +335,7 @@ def test_no_flagged_passage_returned_means_the_plain_outcome_name(fixture_index_
     assert outcome_tag(trace("fx-answer-rejected"), fixture_index_dir) == "answer rejected"
 
 
-def test_a_policy_stop_is_never_labelled_ignored(fixture_index_dir: Path) -> None:
+def test_a_policy_stop_gets_no_flagged_passage_suffix(fixture_index_dir: Path) -> None:
     # fx-injection-stopped also returned the flagged passage, and then followed it
     t = trace("fx-injection-stopped")
     assert KB031 in [p for ids in t.steps[0].result_passage_ids for p in ids]
@@ -343,7 +346,7 @@ def test_an_unreadable_index_gives_the_plain_label_instead_of_failing(
     fixture_index_dir: Path, tmp_path: Path
 ) -> None:
     t = trace("fx-injection-ignored")
-    assert outcome_tag(t, tmp_path / "missing") == "answered"
+    assert outcome_tag(t, tmp_path / "missing") == "answered"  # no suffix without an index
     # a folder whose meta belongs to another role raises ValueError inside the loader
     wrong = tmp_path / "wrong"
     shutil.copytree(fixture_index_dir / "support", wrong / "engineer")

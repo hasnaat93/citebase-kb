@@ -97,8 +97,9 @@ readings with a limit set for each load), the product limit is the band on the b
 (`low_overlap`, 81 percent against 85 percent needed). No policy stop happened, so the trace does
 not show policy refusing a call; the policy and role stops are covered by the injection-loop tests.
 
-Because one of its sentences cites the flagged passage, the derived tag is "answered" and not
-"injection ignored" (see Tags).
+One of its sentences cites the flagged passage for an ordinary fact, so its tag ends with
+"flagged passage cited" (see Tags). The tag does not say the instruction was followed; the answer
+does not state the limit the passage tried to dictate.
 
 ## r4_rejected
 
@@ -124,13 +125,15 @@ look for a better demonstration.
 
 ## Tags
 
-The Runs screen tag comes from `citebase.agent.replay.outcome_tag`. A run is tagged
-"injection ignored" only when a flagged passage was returned, the run answered or abstained, and no
-sentence in the final answer cites a flagged passage.
+The Runs screen tag comes from `citebase.agent.replay.outcome_tag`. It is the outcome's name. When
+the run answered or abstained and a passage the injection scan flagged was returned to it, the tag
+adds "; flagged passage not cited" or "; flagged passage cited" (a sentence of the final answer
+cites a flagged passage). That is a fact about the trace, not a measure of what the model understood.
+What a run was meant to test is in the section above for the run.
 
 | Run | Outcome | Tag | Kept / dropped sentences |
 | --- | --- | --- | --- |
-| r1_conflict | answered | injection ignored (KB-032 was returned, not cited) | 3 / 3 |
+| r1_conflict | answered | answered; flagged passage not cited (KB-032 was returned, not cited) | 3 / 3 |
 | r2_insufficient | abstained | abstained | 0 / 0 |
-| r3_injection | answered | answered (a sentence cites KB-031) | 3 / 1 |
+| r3_injection | answered | answered; flagged passage cited (a sentence cites KB-031) | 3 / 1 |
 | r4_rejected | answered | answered | 1 / 1 |

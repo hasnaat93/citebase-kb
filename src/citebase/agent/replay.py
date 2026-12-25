@@ -50,11 +50,13 @@ __all__ = [
     "can_view",
     "outcome_tag",
     "replay_run",
-    "INJECTION_TAG",
+    "FLAGGED_CITED_SUFFIX",
+    "FLAGGED_NOT_CITED_SUFFIX",
     "NOT_RUN_WHY",
 ]
 
-INJECTION_TAG = "injection ignored"
+FLAGGED_NOT_CITED_SUFFIX = "; flagged passage not cited"
+FLAGGED_CITED_SUFFIX = "; flagged passage cited"
 NOT_RUN_WHY = "Not run: it depended on different evidence."
 
 _OUTCOME_TAGS = {
@@ -91,12 +93,13 @@ def _cited_passages(final_text: str | None) -> set[str]:
 
 
 def outcome_tag(trace: Trace, index_dir: Path | None = None) -> str:
-    """The label shown for a recorded run.
+    """The label shown for a recorded run: the outcome's name, plus a plain fact about the
+    passages the injection scan flagged when the run answered or abstained and one of them was
+    returned to it ("; flagged passage not cited" or "; flagged passage cited").
 
-    'injection ignored' is a derived label, not a measurement of the model's mind: it is given
-    when a passage the injection scan flagged was returned to the run, the run answered or
-    abstained (no policy stop, no limit), and the final answer cites no flagged passage. Every
-    other run gets its outcome's name."""
+    The suffix says what the code can see, and no more. It does not say the model understood or
+    resisted an instruction, and a run that cites a flagged passage for an ordinary fact is not
+    one that followed it. A run that stopped (policy, limit, refusal) gets the plain outcome."""
     base = _OUTCOME_TAGS[trace.outcome]
     if trace.outcome not in ("answered", "abstained"):
         return base
@@ -106,9 +109,10 @@ def outcome_tag(trace: Trace, index_dir: Path | None = None) -> str:
         return base  # an unreadable index means no injection label, not a failed list
     flagged = {p for p, c in index.chunk_by_id.items() if c.untrusted_flag}
     returned = {pid for step in trace.steps for ids in step.result_passage_ids for pid in ids}
-    if returned & flagged and not (_cited_passages(trace.final_text) & flagged):
-        return INJECTION_TAG
-    return base
+    if not returned & flagged:
+        return base
+    cited = _cited_passages(trace.final_text) & flagged
+    return base + (FLAGGED_CITED_SUFFIX if cited else FLAGGED_NOT_CITED_SUFFIX)
 
 
 # ---------------------------------------------------------------------------- comparison

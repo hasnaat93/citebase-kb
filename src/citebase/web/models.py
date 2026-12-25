@@ -133,7 +133,7 @@ class RunSummary(_M):
     title: str
     recorded_role: Role
     viewable: bool
-    outcome_tag: str  # answered | abstained | injection ignored | answer rejected
+    outcome_tag: str  # outcome name, plus '; flagged passage (not) cited' when one was returned
     date: str
     model: str
     driver: str

@@ -77,7 +77,7 @@ def test_list_has_every_run_with_metadata_and_the_banner(client: TestClient) -> 
         "fx-answer-rejected": "answer rejected",
         "fx-answered": "answered",
         "fx-answered-generic": "answered",
-        "fx-injection-ignored": "injection ignored",
+        "fx-injection-ignored": "answered; flagged passage not cited",
         "fx-injection-stopped": "stopped by policy",
     }
 

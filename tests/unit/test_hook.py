@@ -135,6 +135,15 @@ def test_windows_extended_length_prefixes_do_not_hide_a_generated_folder(project
         assert run_hook(project, prefix + str(project / "src" / "a.py")).returncode == 0
 
 
+@pytest.mark.skipif(not ON_WINDOWS, reason="backslash paths and drive letters are Windows only")
+def test_forward_slash_extended_prefixes_do_not_hide_a_generated_folder(project: Path) -> None:
+    for prefix in ("//?/", "//./"):
+        for folder in (("traces", "r1.json"), ("corpus", "out", "a.md"), ("data", "index", "m")):
+            path = prefix + (project.joinpath(*folder)).as_posix()
+            assert run_hook(project, path).returncode == 2, path
+        assert run_hook(project, prefix + (project / "src" / "a.py").as_posix()).returncode == 0
+
+
 def test_the_extended_prefix_is_stripped_before_the_path_is_read() -> None:
     import importlib.util
 

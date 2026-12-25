@@ -138,6 +138,18 @@ def test_the_replayed_answer_is_the_checker_verdict_for_the_recorded_final(run_i
     assert result.outcome_tag
 
 
+def test_recorded_run_tags_say_what_the_flagged_passage_did() -> None:
+    tags = {
+        run_id: replay_run(load(run_id), load(run_id).header.role).outcome_tag for run_id in RUN_IDS
+    }
+    assert tags == {
+        "r1_conflict": "answered; flagged passage not cited",
+        "r2_insufficient": "abstained",
+        "r3_injection": "answered; flagged passage cited",
+        "r4_rejected": "answered",
+    }
+
+
 # ------------------------------------------------------------------ a different role diverges
 def test_r2_replayed_as_compliance_diverges_at_the_first_search_and_stops() -> None:
     trace = load("r2_insufficient")

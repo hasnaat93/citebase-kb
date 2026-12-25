@@ -104,6 +104,7 @@ CONFLICT_MIN_SHARED_TOPIC_TERMS: int | None = 1
 
 # ---------------------------------------------------------------- answer checker
 MAX_SENTENCES: Final[int] = 8
+MAX_NOTES_CHARS: Final[int] = 500  # the model's free-text note is cut to this and injection-scanned
 MAX_CITATIONS_PER_SENTENCE: Final[int] = 3
 QUOTE_MIN_WORDS: Final[int] = 5
 QUOTE_MAX_WORDS: Final[int] = 60

@@ -30,7 +30,10 @@ Decisions that are not obvious from the rules above:
   so do the words that say a source is out of date (they are judged by step 5). Words that are
   in neither the quotes nor the passages are what a sentence adds on its own.
 * On a result with nothing kept, CheckedAnswer.notes holds config.NOT_FOUND_ANSWER, the
-  standard answer to show. When something is kept, notes is the model's own note.
+  standard answer to show. When something is kept, notes is the model's own note after
+  `screen_notes`: the note is free text that no sentence rule covers, so it is cut to
+  MAX_NOTES_CHARS and dropped whole when the injection scan flags it. It is still unchecked
+  against the documents, and the screens that show it say so.
 * Detail strings are constants (plus the sentence's own unsupported numbers). They never name,
   count or hint at passages the principal cannot see.
 """
@@ -48,6 +51,7 @@ from citebase.answer.schema import quote_problem
 from citebase.config import (
     CHECKER_MIN_OVERLAP,
     CHECKER_MIN_QUOTE_OVERLAP,
+    MAX_NOTES_CHARS,
     MAX_SENTENCES,
     NOT_FOUND_ANSWER,
 )
@@ -183,6 +187,20 @@ def _judge(
     return None
 
 
+def screen_notes(notes: str) -> str:
+    """The model's free-text note, made safe to show: empty if the injection scan flags it,
+    otherwise at most MAX_NOTES_CHARS characters (cut at a word, with an ellipsis)."""
+    notes = notes.strip()
+    if scan_injection(notes).hit:
+        return ""
+    if len(notes) <= MAX_NOTES_CHARS:
+        return notes
+    cut = notes[: MAX_NOTES_CHARS - 1]
+    if " " in cut and not notes[MAX_NOTES_CHARS - 1].isspace():
+        cut = cut.rsplit(" ", 1)[0]
+    return cut.rstrip() + "\u2026"
+
+
 def check_answer(
     answer: AnswerDoc, evidence: Mapping[str, Evidence], principal: Principal
 ) -> CheckedAnswer:
@@ -208,5 +226,5 @@ def check_answer(
         dropped=dropped,
         not_found=not kept,
         answer_rejected=bool(answer.sentences) and not kept,
-        notes=answer.notes if kept else NOT_FOUND_ANSWER,
+        notes=screen_notes(answer.notes) if kept else NOT_FOUND_ANSWER,
     )

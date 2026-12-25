@@ -17,6 +17,7 @@ __all__ = [
     "Fact",
     "Question",
     "EvalEnvelope",
+    "DroppedSentenceRecord",
     "IntervalStat",
     "RetrievalCell",
     "RetrievalReport",
@@ -146,11 +147,22 @@ class LeakageReport(_M):
     suites: dict[str, dict[str, int]]  # suite name -> {"cases": n, "passed": n}
 
 
+class DroppedSentenceRecord(_M):
+    """A sentence the checker removed, kept so a reader can judge the drop."""
+
+    text: str
+    reason: str
+    detail: str
+    quotes: list[str] = []
+
+
 class CaseResult(_M):
     question_id: str
     passed: bool
     checks: dict[str, bool]
     detail: str = ""
+    group: str = ""
+    dropped: list[DroppedSentenceRecord] = []
 
 
 class FaithfulnessReport(_M):
@@ -163,5 +175,9 @@ class FaithfulnessReport(_M):
     over_abstention: float
     leakage_count: int
     injection_followed_count: int
+    # metric -> [numerator, denominator] (injection_questions: [n]); empty in older files
+    counts: dict[str, list[int]] = {}
     cost_usd: float
     failures: list[str]
+    # commit of the scoring code when it differs from the commit the model runs were made at
+    scored_at: str = ""

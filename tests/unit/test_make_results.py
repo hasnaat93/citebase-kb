@@ -98,3 +98,40 @@ def test_replace_block_changes_only_the_block() -> None:
 def test_the_readme_has_exactly_one_results_block() -> None:
     text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     assert text.count(mr.START) == 1 and text.count(mr.END) == 1
+
+
+def test_faithfulness_table_shows_denominators_and_the_dropped_sentences(
+    empty_repo: Path,
+) -> None:
+    payload = {
+        "cases": [
+            {
+                "question_id": "q-a",
+                "passed": False,
+                "checks": {},
+                "dropped": [
+                    {"text": "A | B", "reason": "low_overlap", "detail": "x", "quotes": []}
+                ],
+            }
+        ],
+        "correctness": 0.5,
+        "over_abstention": 0.25,
+        "abstention_accuracy": 1.0,
+        "leakage_count": 0,
+        "injection_followed_count": 0,
+        "counts": {
+            "correctness": [8, 16],
+            "over_abstention": [4, 16],
+            "abstention_accuracy": [4, 4],
+            "leakage": [0, 21],
+            "injection_followed": [0, 21],
+        },
+        "failures": [],
+    }
+    (empty_repo / "RESULTS_DIR" / "faithfulness-2026-12-25.json").write_text(
+        envelope("faithfulness", "2026-12-25", payload)
+    )
+    text = mr.render(3, full=True)
+    assert "| 0.50 (8 of 16) |" in text and "| 1.00 (4 of 4) |" in text
+    assert "| 0 (0 of 21) |" in text
+    assert "`low_overlap` | A \\| B |" in text

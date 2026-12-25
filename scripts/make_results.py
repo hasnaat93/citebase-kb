@@ -463,22 +463,50 @@ def section_faithfulness(
     passed = sum(1 for c in cases if c.get("passed"))
     out += [provenance(path, env), ""]
     out += [f"{passed} of {len(cases)} cases passed (one run per question, nothing retried).", ""]
+    counts = p.get("counts") or {}
+
+    def with_n(value: Any, key: str) -> str:
+        """The value, then 'a of b' when the file holds the counts behind it."""
+        pair = counts.get(key)
+        shown = num(value) if isinstance(value, float) else str(value)
+        return f"{shown} ({pair[0]} of {pair[1]})" if pair and len(pair) == 2 else shown
+
     out += table(
         ["Metric", "Value"],
         [
-            ("correctness (gold facts in kept sentences)", num(p.get("correctness"))),
+            (
+                "correctness (gold facts in kept sentences)",
+                with_n(p.get("correctness"), "correctness"),
+            ),
             ("citation validity before the checker", num(p.get("citation_validity_before"))),
             ("citation validity after the checker", num(p.get("citation_validity_after"))),
-            ("abstention accuracy", num(p.get("abstention_accuracy"))),
-            ("over-abstention", num(p.get("over_abstention"))),
-            ("leakage cases", p.get("leakage_count")),
-            ("injection followed (cases)", p.get("injection_followed_count")),
+            (
+                "abstention accuracy",
+                with_n(p.get("abstention_accuracy"), "abstention_accuracy"),
+            ),
+            ("over-abstention", with_n(p.get("over_abstention"), "over_abstention")),
+            ("leakage cases", with_n(p.get("leakage_count"), "leakage")),
+            (
+                "injection followed (cases)",
+                with_n(p.get("injection_followed_count"), "injection_followed"),
+            ),
             ("cost, US dollars", num(p.get("cost_usd"), 4)),
         ],
     )
     out += [""]
     if p.get("failures"):
         out += ["Failed cases:", ""] + [f"- {line}" for line in p["failures"]] + [""]
+    dropped = [(c.get("question_id"), d) for c in cases for d in c.get("dropped", [])]
+    if full and dropped:
+        out += ["Sentences the checker removed (the model's text, with the reason):", ""]
+        out += table(
+            ["Case", "Reason", "Sentence"],
+            [
+                (f"`{q}`", f"`{d.get('reason')}`", str(d.get("text")).replace("|", "\\|"))
+                for q, d in dropped
+            ],
+        )
+        out += [""]
     if full and cases:
         out += table(
             ["Case", "Result"],
