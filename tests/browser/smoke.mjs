@@ -3,7 +3,7 @@
 // (the committed role indexes, and fixture indexes with fixture traces), runs this script and
 // stops the servers.
 //   python tests/browser/run_smoke.py [output folder for screenshots]
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 const [real, fixture, out] = process.argv.slice(2, 5);
 mkdirSync(out, { recursive: true });
@@ -31,6 +31,7 @@ for (const [w, h] of [[1280, 900], [360, 740]]) {
   await page.waitForSelector(".hit");
   ok("search renders hits " + tag, (await page.$$(".hit")).length > 0);
   ok("no horizontal scroll, search " + tag, await noScroll(page));
+  ok("page text shows no file-system path " + tag, !/[A-Za-z]:\\|\/Users\/|\/home\//.test(await page.evaluate(() => document.body.innerText)));
   const ids = await docIds(page);
   ok("support sees KB-001 and KB-002 with CONFLICT labels " + tag, ids.includes("KB-001") && ids.includes("KB-002") && (await page.locator(".flag-conflict").count()) > 0, ids.join());
   ok("support page never shows KB-029 or the customer name " + tag, !ids.includes("KB-029") && !(await page.content()).includes("Alder"));
@@ -52,6 +53,14 @@ for (const [w, h] of [[1280, 900], [360, 740]]) {
   } else {
     await page.waitForSelector("#reader-title");
     ok("desktop: first result opens in the reader without a click", (await page.locator("#reader mark").count()) > 0);
+    ok("reader joins source line breaks into spaces", !/[^\n]\n[^\n]/.test(await page.locator("#reader .passage-text").first().evaluate((e) => e.textContent)));
+    ok("first screen says what the tool does", (await page.locator(".lede").innerText()).includes("cold-chain company's documents"));
+    const shot = process.env.CITEBASE_README_SHOT;
+    if (shot) {
+      await page.waitForTimeout(700); // let the strip draw finish
+      await page.screenshot({ path: shot });
+      console.log("README screenshot written to", shot);
+    }
     await page.locator(".hit a").nth(1).click();
     await page.waitForFunction(() => document.querySelector(".hit[data-selected=true]")?.dataset.passageId === document.querySelector("#reader").dataset.passage);
     ok("clicking a result selects it (aria-current) and loads the reader", (await page.locator(".hit a[aria-current=true]").count()) === 1);
@@ -206,12 +215,14 @@ for (const [w, h] of [[1280, 900], [360, 740]]) {
   await page.goto(real + "/");
   await page.waitForSelector(".hit");
   const visited = [];
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 40; i++) {
     await page.keyboard.press("Tab");
-    visited.push(await page.evaluate(() => { const e = document.activeElement; const cs = getComputedStyle(e); return [e.id || e.className || e.tagName, cs.outlineWidth, cs.outlineStyle].join("|"); }));
+    if (await page.evaluate(() => document.activeElement === document.body)) break; // focus left the page
+    visited.push(await page.evaluate(() => { const e = document.activeElement; const cs = getComputedStyle(e); return [e.id || e.className || e.tagName, cs.outlineWidth, cs.outlineStyle, e.closest(".hit") ? "hit" : e.closest("#reader") ? "reader" : ""].join("|"); }));
   }
   console.log("tab order:", visited.join("  "));
   ok("Tab reaches skip link, nav, role select, query box", visited.some((v) => v.startsWith("skip-link")) && visited.some((v) => v.startsWith("role")) && visited.some((v) => v.startsWith("q|")));
+  ok("Tab reaches a result link and the reader", visited.some((v) => v.endsWith("|hit")) && visited.some((v) => v.endsWith("|reader")), visited.join(" "));
   ok("every focused element shows a 3px outline", visited.every((v) => v.split("|")[1] === "3px" && v.split("|")[2] === "solid"), visited.join(" "));
   await page.keyboard.press("Enter");
   await page.context().close();
@@ -224,6 +235,44 @@ for (const [w, h] of [[1280, 900], [360, 740]]) {
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
   ok("skip link moves focus to main and keeps the route", (await page.evaluate(() => document.activeElement.id)) === "main" && !page.url().includes("#main"));
+  await page.context().close();
+}
+
+// ---- a malformed escape in the hash must not break the router
+{
+  const page = await open(1280, 900);
+  await page.goto(real + "/#/%E0%A4%A");
+  await page.waitForSelector(".hit");
+  ok("malformed percent escape in the hash falls back to search, no error", page.errs.length === 0 && page.url().includes("#/search"), page.errs.join(" | ") + " " + page.url());
+  await page.context().close();
+}
+
+// ---- the pages must work under the Content-Security-Policy the host sends (vercel.json)
+{
+  const config = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"));
+  const pageRule = config.headers.find((r) => !r.source.startsWith("/api"));
+  const csp = pageRule.headers.find((x) => x.key === "Content-Security-Policy").value;
+  const page = await open(1280, 900);
+  await page.addInitScript(() => document.addEventListener("securitypolicyviolation", (e) => console.error("CSP violation: " + e.violatedDirective + " " + e.blockedURI)));
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() !== "document") return route.continue();
+    const response = await route.fetch();
+    await route.fulfill({ response, headers: { ...response.headers(), "content-security-policy": csp } });
+  });
+  await page.goto(real + "/", { waitUntil: "networkidle" });
+  await page.waitForSelector(".hit");
+  await page.selectOption("#role2", "compliance");
+  await page.waitForSelector(".diff-line:not([hidden])");
+  await page.goto(real + "/#/doc/KB-001?r=support");
+  await page.waitForSelector("table.kv");
+  await page.goto(real + "/#/quote?r=support");
+  await page.fill("[data-quote-form] textarea", "The door-open alarm fires after 12 minutes of continuous door-open state on a reefer trailer");
+  await page.click("[data-quote-form] button[type=submit]");
+  await page.waitForSelector(".verify-result");
+  await page.goto(real + "/#/evals?r=support");
+  await page.waitForSelector(".eval-section table");
+  await page.waitForTimeout(200);
+  ok("search, compare, document, quote and evals screens run under the host's CSP with no violation", page.errs.length === 0, csp + " :: " + page.errs.join(" | "));
   await page.context().close();
 }
 

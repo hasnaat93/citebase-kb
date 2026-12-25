@@ -28,7 +28,10 @@ export function metaText(item) {
 // Text with the stems of `terms` marked.
 export function markedText(text, terms) {
   const box = h("div", { class: "passage-text", "data-passage-text": "1", tabindex: "0", role: "region", "aria-label": "Passage text" });
-  for (const seg of segments(text, matchedRanges(text, terms))) {
+  // Single line breaks in the source are layout from the PDF or Word file: show them as spaces
+  // (same length, so the marked ranges still line up) and keep blank-line paragraph breaks.
+  const shown = text.replace(/(?<!\n)\n(?!\n)/g, " ");
+  for (const seg of segments(shown, matchedRanges(shown, terms))) {
     box.append(seg.mark ? h("mark", {}, seg.text) : seg.text);
   }
   return box;

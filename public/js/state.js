@@ -25,10 +25,19 @@ export const EXAMPLES = [
   "Can a carrier change a dock appointment by telephone?",
 ];
 
+// A malformed escape such as %E0%A4%A must not throw: keep the raw segment.
+function safeDecode(part) {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return part;
+  }
+}
+
 export function parseHash(hash = window.location.hash) {
   const raw = hash.replace(/^#/, "");
   const [pathPart, queryPart = ""] = raw.split("?");
-  const parts = pathPart.split("/").filter(Boolean).map((p) => decodeURIComponent(p));
+  const parts = pathPart.split("/").filter(Boolean).map(safeDecode);
   const params = new URLSearchParams(queryPart);
   const role = ROLES.includes(params.get("r")) ? params.get("r") : "support";
   return { parts, params, role, name: parts[0] || "search" };

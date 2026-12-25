@@ -284,6 +284,7 @@ export function renderSearch(root, route) {
   const reader = h("div", { id: "reader", "data-reader": "1" });
   const left = h("section", { class: "col-left", "aria-labelledby": "search-title" },
     h("h1", { id: "search-title" }, "Search the documents"),
+    h("p", { class: "lede" }, "Ask a question about an invented cold-chain company's documents as one of four roles. Each result shows why it ranked, which documents conflict, and a quote can be checked without a model."),
     form,
     h("p", { class: "small muted" }, "Examples taken from the evaluation questions:"),
     chips,

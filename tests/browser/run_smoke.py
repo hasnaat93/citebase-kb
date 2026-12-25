@@ -1,6 +1,7 @@
 """Start two local API servers, run tests/browser/smoke.mjs against them, stop both (AC20).
 
     python tests/browser/run_smoke.py [screenshot folder]
+    CITEBASE_README_SHOT=docs/screenshot.png python tests/browser/run_smoke.py ...   (also writes the README image)
 
 * the first server uses the committed role indexes (data/index) and the committed eval results
   (evals/results), with an empty trace folder, so the Search, Document, Quote and Evals screens
@@ -9,8 +10,7 @@
   is checked against runs that match, diverge and are not viewable.
 
 Both servers are threads of this process: nothing is left running. Needs Node, Chrome and
-`npm ci` (playwright-core only; no browser is downloaded). Run it through the heavy-command wrapper
-on a small machine.
+`npm ci` (playwright-core only; no browser is downloaded).
 """
 
 from __future__ import annotations
