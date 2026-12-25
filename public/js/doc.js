@@ -1,7 +1,7 @@
-// Screen 2: Document. Control block, status chain (visible documents only), outline, passages.
+// Screen 2: Document. Control block, outline, passages.
 import { api, ApiFailure, failureText } from "./api.js";
 import { h, clear, link, focusHeading } from "./dom.js";
-import { flagLabels } from "./reader.js";
+import { flagLabels, markedText } from "./reader.js";
 import { buildHash, parseHash } from "./state.js";
 
 function docLinks(ids, role) {
@@ -27,7 +27,7 @@ function passageItem(ref, role) {
     open.disabled = true;
     try {
       const p = await api.passage(ref.passage_id, role);
-      body.append(h("div", { class: "passage-text" }, p.text));
+      body.append(markedText(p.text, []));
       loaded = true;
       open.textContent = "Hide full text";
     } catch (err) {
@@ -73,7 +73,8 @@ export async function renderDoc(root, docId) {
   clear(root);
   const superseded = d.superseded_by.length > 0;
   const row = (k, v) => h("tr", {}, h("th", { scope: "row" }, k), h("td", {}, v));
-  root.append(
+  // h() skips null children; the native append() would print them as the text "null".
+  root.append(h("div", { class: "doc-body" },
     h("div", { class: "page-head" },
       h("h1", {}, d.title),
       h("p", { class: "reader-meta mono" }, d.doc_id),
@@ -87,7 +88,7 @@ export async function renderDoc(root, docId) {
         row("Effective to", d.effective_to || "not set"), row("Owner", d.owner || "none recorded"),
         row("Review due", d.review_due || "not set"),
         row("Supersedes", docLinks(d.supersedes, role)), row("Superseded by", docLinks(d.superseded_by, role))))),
-    h("p", { class: "small muted" }, "Status is the document's own status. A newer version is shown in the status chain above."),
+    h("p", { class: "small muted" }, "Status is the document's own status. A newer version is named in the Superseded by row above."),
     h("h2", {}, "Outline"),
     d.outline.length
       ? h("ul", { class: "outline" }, d.outline.map((o) =>
@@ -96,6 +97,6 @@ export async function renderDoc(root, docId) {
     h("h2", {}, "Passages"),
     h("ol", { class: "hits" }, d.passages.map((ref) => passageItem(ref, role))),
     d.truncated ? h("p", { class: "notice" }, "The last passages were left out to keep the response within its size limit.") : null,
-  );
+  ));
   focusHeading(root);
 }

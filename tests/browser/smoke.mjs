@@ -138,8 +138,16 @@ for (const [w, h] of [[1280, 900], [360, 740]]) {
     ok(`${label} screen has no horizontal scroll ${tag}`, await noScroll(page));
     await page.screenshot({ path: `${out}/${label}-${w}.png`, fullPage: true });
   }
+  await page.goto(real + "/#/doc/KB-003?r=support");
+  await page.waitForSelector(".doc-passage");
+  ok("document: no stray text node reading null " + tag, await page.evaluate(() => ![...document.querySelectorAll("#main *")].some((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim() === "null"))));
+  await page.locator("[data-passage-id=p_094f4de9] button.link-button").click();
+  await page.waitForSelector("[data-passage-id=p_094f4de9] .passage-text");
+  ok("document: passage text joins a hyphen at a line end " + tag, /door-open alarm/.test(await page.locator("[data-passage-id=p_094f4de9] .passage-text").innerText()));
   await page.goto(real + "/#/evals?r=support");
   await page.waitForSelector(".eval-section table");
+  const floorTable = await page.locator("table", { has: page.locator("th", { hasText: "Dev, default floor" }) }).innerText();
+  ok("evals: floor accuracy is a table of 'k of n' with readable labels " + tag, /28 of 35/.test(floorTable) && /Answerable questions, kept/.test(floorTable) && !/_dev_n|answerable_kept_dev/.test(await page.locator("[data-kind=retrieval]").innerText()));
   const kinds = await page.$$eval(".eval-section", (els) => els.map((e) => e.dataset.kind));
   ok("evals screen has a section for every kind " + tag, ["retrieval", "relations", "leakage", "mutation", "faithfulness"].every((k) => kinds.includes(k)), kinds.join());
   const faith = await page.locator("[data-kind=faithfulness]").innerText();
@@ -289,6 +297,7 @@ for (const [w, h] of [[1280, 900], [360, 740]]) {
   const rows = await page.$$eval("tr[data-run]", (els) => els.map((e) => [e.dataset.run, e.innerText.replace(/\s+/g, " ")]));
   console.log(w, "runs as support:", JSON.stringify(rows));
   ok(`runs: list has rows @${w}`, rows.length >= 4);
+  ok(`runs: every outcome tag is explained and a run for a wider role has an Open as link @${w}`, (await page.locator("tbody tr .tag-help").count()) >= 3 && (await page.locator("tbody tr a", { hasText: "Open as" }).count()) >= 1);
   await page.context().close();
 }
 {
@@ -352,6 +361,10 @@ for (const [w, h] of [[1280, 900], [360, 740]]) {
   const ids = await page.$$eval("tr[data-run]", (els) => els.map((e) => e.dataset.run));
   ok("runs (recorded): the four traces are listed", ["r1_conflict", "r2_insufficient", "r3_injection", "r4_rejected"].every((id) => ids.includes(id)), ids.join());
   ok("runs (recorded): a run replayed as its own role matches the recording", ["support:r1_conflict", "support:r2_insufficient", "engineer:r3_injection"].every((k) => seen[k].badges.length > 0 && seen[k].badges.every((b) => b === "matches recording") && !seen[k].notValid), JSON.stringify(seen));
+  ok("runs (recorded): the run recorded as engineer can be opened from the support list", (await page.locator("tr[data-run=r3_injection] a", { hasText: "Open as Engineer" }).count()) === 1);
+  await page.goto(real + "/#/runs/r1_conflict?r=support");
+  await page.waitForSelector("[data-dropped]");
+  ok("runs (recorded): a dropped number sentence names the missing number", /Not found in the cited passages: 8/.test(await page.locator("[data-answer]").innerText()));
   ok("runs (recorded): the conflict run shows kept and dropped sentences", seen["support:r1_conflict"].kept > 0 && seen["support:r1_conflict"].dropped > 0);
   ok("runs (recorded): a support run replayed as compliance diverges and is not shown as a valid answer", seen["compliance:r1_conflict"].badges.includes("DIVERGED") && seen["compliance:r1_conflict"].notValid);
   ok("runs (recorded): no console errors", page.errs.length === 0, page.errs.join(" | "));

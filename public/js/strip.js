@@ -62,7 +62,7 @@ export function renderStrip(response, { width, height, yMax, label }) {
   // Floor line and label.
   svg.append(
     s("line", { x1: left, x2: left + plotW, y1: floorY, y2: floorY, class: "strip-floor", "data-role": "floor" }),
-    s("text", { x: left + 4, y: floorY - 5, "text-anchor": "start", class: "strip-floor-label" }, "floor"),
+    s("text", { x: left + plotW - 4, y: floorY - 5, "text-anchor": "end", class: "strip-floor-label" }, "floor"),
   );
 
   // Axis text: y max, zero, rank ticks.
@@ -104,7 +104,7 @@ export function renderStrip(response, { width, height, yMax, label }) {
   );
   const caption = response.not_found
     ? `Floor ${fmt(response.floor.threshold)}. No passage reached it, so no points are drawn.`
-    : `Floor ${fmt(response.floor.threshold)}. Filled points are above it and listed; hollow points are below it and not listed.`;
+    : `Floor ${fmt(response.floor.threshold)}. Of the top ${points.length} candidates, ${points.filter((p) => p.above_floor).length} are above it (filled, listed) and ${points.filter((p) => !p.above_floor).length} below it (hollow, not listed). The list can also hold passages ranked below the strip.`;
   return h(
     "figure",
     { class: "strip", "data-strip": label },

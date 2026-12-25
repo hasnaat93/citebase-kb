@@ -25,12 +25,18 @@ export function metaText(item) {
   return [item.version ? "v" + item.version : "", item.page ? "page " + item.page : "", item.section].filter(Boolean).join(" · ");
 }
 
+export function readable(text) {
+  return text.replace(/(?<=[a-z])-\n(?=[a-z])/g, "-").replace(/(?<!\n)\n(?!\n)/g, " ");
+}
+
 // Text with the stems of `terms` marked.
 export function markedText(text, terms) {
   const box = h("div", { class: "passage-text", "data-passage-text": "1", tabindex: "0", role: "region", "aria-label": "Passage text" });
   // Single line breaks in the source are layout from the PDF or Word file: show them as spaces
   // (same length, so the marked ranges still line up) and keep blank-line paragraph breaks.
-  const shown = text.replace(/(?<!\n)\n(?!\n)/g, " ");
+  // A hyphen at the end of a line followed by a lowercase letter ("door-\nopen") is joined first.
+  // The quote checker ignores hyphens and white space, so a selection still checks.
+  const shown = readable(text);
   for (const seg of segments(shown, matchedRanges(shown, terms))) {
     box.append(seg.mark ? h("mark", {}, seg.text) : seg.text);
   }

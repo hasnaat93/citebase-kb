@@ -54,6 +54,50 @@ function list(items, empty) {
   return items && items.length ? h("ul", {}, items.map((x) => h("li", { class: "mono" }, String(x)))) : h("p", { class: "muted" }, empty);
 }
 
+// "k of n" from a ratio and its n.
+function kOfN(ratio, n, file) {
+  return typeof ratio === "number" && typeof n === "number" ? num(`${Math.round(ratio * n)} of ${n}`, file) : "n/a";
+}
+
+const FLOOR_ROWS = [
+  ["unanswerable_rejected", "Unanswerable questions, rejected"],
+  ["restricted_unauthorised_rejected", "Restricted, unauthorised role, rejected"],
+  ["answerable_kept", "Answerable questions, kept"],
+  ["answerable_ranked_kept", "Answerable, gold fact in the top 5, kept"],
+  ["answerable_unranked_kept", "Answerable, no gold fact in the top 5, kept"],
+  ["keyword_answerable_kept", "1 to 3 word queries with an answer, kept"],
+  ["keyword_unanswerable_rejected", "1 to 3 word queries without an answer, rejected"],
+];
+
+// The same table as the README. Plain keys are the shipped floor; "default_floor." keys are the
+// uncalibrated default. The per-question and per-role values stay available, folded away.
+function floorBlock(file, fa) {
+  const cell = (prefix, group, split) => kOfN(fa[`${prefix}${group}_${split}`], fa[`${prefix}${group}_${split}_n`], file);
+  const rows = FLOOR_ROWS.filter(([g]) => `${g}_dev` in fa || `default_floor.${g}_dev` in fa).map(([g, label]) =>
+    h("tr", {}, h("th", { scope: "row" }, label),
+      h("td", { class: "num" }, cell("", g, "dev")), h("td", { class: "num" }, cell("", g, "test")),
+      h("td", { class: "num" }, cell("default_floor.", g, "dev")), h("td", { class: "num" }, cell("default_floor.", g, "test"))));
+  const out = [h("h3", {}, "Evidence floor accuracy")];
+  if (rows.length) {
+    out.push(
+      h("p", { class: "small muted" }, "Questions kept or rejected by the evidence floor alone. The first two columns are the shipped, calibrated floor; the last two are the uncalibrated default."),
+      scroller("Evidence floor accuracy", h("table", {},
+        h("thead", {}, h("tr", {}, h("th", {}, "Group"), h("th", { class: "num" }, "Dev"), h("th", { class: "num" }, "Test"),
+          h("th", { class: "num" }, "Dev, default floor"), h("th", { class: "num" }, "Test, default floor"))),
+        h("tbody", {}, rows))));
+  }
+  if (fa["monotone.questions.narrow_answers"] !== undefined) {
+    out.push(h("p", {}, `Role nesting (a role that sees every passage of a narrower role must not get not-found where the narrower one answers): ${fa["monotone.questions.violations"]} violations in ${fa["monotone.questions.narrow_answers"]} question cases and ${fa["monotone.generated.violations"]} in ${fa["monotone.generated.narrow_answers"]} generated queries.`));
+  }
+  const shownKeys = new Set(FLOOR_ROWS.flatMap(([g]) => ["", "default_floor."].flatMap((x) => ["dev", "test"].flatMap((sp) => [`${x}${g}_${sp}`, `${x}${g}_${sp}_n`]))));
+  const rest = Object.fromEntries(Object.entries(fa).filter(([k]) => !shownKeys.has(k)));
+  if (Object.keys(rest).length) {
+    out.push(h("details", { class: "floor-group" }, h("summary", {}, `All other recorded floor values (${Object.keys(rest).length}), as JSON`),
+      h("pre", { class: "cmd" }, JSON.stringify(rest, null, 1))));
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- per kind
 function retrieval(file, p) {
   const out = [];
@@ -102,26 +146,13 @@ function retrieval(file, p) {
       ["Dev recall@5 of the chosen method", num(p.dev_recall_at_5_chosen, file)],
       ["Stale-hit rate", num(p.stale_hit_rate, file)],
     ]));
-  if (p.bm25_miss_subset_recall && Object.keys(p.bm25_miss_subset_recall).length) {
+  const miss = p.bm25_miss_subset_recall;
+  if (miss && Object.keys(miss).length) {
     out.push(h("h3", {}, "BM25-miss subset (separate line, not used in the decision)"),
-      h("p", { class: "small muted" }, "Paraphrase questions that BM25 misses. A gain here exists by construction."),
-      kv(Object.entries(p.bm25_miss_subset_recall).map(([k, v]) => [k, num(v, file)])));
+      h("p", { class: "small muted" }, `Paraphrase questions that BM25 misses (n = ${miss.n_questions ?? "n/a"}). A gain here exists by construction. Recall@5 by method:`),
+      kv(Object.entries(miss).filter(([k]) => k !== "n_questions").map(([k, v]) => [k, num(v, file)])));
   }
-  if (p.floor_accuracy && Object.keys(p.floor_accuracy).length) {
-    // Keys are dotted ("floor.support.min_bm25", "case.q-single-01"). The plain keys are the
-    // summary; each dotted prefix is a group the reader can open.
-    const groups = new Map();
-    for (const [k, v] of Object.entries(p.floor_accuracy)) {
-      const head = k.includes(".") ? k.split(".")[0] : "";
-      if (!groups.has(head)) groups.set(head, []);
-      groups.get(head).push([head ? k.slice(head.length + 1) : k, num(v, file)]);
-    }
-    out.push(h("h3", {}, "Evidence floor accuracy"), kv(groups.get("") || []));
-    for (const [head, rows] of groups) {
-      if (!head) continue;
-      out.push(h("details", { class: "floor-group" }, h("summary", {}, `${head} (${rows.length} values)`), kv(rows)));
-    }
-  }
+  if (p.floor_accuracy && Object.keys(p.floor_accuracy).length) out.push(...floorBlock(file, p.floor_accuracy));
   if (p.chunk_words_comparison && Object.keys(p.chunk_words_comparison).length) {
     out.push(h("h3", {}, "Chunk size comparison (recall@5)"), kv(Object.entries(p.chunk_words_comparison).map(([k, v]) => [k + " words", num(v, file)])));
   }

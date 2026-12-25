@@ -126,13 +126,20 @@ export function quoteForm({ role, passageId = "", allowPassageField = false, get
       return;
     }
     submit.disabled = true;
-    result.append(h("p", { class: "status-line" }, "Checking as " + ROLE_LABELS[role] + "..."));
+    const waiting = h("p", { class: "status-line" }, "Checking as " + ROLE_LABELS[role] + "...");
+    result.append(waiting);
+    // The hosted function can be asleep. Say so after a few seconds instead of showing nothing new.
+    const slow = setTimeout(() => {
+      waiting.textContent = "Checking as " + ROLE_LABELS[role] + ". The server may be waking up after a quiet spell; the first check can take up to half a minute.";
+    }, 3000);
     try {
       const detail = await api.verify(body);
+      clearTimeout(slow);
       clear(result);
       result.append(renderVerifyResult(detail, role));
       announce("Quote check finished: " + detail.verdict.replace("_", " "));
     } catch (err) {
+      clearTimeout(slow);
       clear(result);
       const notFound = err instanceof ApiFailure && err.kind === "not_found";
       result.append(

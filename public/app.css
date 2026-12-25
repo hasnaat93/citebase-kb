@@ -86,7 +86,6 @@ main:focus { outline: none; }
 .role-pick label { font-weight: 600; }
 .header-notes { padding-bottom: 0.5rem; }
 .invented { margin: 0.5rem 0 0.125rem; font-weight: 600; }
-.security-note { margin: 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
 
 .health-banner {
   background: var(--amber-bg); color: var(--amber);

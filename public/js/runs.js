@@ -20,6 +20,15 @@ const DROP_REASONS = {
   too_many_sentences: "more than the allowed number of sentences",
 };
 
+// What the derived outcome tag means, shown under it. It describes the final answer, not the
+// purpose of the run: the title names that.
+const TAG_HELP = {
+  answered: "At least one checked sentence was kept.",
+  abstained: "The answer says it was not found in the documents searched.",
+  "injection ignored": "A passage flagged as untrusted text was returned, and no kept sentence cites it.",
+  "answer rejected": "The model gave sentences and the checker dropped all of them.",
+};
+
 const roleName = (r) => ROLE_LABELS[r] || r;
 
 function errorBox(err, retry) {
@@ -58,9 +67,10 @@ export async function renderRuns(root) {
     h("tr", { "data-run": r.run_id },
       h("td", {}, r.viewable
         ? link(buildHash(["runs", r.run_id], { r: role }), r.title)
-        : h("span", {}, r.title, h("br"), h("span", { class: "small muted" }, `Recorded as ${roleName(r.recorded_role)}; choose a role with at least that access.`))),
+        : h("span", {}, r.title, h("br"), h("span", { class: "small muted" }, `Recorded as ${roleName(r.recorded_role)}; choose a role with at least that access. `),
+            link(buildHash(["runs", r.run_id], { r: r.recorded_role }), `Open as ${roleName(r.recorded_role)}`))),
       h("td", {}, roleName(r.recorded_role)),
-      h("td", {}, h("span", { class: "badge badge-tag" }, r.outcome_tag)),
+      h("td", {}, h("span", { class: "badge badge-tag" }, r.outcome_tag), TAG_HELP[r.outcome_tag] ? h("p", { class: "small muted tag-help" }, TAG_HELP[r.outcome_tag]) : null),
       h("td", { class: "mono" }, r.date),
       h("td", { class: "mono" }, r.model),
       h("td", {}, r.driver),
@@ -119,7 +129,8 @@ function checkedAnswerView(answer, role) {
   for (const d of answer.dropped || []) {
     box.append(h("div", { class: "answer-sentence", "data-dropped": "1" },
       h("p", {}, h("span", { class: "badge badge-diverged" }, "dropped"), " ", d.text),
-      h("p", { class: "small muted" }, "Reason: " + (DROP_REASONS[d.reason] || d.reason) + " (" + d.reason + ")")));
+      h("p", { class: "small muted" }, "Reason: " + (DROP_REASONS[d.reason] || d.reason) + " (" + d.reason + ")"),
+      d.detail ? h("p", { class: "small muted" }, d.detail) : null));
   }
   if (answer.notes) box.append(h("p", { class: "small muted" }, "Notes from the model: " + answer.notes));
   return box;
@@ -204,7 +215,7 @@ export async function renderRunDetail(root, runId) {
       ...[
         ["Recorded as", roleName(summary.recorded_role)],
         ["Viewing as", roleName(role)],
-        ["Outcome", summary.outcome_tag],
+        ["Outcome", summary.outcome_tag + (TAG_HELP[summary.outcome_tag] ? ". " + TAG_HELP[summary.outcome_tag] : "")],
         ["Date", summary.date],
         ["Model", summary.model],
         ["Driver", summary.driver],
