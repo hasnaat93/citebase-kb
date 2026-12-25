@@ -40,7 +40,9 @@ from tests.fixtures_index import fixture_role_index, passage_id_of  # noqa: E402
 
 FIXED_DATE = "2026-01-01"
 FIXED_COMMIT = "fixture"
-FIXTURE_FLOOR = FloorParams(min_bm25=1.0, min_cosine=0.1, min_coverage=0.5, calibrated=False)
+FIXTURE_FLOOR = FloorParams(
+    min_relative_bm25=1.0, min_cosine=0.1, min_coverage=0.5, calibrated=False
+)
 
 Q_DOOR = "How long can a trailer door stay open before the alarm goes off?"
 Q_CONTRACT = (
