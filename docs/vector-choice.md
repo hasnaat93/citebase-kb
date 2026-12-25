@@ -141,7 +141,7 @@ Recall@5 by fact with the floor on, as a caller sees it with k=5 (passages below
 | keyword queries (1 to 3 words) | 1.00 (n=16) | 1.00 (n=16) | 1.00 (n=12) | 1.00 (n=12) |
 | overall | 0.75 (n=35) | 0.75 (n=35) | 0.78 (n=23) | 0.78 (n=23) |
 
-The shared minimums: relative BM25 0.205776, cosine 0.113795, coverage 0.50. The calibration used 43 answerable dev questions (8 ranking misses left out) and 12 dev questions without an answer, of which the floor rejects 5.
+The shared minimums: relative BM25 0.205776, cosine 0.113795, coverage 0.50, and the relative BM25 a passage needs before its cosine counts 0.146265. The calibration used 43 answerable dev questions (8 ranking misses left out) and 12 dev questions without an answer, of which the floor rejects 5.
 
 | Role | answerable dev questions used | ranking misses |
 |---|---|---|

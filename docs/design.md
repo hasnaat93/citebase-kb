@@ -174,6 +174,10 @@ in `docs/results.md`, which `python scripts/make_results.py --write` regenerates
     answer in the documents: 2 of 4 dev and 1 of 4 test rejected (nonsense words are rejected;
     "weather forecast", "reefer colour" and "trailer price" pass because each word occurs in some
     passage);
+  - a query that mixes a word the role holds with words it does not passes the floor when the
+    known word is rare: "bitcoin price" is refused for support and engineer but passes for the
+    operations manager, whose documents mention a price once (coverage 0.5, relative BM25 above
+    the minimum). The floor is not a topic filter;
   - role nesting: over every eval question and every generated query, with superseded documents
     excluded and included, a role that sees all passages of a narrower role gets "not found" where
     the narrower one answers in 0 of 570 question cases and 0 of 7,733 generated cases (4 nested
@@ -189,6 +193,14 @@ in `docs/results.md`, which `python scripts/make_results.py --write` regenerates
     top 5 (before: 3 of 8 and 1 of 5). Recall with the floor on equals the floor-off value on both
     splits (0.75 dev, 0.78 test). The shipped floor answers "not found" for 11 of 12 paraphrases,
     which shows in recordings: BM25 misses them before the floor sees them.
+  The shared minimums are relative BM25 0.205776, cosine 0.113795, coverage 0.5, and a relative
+  BM25 of 0.146265 that a passage needs before its cosine counts (the smallest among the dev
+  questions that pass on cosine only; it separates two of the three restricted-for-role dev
+  questions that the cosine alone let through).
+  The test split was measured once, after the dev calibration, for the numbers above and no
+  test label was used for a choice. During development the role-nesting check (which asks every
+  question text, test included, and needs no label) was run three times; its only violations
+  were on one dev question and led to the borrowed-triples rule below.
   Two details: the lexical minimum is the weakest of all lexical dev questions (a first version let
   the cosine path rescue dev questions and then set it from the few left, which made it depend on
   the sample), and a dev question of a narrower role is also judged in the wider roles, because

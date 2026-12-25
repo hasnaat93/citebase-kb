@@ -1,6 +1,6 @@
 {
   "command": "python evals/run_retrieval.py",
-  "commit": "ea50d04",
+  "commit": "c2723fc",
   "config_hash": "5d06c3d6a93e",
   "date": "2026-12-25",
   "driver": null,
@@ -181,6 +181,7 @@
       "floor.min_cosine": 0.113795,
       "floor.min_coverage": 0.5,
       "floor.min_relative_bm25": 0.205776,
+      "floor.min_semantic_relative": 0.146265,
       "floor.ops_manager.dev_answerable_used": 7.0,
       "floor.ops_manager.dev_ranking_misses": 0.0,
       "floor.support.dev_answerable_used": 19.0,

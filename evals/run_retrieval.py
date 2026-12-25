@@ -265,6 +265,7 @@ def floor_report(
         ("min_relative_bm25", cal.floor.min_relative_bm25),
         ("min_cosine", cal.floor.min_cosine),
         ("min_coverage", cal.floor.min_coverage),
+        ("min_semantic_relative", cal.floor.min_semantic_relative),
         ("dev_answerable_used", cal.answerable_used),
         ("dev_ranking_misses", cal.ranking_misses),
         ("dev_unanswerable_seen", cal.unanswerable_seen),
@@ -760,7 +761,9 @@ def render_notes(out: dict[str, Any], today: str) -> str:
     lines += [
         "",
         f"The shared minimums: relative BM25 {cal.floor.min_relative_bm25:.6f}, cosine "
-        f"{cal.floor.min_cosine:.6f}, coverage {cal.floor.min_coverage:.2f}. The calibration used "
+        f"{cal.floor.min_cosine:.6f}, coverage {cal.floor.min_coverage:.2f}, and the relative BM25 "
+        f"a passage needs before its cosine counts {cal.floor.min_semantic_relative:.6f}. The "
+        "calibration used "
         f"{cal.answerable_used} answerable dev questions ({cal.ranking_misses} ranking misses left "
         f"out) and {cal.unanswerable_seen} dev questions without an answer, of which the floor "
         f"rejects {cal.unanswerable_rejected}.",

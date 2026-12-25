@@ -52,6 +52,9 @@ def test_every_role_index_ships_the_same_calibrated_floor(report: RetrievalRepor
     assert floor.min_relative_bm25 == pytest.approx(stored["floor.min_relative_bm25"], abs=1e-6)
     assert floor.min_cosine == pytest.approx(stored["floor.min_cosine"], abs=1e-6)
     assert floor.min_coverage == pytest.approx(stored["floor.min_coverage"])
+    assert floor.min_semantic_relative == pytest.approx(
+        stored["floor.min_semantic_relative"], abs=1e-6
+    )
 
 
 def test_unanswerable_and_unauthorised_questions_behave_as_committed(
