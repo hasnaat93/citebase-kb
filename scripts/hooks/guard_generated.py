@@ -35,10 +35,21 @@ def _fold(part: str) -> str:
     return part.casefold() if FOLD_CASE else part
 
 
+def _without_extended_prefix(file_path: str) -> str:
+    """Windows accepts `\\\\?\\C:\\x` and `\\\\.\\C:\\x` for the same file as `C:\\x`."""
+    for prefix in ("\\\\?\\UNC\\", "\\\\.\\UNC\\"):
+        if file_path.upper().startswith(prefix.upper()):
+            return "\\\\" + file_path[len(prefix) :]
+    for prefix in ("\\\\?\\", "\\\\.\\"):
+        if file_path.startswith(prefix):
+            return file_path[len(prefix) :]
+    return file_path
+
+
 def relative_posix(file_path: str, project: Path) -> PurePosixPath | None:
     """The file's path below the project as a posix path, or None when it is outside."""
     root = _real(project)
-    target = Path(file_path)
+    target = Path(_without_extended_prefix(file_path))
     if not target.is_absolute():
         target = root / target
     target = _real(target)

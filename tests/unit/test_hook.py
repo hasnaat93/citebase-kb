@@ -127,6 +127,36 @@ def test_windows_backslashes_with_a_drive_letter_in_either_case(project: Path) -
 
 
 @pytest.mark.skipif(not ON_WINDOWS, reason="backslash paths and drive letters are Windows only")
+def test_windows_extended_length_prefixes_do_not_hide_a_generated_folder(project: Path) -> None:
+    bs = chr(92)
+    for prefix in (bs * 2 + "?" + bs, bs * 2 + "." + bs):
+        assert run_hook(project, prefix + str(project / "traces" / "r1.json")).returncode == 2
+        assert run_hook(project, prefix + str(project / "corpus" / "out" / "a.md")).returncode == 2
+        assert run_hook(project, prefix + str(project / "src" / "a.py")).returncode == 0
+
+
+def test_the_extended_prefix_is_stripped_before_the_path_is_read() -> None:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "guard_generated",
+        Path(__file__).resolve().parents[2] / "scripts" / "hooks" / "guard_generated.py",
+    )
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    bs = chr(92)
+    strip = module._without_extended_prefix
+    assert (
+        strip(bs * 2 + "?" + bs + "C:" + bs + "p" + bs + "traces")
+        == "C:" + bs + "p" + bs + "traces"
+    )
+    assert strip(bs * 2 + "." + bs + "C:" + bs + "x") == "C:" + bs + "x"
+    assert strip(bs * 2 + "?" + bs + "UNC" + bs + "srv" + bs + "sh") == bs * 2 + "srv" + bs + "sh"
+    assert strip("src/a.py") == "src/a.py" and strip("C:" + bs + "x") == "C:" + bs + "x"
+
+
+@pytest.mark.skipif(not ON_WINDOWS, reason="backslash paths and drive letters are Windows only")
 def test_windows_relative_path_with_backslashes(project: Path) -> None:
     assert run_hook(project, "corpus\\out\\KB-001.pdf").returncode == 2
     assert run_hook(project, "src\\..\\traces\\r1.json").returncode == 2
