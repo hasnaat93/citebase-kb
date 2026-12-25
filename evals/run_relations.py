@@ -1,7 +1,7 @@
 """Conflict detector: fix the thresholds on the tuning pairs (plan 3.5, AC11, tuning half).
 
     python evals/run_relations.py --tune [--corpus DIR] [--no-write-config] [--results PATH]
-    python evals/run_relations.py --report [--corpus DIR] [--date YYYY-MM-DD]
+    python evals/run_relations.py --report [--corpus DIR] [--date YYYY-MM-DD] [--out-dir DIR]
 
 Protocol. Only corpus.spec.TUNING_CONFLICT_PAIRS and corpus.spec.LOOKALIKE_PAIRS are consulted.
 Unless --corpus is given, the corpus is generated in a temporary folder WITHOUT the held-out
@@ -507,6 +507,9 @@ def main() -> int:
     ap.add_argument("--corpus", type=Path, help="a corpus folder without held-out paragraphs")
     ap.add_argument("--no-write-config", action="store_true")
     ap.add_argument("--results", type=Path, default=RESULTS_PATH)
+    ap.add_argument(
+        "--out-dir", type=Path, default=RESULTS_PATH.parent, help="where --report writes its file"
+    )
     ap.add_argument("--config-path", type=Path, default=CONFIG_PATH)
     args = ap.parse_args()
     if args.report == args.tune:
@@ -517,7 +520,7 @@ def main() -> int:
         result = report(args.corpus or config.CORPUS_DIR)
         print_report(result)
         today = args.date or datetime.date.today().isoformat()
-        print(f"wrote {write_report(result, today, RESULTS_PATH.parent)}")
+        print(f"wrote {write_report(result, today, args.out_dir)}")
         return 0
     if args.corpus is not None:
         result = tune(args.corpus)

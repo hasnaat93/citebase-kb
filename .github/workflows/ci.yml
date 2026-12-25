@@ -65,7 +65,7 @@ jobs:
 
       - name: ASGI entry smoke and deploy smoke script against a local server
         run: |
-          uv run --no-sync python -m uvicorn index:app --host 127.0.0.1 --port 8123 &
+          CITEBASE_DEV_STATIC=1 uv run --no-sync python -m uvicorn index:app --host 127.0.0.1 --port 8123 &
           pid=$!
           trap 'kill "$pid"' EXIT
           for _ in $(seq 1 30); do
