@@ -45,7 +45,7 @@ jobs:
       #    evals/run_checker_mutations.py and evals/run_leakage.py and compares the numbers with
       #    the committed result files.
       - name: Tests
-        run: uv run --no-sync pytest tests/unit tests/integration tests/mcp tests/contract
+        run: uv run --no-sync pytest --durations=10 tests/unit tests/integration tests/mcp tests/contract
 
       - name: Contrast of the stylesheet
         run: uv run --no-sync python scripts/check_contrast.py
