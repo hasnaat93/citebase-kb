@@ -19,7 +19,6 @@ CORPUS_DIR: Final[Path] = ROOT / "corpus" / "out"
 FACTS_PATH: Final[Path] = ROOT / "corpus" / "facts.json"
 INDEX_DIR: Final[Path] = ROOT / "data" / "index"
 TRACES_DIR: Final[Path] = ROOT / "traces"
-EVALS_DIR: Final[Path] = ROOT / "evals"
 RESULTS_DIR: Final[Path] = ROOT / "evals" / "results"
 QUESTIONS_PATH: Final[Path] = ROOT / "evals" / "questions.jsonl"
 KEYWORD_QUESTIONS_PATH: Final[Path] = ROOT / "evals" / "keyword_questions.jsonl"
@@ -43,9 +42,6 @@ ROLE_GROUPS: Final[dict[Role, frozenset[Group]]] = {
 NOT_FOUND_PHRASE: Final[str] = "not found in the documents searched"
 NOT_FOUND_ANSWER: Final[str] = "Not found in the documents searched."
 INVENTED_LABEL: Final[str] = "Kestrel Cold Logistics is an invented company. Synthetic data."
-FOOTER_TEXT: Final[str] = (
-    "Portfolio project by Hasnat Ahmed \u00b7 synthetic data \u00b7 source on GitHub"
-)
 SECURITY_STATEMENT: Final[str] = (
     "The hosted role switch is a demo over public synthetic data, not a login; the claim tested "
     "here is that a trusted principal passed to retrieval cannot see ranking influence from "
@@ -76,9 +72,7 @@ AS_OF_DATE: Final[str] = "2026-01-01"
 # ---------------------------------------------------------------- chunking and ids
 CHUNK_WORDS: Final[int] = 180
 PASSAGE_ID_PREFIX: Final[str] = "p_"
-PASSAGE_ID_RE: Final[str] = r"^p_[0-9a-f]{8}$"
 DOC_ID_RE: Final[str] = r"^KB-\d{3}$"
-HEADING_RE: Final[str] = r"^\d+(\.\d+)*\s+\S"
 
 # ---------------------------------------------------------------- retrieval
 BM25_K1: Final[float] = 1.2
@@ -96,7 +90,6 @@ DEFAULT_MODE: SearchMode = "bm25"
 FLOOR_MIN_COVERAGE: Final[float] = 0.5
 SNIPPET_CHARS: Final[int] = 300
 DEFAULT_TOP_K: Final[int] = 5
-MAX_TOP_K: Final[int] = 8
 API_MAX_K: Final[int] = 10
 
 # ---------------------------------------------------------------- relations (AC11)

@@ -18,13 +18,14 @@ import pytest
 from pypdf import PdfReader
 
 import corpus.content as content_pkg
-from citebase.config import AS_OF_DATE, HEADING_RE
+from citebase.config import AS_OF_DATE
 from corpus.content import _apply
 from corpus.generate import generate
 from corpus.layout import block_facts, block_text, file_name, place_blocks, validate_spec
 from corpus.spec import Addition, Bullets, DocSpec, Fact, Heading, Para
 
 IDS = [f"KB-{n:03d}" for n in range(1, 17)]
+HEADING_RE = r"^\d+(\.\d+)*\s+\S"  # a numbered heading line, as the parsers read it
 PDF_PAGES = {
     "KB-002": 3,
     "KB-003": 3,

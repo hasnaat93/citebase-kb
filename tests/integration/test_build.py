@@ -45,7 +45,7 @@ EXPECTED_DOCS: dict[Role, int] = {
     "compliance": 30,
 }
 INDEX_FILES = ("docs.json", "chunks.json", "bm25.json", "vec.npz", "relations.json", "meta.json")
-PASSAGE_ID = re.compile(config.PASSAGE_ID_RE)
+PASSAGE_ID = re.compile(r"^p_[0-9a-f]{8}$")
 
 
 @pytest.fixture(scope="module")

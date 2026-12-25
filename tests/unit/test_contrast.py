@@ -20,12 +20,13 @@ from types import ModuleType
 
 import pytest
 
-from citebase.config import FOOTER_TEXT, QUESTIONS_PATH, ROLES, SECURITY_STATEMENT
+from citebase.config import QUESTIONS_PATH, ROLES, SECURITY_STATEMENT
 from citebase.retrieval.tokenize import stem
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC = ROOT / "public"
 CSS = PUBLIC / "app.css"
+FOOTER_TEXT = "Portfolio project by Hasnat Ahmed \u00b7 synthetic data \u00b7 source on GitHub"
 SCRIPT = ROOT / "scripts" / "check_contrast.py"
 
 
