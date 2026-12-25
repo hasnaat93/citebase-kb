@@ -36,7 +36,8 @@ def _fold(part: str) -> str:
 
 
 def _without_extended_prefix(file_path: str) -> str:
-    """Windows accepts `\\\\?\\C:\\x` and `\\\\.\\C:\\x` for the same file as `C:\\x`."""
+    """Windows accepts an extended-length (or device) prefix before a drive path and means the
+    same file. Take the prefix off so the folder check sees the ordinary path."""
     for prefix in ("\\\\?\\UNC\\", "\\\\.\\UNC\\"):
         if file_path.upper().startswith(prefix.upper()):
             return "\\\\" + file_path[len(prefix) :]
