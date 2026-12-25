@@ -1,4 +1,4 @@
-"""AC21: document deletion and index refresh work (plan 6.2).
+"""AC21: document deletion and index refresh work.
 
 One copy of the generated corpus is changed twice and all four role indexes are rebuilt each time:
 

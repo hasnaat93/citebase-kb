@@ -1,4 +1,4 @@
-"""The MCP server (plan 3.8, 6.3, AC8): five read-only tools, typed results equal to the library's.
+"""The MCP server (AC8): five read-only tools, typed results equal to the library's.
 
 Each behaviour is checked in memory (`Client(server)`) and, for the ones that matter on the wire,
 over a real stdio subprocess started with the venv's python.

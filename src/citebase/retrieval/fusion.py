@@ -1,4 +1,4 @@
-"""Reciprocal rank fusion, k = config.RRF_K (plan 3.5). Owner: retrieval worker."""
+"""Reciprocal rank fusion, k = config.RRF_K."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""AC10, deterministic half, as measured and committed (plan 3.5, evidence floor).
+"""AC10, deterministic half, as measured and committed.
 
 The retrieval result file records, per question, whether the shipped floor behaves as intended
 (`floor_accuracy["case.<id>"]`: 1.0 when an unanswerable or unauthorised question is rejected

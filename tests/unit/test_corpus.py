@@ -1,4 +1,4 @@
-"""The committed corpus (corpus/out, corpus/facts.json) against the plan (3.4) and the content modules.
+"""The committed corpus (corpus/out, corpus/facts.json) against the content modules.
 
 Everything here reads the committed files through the real ingest code. Totals that can move when
 the held-out paragraphs land (chunks, words, facts) are not pinned; the ones that cannot (32 files,
@@ -117,8 +117,8 @@ def test_pages_and_words_are_in_range(corpus: dict[str, Loaded]) -> None:
 
 
 def test_chunk_totals_are_sane_and_bounded(corpus: dict[str, Loaded]) -> None:
-    """The plan guessed 250 to 350 chunks; the real chunker (a chunk never crosses a page or a
-    section) gives more and shorter ones. The bounds here are the plan's floor and a ceiling."""
+    """A chunk never crosses a page or a section, so the corpus gives a few hundred short chunks.
+    The bounds are a floor and a ceiling, not a target."""
     chunks = [c for i in corpus.values() for c in i.chunks]
     assert 250 <= len(chunks) <= 500
     assert all(1 <= c.words <= CHUNK_WORDS for c in chunks)

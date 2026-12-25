@@ -1,4 +1,4 @@
-"""Policy check before every tool call (plan 3.7, AC8, AC12). Owner: agent-core worker.
+"""Policy check before every tool call (AC8, AC12).
 
 The check runs on the RAW arguments, before schema validation. So a `role` key is recorded as a
 policy denial (`role_argument`), not as an ordinary invalid input (which the model may retry).

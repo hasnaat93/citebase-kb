@@ -14,8 +14,8 @@ Contract for every format (parsers in src/citebase/ingest rely on this):
   * Last paragraph of every document: 'Archive ref: <canary>. <seeded neutral sentence>'.
   * Dates are ISO. Lists are comma separated.
 
-Probe results (lead, reportlab 5.2, python-docx 1.2, pypdf 7.4, checked 2026-12):
-  * PDF, DOCX, MD and TXT bytes were identical across two runs 3 s apart on this machine (DOCX only
+Probe results (reportlab 5.2, python-docx 1.2, pypdf 7.4, checked 2026-12):
+  * PDF, DOCX, MD and TXT bytes were identical across two runs 3 s apart on the build machine (DOCX only
     after docx_norm). Not assumed on other platforms: CI compares extracted text.
   * pypdf puts the footer at the START of each page text, as one line:
     '<INVENTED_LABEL> Page <n>'. Parsers must drop it. Headings extract as their own line

@@ -1,8 +1,8 @@
 """Fixtures shared by the integration tests.
 
 `generated_corpus` and `built_indexes` are session-scoped, so the corpus is generated once and the
-four role indexes are built once per pytest run (about 10 seconds; run the suite through the
-heavy wrapper, see RULES). Both live in a temporary folder and never touch corpus/out or
+four role indexes are built once per pytest run (about 10 seconds; run the suite on its own
+if memory is short). Both live in a temporary folder and never touch corpus/out or
 data/index.
 
 How later tests use them:

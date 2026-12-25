@@ -1,4 +1,4 @@
-"""Rewrite a saved DOCX zip so its bytes do not depend on when it was written (plan 3.4).
+"""Rewrite a saved DOCX zip so its bytes do not depend on when it was written.
 
 Entries copied in sorted name order, fixed ZipInfo.date_time, one compression setting, fixed
 external_attr and create_system. Combined with fixed core properties this makes the bytes

@@ -1,4 +1,4 @@
-"""agent.policy: unknown tools, role-like arguments, per-tool and total caps (plan 3.7, AC8, AC12)."""
+"""agent.policy: unknown tools, role-like arguments, per-tool and total caps (AC8, AC12)."""
 
 from __future__ import annotations
 

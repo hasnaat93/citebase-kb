@@ -1,4 +1,4 @@
-"""Documents and chunks (plan 3.4)."""
+"""Documents and chunks."""
 
 from __future__ import annotations
 

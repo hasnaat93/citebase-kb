@@ -1,4 +1,4 @@
-"""Tokenizer and stemmer (plan 3.5)."""
+"""Tokenizer and stemmer."""
 
 from __future__ import annotations
 

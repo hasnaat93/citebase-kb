@@ -1,4 +1,4 @@
-"""Contrast check and static checks of the web UI in public/ (plan 5, AC20 static half).
+"""Contrast check and static checks of the web UI in public/ (AC20).
 
 The behaviour of the screens (rendering against a real API, focus, overflow, console errors) is
 exercised in a browser, not here. What can be asserted without one lives in this file: colour
@@ -51,11 +51,11 @@ def test_every_colour_pair_in_the_stylesheet_passes() -> None:
     bad = [f"{r.what}: {r.ratio} {r.note}" for r in cc.failures(rows)]
     assert not bad, bad
     kinds = {r.kind for r in rows}
-    assert {"plan", "extra", "palette", "rule-text", "rule-border"} <= kinds
+    assert {"design", "extra", "palette", "rule-text", "rule-border"} <= kinds
 
 
-def test_plan_ratios_are_the_ones_the_plan_prints() -> None:
-    notes = [r.note for r in cc.check_css(css_text()) if r.kind == "plan" and r.note]
+def test_stated_ratios_are_the_computed_ones() -> None:
+    notes = [r.note for r in cc.check_css(css_text()) if r.kind == "design" and r.note]
     assert not notes, notes
 
 

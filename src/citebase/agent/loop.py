@@ -1,6 +1,6 @@
-"""The agent loop: owned by this repo, model driver swappable (plan 3.7, AC13).
+"""The agent loop: owned by this repo, model driver swappable (AC13).
 
-Owner: agent-core worker. run_agent asks the driver for the next step, runs the policy check,
+run_agent asks the driver for the next step, runs the policy check,
 validates tool input, runs the tool, appends ALL results of one assistant turn in ONE user turn,
 and repeats with limits: config.MAX_MODEL_STEPS, MAX_TOOL_CALLS, MAX_WALL_SECONDS,
 MAX_INVALID_INPUT (third aborts with aborted_invalid_input), TOOL_OUTPUT_CHARS, one repair retry

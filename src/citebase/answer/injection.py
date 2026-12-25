@@ -1,4 +1,4 @@
-"""Prompt-injection scan of passage text (plan 3.4 T8, AC12). Owner: ingest worker.
+"""Prompt-injection scan of passage text (AC12).
 
 Lives in answer/ and not in ingest/ because the checker uses it at run time and ingest is
 build-time only (never imported by the hosted function).

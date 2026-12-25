@@ -1,4 +1,4 @@
-"""Honest replay on fixture traces (plan 4, AC16): live tools, digests, stop at first divergence.
+"""Honest replay on fixture traces (AC16): live tools, digests, stop at first divergence.
 
 The traces are tests/fixtures/traces/*.json, made by the real loop with a scripted driver. They
 are not recordings of a model.

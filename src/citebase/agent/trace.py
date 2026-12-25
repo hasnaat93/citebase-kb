@@ -1,4 +1,4 @@
-"""Trace hashing, saving and loading (plan 3.7, 4, AC16, AC17). Owner: agent-core worker.
+"""Trace hashing, saving and loading (AC16, AC17).
 
 Rules this module enforces:
 

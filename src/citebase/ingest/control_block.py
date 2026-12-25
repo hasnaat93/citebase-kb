@@ -1,4 +1,4 @@
-"""Control block parsing, shared by all four formats (plan 3.4). Owner: ingest worker.
+"""Control block parsing, shared by all four formats.
 
 Every file starts with the same twelve 'Key: value' pairs (CONTROL_KEYS, same order). The format
 parsers only find the pairs; this module turns them into a validated ControlBlock.

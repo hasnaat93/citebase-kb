@@ -1,4 +1,4 @@
-"""Check functions for the permission test suite (plan 3.2; AC5, AC6a, AC6b, AC7, AC12, AC21).
+"""Check functions for the permission test suite (AC5, AC6a, AC6b, AC7, AC12, AC21).
 
 Every `check_*` function takes what it needs and RETURNS a `CheckResult` (how many cases it ran
 and a list of violations). It never asserts. That is deliberate:

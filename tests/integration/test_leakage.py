@@ -1,4 +1,4 @@
-"""AC6a and AC6b: a role cannot learn that a restricted document exists (plan 3.2, 7).
+"""AC6a and AC6b: a role cannot learn that a restricted document exists.
 
 AC6a. A new random token on every run, and the canary of every document the role cannot see,
 return exactly the constant floor-empty response, byte-equal to a nonsense query. Forbidden,

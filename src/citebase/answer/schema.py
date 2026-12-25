@@ -1,4 +1,4 @@
-"""Final-answer JSON schema and parsing (plan 3.6). Owner: answer-safety worker.
+"""Final-answer JSON schema and parsing.
 
 The model's final text is JSON:
 {"sentences": [{"text": str, "citations": [{"passage_id": str, "quote": str}]}],

@@ -1,4 +1,4 @@
-"""agent.trace: decisions hash, save and load, scrubbing of environment fields (plan 4, AC16, AC17)."""
+"""agent.trace: decisions hash, save and load, scrubbing of environment fields (AC16, AC17)."""
 
 from __future__ import annotations
 

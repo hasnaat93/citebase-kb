@@ -1,4 +1,4 @@
-"""Scrub patterns and the repo scan (plan 6.5, AC17).
+"""Scrub patterns and the repo scan (AC17).
 
 Patterns come from the current environment at run time. Every bad string in this file is
 assembled from pieces, so the file itself holds no user name, home path, drive path, address,
@@ -213,7 +213,7 @@ def test_repository_files_hold_no_personal_string(repo_root: Path) -> None:
 
 @pytest.fixture
 def posix_environment(monkeypatch: pytest.MonkeyPatch) -> str:
-    """A Linux-shaped environment (home under /home), as on CI, whatever this machine is."""
+    """A Linux-shaped environment (home under /home), as on CI, whatever the developer machine is."""
     name = "someone"
     monkeypatch.setattr(scrub, "_home_string", lambda: "/" + "home" + "/" + name)
     monkeypatch.setattr(scrub, "_user_names", lambda: [name])

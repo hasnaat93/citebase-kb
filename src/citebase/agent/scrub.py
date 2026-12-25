@@ -1,6 +1,6 @@
-"""Scrub environment strings out of traces and scan the repo for them (plan 6.5, AC17).
+"""Scrub environment strings out of traces and scan the repo for them (AC17).
 
-Owner: answer-safety worker. Patterns are built at RUN TIME from the current user name, home
+Patterns are built at RUN TIME from the current user name, home
 directory, UUID-shaped session ids, 'sk-ant-' keys, drive-letter paths, /home/ and /Users/
 paths, and emails other than the public one (hasnaat93@gmail.com), so this repo never contains
 them. scrub_text() only touches environment fields; it must never change model text.

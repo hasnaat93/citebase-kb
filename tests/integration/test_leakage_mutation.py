@@ -1,4 +1,4 @@
-"""AC7: the leakage checks can fail (plan 3.2, 7; course 2, diligence).
+"""AC7: the leakage checks can fail.
 
 A leakage test that cannot fail proves nothing, so each check family from AC5, AC6a and AC6b is
 run, through the very same functions (leakage_helpers.run_checks_on), against designs that DO

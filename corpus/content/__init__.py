@@ -1,7 +1,7 @@
 """Content registry. Every module in this package that defines `DOCS: list[DocSpec]` is picked up
 automatically (sorted by module name); `heldout.py` defines `ADDITIONS: list[Addition]` instead.
 
-Module naming: content modules written in wave 1 are named `a_<topic>.py` (KB-001 to KB-016) and
+Module naming: the first content modules are named `a_<topic>.py` (KB-001 to KB-016) and
 `b_<topic>.py` (KB-017 to KB-032). A module may hold one or several documents.
 """
 

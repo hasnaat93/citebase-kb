@@ -1,4 +1,4 @@
-"""Evidence floor: rule, hard bounds, calibration (plan 3.5)."""
+"""Evidence floor: rule, hard bounds, calibration."""
 
 from __future__ import annotations
 

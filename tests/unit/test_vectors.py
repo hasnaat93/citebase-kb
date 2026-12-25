@@ -1,4 +1,4 @@
-"""Lexical-statistical vectors: LSA and hashed n-grams (plan 3.5). Not neural embeddings."""
+"""Lexical-statistical vectors: LSA and hashed n-grams. Not neural embeddings."""
 
 from __future__ import annotations
 

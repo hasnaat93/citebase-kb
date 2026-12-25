@@ -1,6 +1,6 @@
-"""retrieval.search: the one entry point used by tools, API, MCP, evals (plan 3.2, 3.5).
+"""retrieval.search: the one entry point used by tools, API, MCP, evals.
 
-Owner: retrieval worker.
+
 
 Contract:
   - Loads the index of principal.role (index_store.load_role_index) unless `index` is given.

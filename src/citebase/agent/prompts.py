@@ -1,4 +1,4 @@
-"""System prompt variants (plan 3.7, 4). Owner: agent-core worker.
+"""System prompt variants.
 
 PROMPTS["standard"] and PROMPTS["permissive"]. The permissive variant differs from the standard
 one in a single rule: it adds 'you may add helpful context from general knowledge'. It is used

@@ -1,6 +1,6 @@
-"""Parse a corpus file into pages and heading-tagged text (plan 3.4).
+"""Parse a corpus file into pages and heading-tagged text.
 
-Owner: ingest worker. Contract: parse_file never needs the generator; it reads only the file.
+Contract: parse_file never needs the generator; it reads only the file.
 The layout it relies on is written down in corpus/layout.py (label, control block, title, body).
 
 Body text is every line after the title: headings and paragraphs. The control block, the title

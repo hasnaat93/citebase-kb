@@ -1,4 +1,4 @@
-"""Replay driver: returns the recorded DriverStep for step_index. Owner: agent-core worker.
+"""Replay driver: returns the recorded DriverStep for step_index.
 
 Only the model's decisions come from the recording. Tools, validation, policy and the answer
 checker still run for real in the loop that calls this driver.

@@ -1,4 +1,4 @@
-"""WCAG contrast check for the web UI (plan 5 Identity, AC20).
+"""WCAG contrast check for the web UI (AC20).
 
     python scripts/check_contrast.py            # prints every pair, exit 1 on any failure
     python scripts/check_contrast.py --css FILE # check another stylesheet
@@ -6,9 +6,9 @@
 `public/app.css` is the only place colours are defined: custom properties in its `:root` block.
 This script recomputes the WCAG 2.x ratio (relative luminance, sRGB) for
 
-1. every pair listed in plan 5 Identity (PLAN_PAIRS), with the ratio the plan states printed next
-   to the computed one, and the plan's hex values compared with the stylesheet's;
-2. a few extra pairs the screens use that the plan does not list (EXTRA_PAIRS);
+1. every pair of the stylesheet's palette (DESIGN_PAIRS), with the ratio stated here printed next
+   to the computed one, and the palette's hex values compared with the stylesheet's;
+2. a few extra pairs the screens use that listed here only as extras (EXTRA_PAIRS);
 3. every rule in the stylesheet that sets `color` and a background through var(): the pair must
    reach 4.5;
 4. every rule that sets `color` through var() and no background: the colour must reach 4.5 on
@@ -35,9 +35,9 @@ DEFAULT_CSS = ROOT / "public" / "app.css"
 TEXT_MIN = 4.5
 UI_MIN = 3.0
 
-# The palette as written in plan 5 Identity (and the extra tints this UI adds). The stylesheet
+# The palette (and the extra tints this UI adds). The stylesheet
 # must carry exactly these values.
-PLAN_PALETTE: dict[str, str] = {
+DESIGN_PALETTE: dict[str, str] = {
     "paper": "#F4F7F8",
     "white": "#FFFFFF",
     "ink": "#12202B",
@@ -65,11 +65,11 @@ class Pair:
     fg: str
     bg: str
     minimum: float
-    stated: float | None  # the ratio the plan prints, None for pairs the plan does not list
+    stated: float | None  # the ratio stated in this file, None for pairs it does not state
     what: str
 
 
-PLAN_PAIRS: tuple[Pair, ...] = (
+DESIGN_PAIRS: tuple[Pair, ...] = (
     Pair("ink", "paper", TEXT_MIN, 15.4, "body text on paper"),
     Pair("muted", "paper", TEXT_MIN, 7.0, "muted text on paper"),
     Pair("muted", "white", TEXT_MIN, 7.5, "muted text on white panels"),
@@ -132,7 +132,7 @@ def ratio(fg: str, bg: str) -> float:
 
 @dataclass(frozen=True)
 class Row:
-    kind: str  # plan | extra | rule-text | rule-border | palette | raw-colour
+    kind: str  # design | extra | rule-text | rule-border | palette | raw-colour
     what: str
     ratio: float | None
     minimum: float | None
@@ -168,8 +168,8 @@ def check_css(css: str) -> list[Row]:
     plain = strip_comments(css)
     colours = root_variables(css)
 
-    # 1. the palette in the stylesheet is the palette in the plan
-    for name, wanted in {**PLAN_PALETTE, **EXTRA_PALETTE}.items():
+    # 1. the palette in the stylesheet is the palette stated here
+    for name, wanted in {**DESIGN_PALETTE, **EXTRA_PALETTE}.items():
         got = colours.get(name)
         ok = got is not None and got.upper() == wanted.upper()
         rows.append(
@@ -181,7 +181,7 @@ def check_css(css: str) -> list[Row]:
         return v if v is not None and _HEX.match(v) else None
 
     # 2. listed pairs
-    for kind, pairs in (("plan", PLAN_PAIRS), ("extra", EXTRA_PAIRS)):
+    for kind, pairs in (("design", DESIGN_PAIRS), ("extra", EXTRA_PAIRS)):
         for p in pairs:
             fg, bg = value_of(p.fg), value_of(p.bg)
             if fg is None or bg is None:
@@ -192,7 +192,7 @@ def check_css(css: str) -> list[Row]:
             r = ratio(fg, bg)
             note = ""
             if p.stated is not None and abs(round(r, 1) - p.stated) > 0.05:
-                note = f"plan states {p.stated}, computed {r:.2f}"
+                note = f"design states {p.stated}, computed {r:.2f}"
             rows.append(
                 Row(kind, f"{p.fg} on {p.bg}: {p.what}", r, p.minimum, r >= p.minimum, note)
             )

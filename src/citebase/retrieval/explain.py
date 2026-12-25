@@ -1,4 +1,4 @@
-"""Build the Explanation payload for a hit (plan 3.10). Owner: retrieval worker."""
+"""Build the Explanation payload for a hit."""
 
 from __future__ import annotations
 

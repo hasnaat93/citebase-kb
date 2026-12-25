@@ -1,4 +1,4 @@
-"""Seeded generator: renders every DocSpec into PDF, DOCX, MD or TXT (plan 3.4).
+"""Seeded generator: renders every DocSpec into PDF, DOCX, MD or TXT.
 
     python corpus/generate.py [--out DIR] [--only KB-001 KB-002 ...] [--no-heldout] [--facts PATH]
 

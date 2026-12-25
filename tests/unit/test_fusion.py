@@ -1,4 +1,4 @@
-"""Reciprocal rank fusion (plan 3.5)."""
+"""Reciprocal rank fusion."""
 
 from __future__ import annotations
 

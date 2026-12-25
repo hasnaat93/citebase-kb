@@ -1,5 +1,5 @@
 """Retrieval measurement and floor calibration shared by evals/run_retrieval.py,
-scripts/build_index.py (--calibrate) and the tests (plan 3.5, 6.4, AC4, AC10).
+scripts/build_index.py (--calibrate) and the tests (AC4, AC10).
 
 Dev-time code: nothing in the hosted function imports it. It needs numpy and pydantic only; the
 callers hand it parsed documents and chunks, so it never opens a PDF or a DOCX.
@@ -13,7 +13,7 @@ word comparison). `unmatched_gold` lists any gold fact no chunk of the role hold
 treats a non-empty list as an error, so a recall figure is never computed on facts that cannot
 be found.
 
-Metrics, per question (plan 3.5), over the first 5 ranked chunks:
+Metrics, per question, over the first 5 ranked chunks:
 
   recall@5     share of the gold facts that some chunk in the top 5 contains (a fact counts once
                however many chunks contain it)
@@ -31,8 +31,7 @@ from __future__ import annotations
 import dataclasses
 import gc
 import json
-from collections import defaultdict
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -64,7 +63,7 @@ MRR_DEPTH = 10  # the API and the strip never go deeper
 BOOTSTRAP_RESAMPLES = 1000
 BOOTSTRAP_SEED = 20260105
 KINDS_WITH_GOLD = ("single", "multi", "paraphrase", "superseded", "conflict", "restricted")
-# Simplest first. Plan 3.5 orders BM25 only, then the n-gram vectors, then LSA; each hybrid sits
+# Simplest first: BM25 only, then the n-gram vectors, then LSA; each hybrid sits
 # right after the vector method it adds to BM25 (it is that method plus BM25), fixed here before
 # any result was seen.
 SIMPLICITY_ORDER = ("bm25", "ngram", "hybrid_ngram", "lsa", "hybrid_lsa")
@@ -343,7 +342,7 @@ def gold_is_judged(index: RoleIndex, role_eval: RoleEval, q: Question, mode: Sea
 def calibrate_role(
     index: RoleIndex, role_eval: RoleEval, dev_questions: Iterable[Question], mode: SearchMode
 ) -> FloorCalibration:
-    """Per role floor from the dev questions of that role (plan 3.5). Uses retrieval.floor.
+    """Per role floor from the dev questions of that role. Uses retrieval.floor.
     calibrate_floor on the exact triples search() judges in the shipped mode, one per gold fact
     found in the floor-off top 5, so no fact that the ranking found is lost to the floor
     (recall@5 by fact with the floor on is at least the floor-off value on the dev split)."""
@@ -413,7 +412,7 @@ def release(*objects: object) -> None:
 def choose_method(
     dev_overall: dict[str, float], dev_paraphrase: dict[str, float]
 ) -> tuple[str, str]:
-    """Plan 3.5 decision rule, exactly: among the methods whose overall dev recall@5 is no more
+    """The decision rule, exactly: among the methods whose overall dev recall@5 is no more
     than MAX_RECALL_LOSS below BM25's, take the highest dev recall@5 on the paraphrase kind; ties
     go to the simpler method in SIMPLICITY_ORDER. Returns (method, reason)."""
     baseline = dev_overall["bm25"]
@@ -438,16 +437,6 @@ def choose_method(
         )
     )
     return chosen, reason
-
-
-def group_by(items: Iterable[tuple[str, QuestionScore]]) -> dict[str, list[QuestionScore]]:
-    out: dict[str, list[QuestionScore]] = defaultdict(list)
-    for key, score in items:
-        out[key].append(score)
-    return dict(out)
-
-
-Progress = Callable[[str], None]
 
 
 def calibrate_index_dir(

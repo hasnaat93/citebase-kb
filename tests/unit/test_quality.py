@@ -1,4 +1,4 @@
-"""The quality report (plan 3.8) on the hand-made fixture index.
+"""The quality report on the hand-made fixture index.
 
 Every finding type is checked against a fixture where the answer is known, including the cases
 that must stay empty (a role that cannot see a document must not be told about it).

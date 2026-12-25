@@ -1,4 +1,4 @@
-"""Tokenizer (plan 3.5). Owner: retrieval worker. No library.
+"""Tokenizer. No library.
 
 Pipeline: NFKC, lowercase, remove soft hyphens (U+00AD), drop possessive 's and apostrophes,
 split on anything that is not a letter or digit, keep a dot between digits ("3.5", "v2.1") and

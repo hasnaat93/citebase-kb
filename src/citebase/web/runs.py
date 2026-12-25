@@ -1,4 +1,4 @@
-"""Routes for /api/runs (plan 4, AC16). Owner: agent-core worker. The app includes `router`.
+"""Routes for /api/runs (AC16). The app includes `router`.
 
 GET /runs?role=<role>        the recorded runs, with a flag saying whether this role may open them
 GET /runs/{run_id}?role=...  one run, replayed live for that role (honest replay, agent.replay)

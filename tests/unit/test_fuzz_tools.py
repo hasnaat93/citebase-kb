@@ -1,4 +1,4 @@
-"""200 random inputs per tool: no crash, no oversize output, no leak (plan 7, tool abuse).
+"""200 random inputs per tool: no crash, no oversize output, no leak.
 
 A seeded generator mixes noise (unicode, control characters, lone surrogates, NUL, regex and path
 tricks, very long strings) with targeted probes: the ids, titles and canaries of documents the

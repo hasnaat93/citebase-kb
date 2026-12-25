@@ -1,4 +1,4 @@
-"""ACL checks fail closed (plan 3.2)."""
+"""ACL checks fail closed."""
 
 from __future__ import annotations
 

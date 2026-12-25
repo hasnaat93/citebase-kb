@@ -28,7 +28,16 @@ def test_the_config_is_a_relative_stdio_launch_as_support() -> None:
     assert entry["type"] == "stdio" and entry["command"] == "uv"
     args = entry["args"]
     assert isinstance(args, list)
-    assert args == ["run", "--no-sync", "python", "-m", "citebase.mcp_server", "--role", "support"]
+    assert args == [
+        "run",
+        "--extra",
+        "dev",
+        "python",
+        "-m",
+        "citebase.mcp_server",
+        "--role",
+        "support",
+    ]
     assert entry["env"] == {"PYTHONPATH": "src"}
     text = CONFIG.read_text(encoding="utf-8")
     assert ":\\" not in text and ":/" not in text and "/Users/" not in text and "~" not in text

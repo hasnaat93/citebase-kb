@@ -1,4 +1,4 @@
-"""Build the per-role indexes from a corpus folder (plan 3.1, 3.2).
+"""Build the per-role indexes from a corpus folder.
 
     python scripts/build_index.py [--corpus DIR] [--out DIR] [--roles support engineer ...]
                                   [--calibrate]

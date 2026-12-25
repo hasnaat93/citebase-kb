@@ -1,4 +1,4 @@
-"""Assemble evals/questions.jsonl (plan 3.4, 70 rows: the planned 66 plus 4 held-out conflict rows). How the file was made, in one place.
+"""Assemble evals/questions.jsonl. How the file was made, in one place.
 
     python evals/make_questions.py generate --count 12   # paraphrase generation (needs `claude`)
     python evals/make_questions.py build                  # write evals/questions.jsonl
@@ -152,7 +152,7 @@ SUPERSEDED: list[Row] = [
 ]  # fmt: skip
 
 # Conflict: both sides are gold. A = door-open alarm threshold, B = when Telemetry API v1 stops,
-# C = proof-of-delivery photo retention (the tuning conflicts, plan 3.4).
+# C = proof-of-delivery photo retention (the tuning conflicts).
 CONFLICT: list[Row] = [
     ("q-conflict-01", "support", "After how many minutes of a door staying open does the door-open alarm fire on a reefer?", ["F-KB001-01", "F-KB002-01"]),
     ("q-conflict-02", "support", "Does an 8 minute door-open alarm count as a temperature excursion, and must the customer be notified?", ["F-KB001-01", "F-KB002-01", "F-KB003-02"]),
@@ -161,7 +161,7 @@ CONFLICT: list[Row] = [
     ("q-conflict-05", "compliance", "Until what date can a partner keep calling version 1 of the Telemetry API?", ["F-KB018-05", "F-KB024-01"]),
 ]  # fmt: skip
 
-# Held-out conflicts (written after the detector thresholds were committed, plan 3.4). Both sides
+# Held-out conflicts (written after the detector thresholds were committed). Both sides
 # are gold. They join the test split. Pairs: dock late-arrival grace window (KB-005, KB-020),
 # vendor account review interval (KB-009, KB-017), webhook retry count (KB-021, KB-022), escalation
 # page acceptance time (KB-008, KB-010).
@@ -264,7 +264,7 @@ SCHEMA = {
 
 
 def call_claude(sentence: str) -> dict[str, Any]:
-    """One headless call with the RULES settings. The model sees the prompt file and the
+    """One headless call with the repo's claude-code driver settings. The model sees the prompt file and the
     sentence, nothing else. Returns the parsed JSON result of `claude -p --output-format json`."""
     exe = shutil.which("claude")
     if not exe:

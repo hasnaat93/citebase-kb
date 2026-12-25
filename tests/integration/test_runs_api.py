@@ -1,4 +1,4 @@
-"""GET /api/runs and /api/runs/{id} through FastAPI's TestClient (plan 3.10, 4, AC16)."""
+"""GET /api/runs and /api/runs/{id} through FastAPI's TestClient (AC16)."""
 
 # ruff: noqa: F811  (a fixture imported into the module is re-declared as a test argument)
 

@@ -1,4 +1,4 @@
-"""Held-out conflict paragraphs (plan 3.4, AC11).
+"""Held-out conflict paragraphs (AC11).
 
 Written AFTER the conflict thresholds were committed (commit "Fix conflict thresholds on tuning
 pairs"), as paragraphs added to existing documents. Each of the four pairs states one quantity in

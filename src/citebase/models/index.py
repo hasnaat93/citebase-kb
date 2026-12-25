@@ -1,4 +1,4 @@
-"""What is stored in data/index/<role>/ besides the BM25 and vector data (plan 3.2, 3.5)."""
+"""What is stored in data/index/<role>/ besides the BM25 and vector data."""
 
 from __future__ import annotations
 

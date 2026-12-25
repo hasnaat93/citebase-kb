@@ -1,4 +1,4 @@
-"""agent.tools: schemas, role binding, ids, evidence, caps, wrapping (plan 3.7, AC8)."""
+"""agent.tools: schemas, role binding, ids, evidence, caps, wrapping (AC8)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Relations: declared pointers, family rule, outdated, conflict candidates (plan 3.5, AC11).
+"""Relations: declared pointers, family rule, outdated, conflict candidates (AC11).
 
 Small hand-made documents; vectors are hand-made too wherever a test is about a threshold, so the
 cosine is exactly what the test says. One test at the end runs the real relations vector method on

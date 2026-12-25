@@ -1,4 +1,4 @@
-"""Reduced-stream normaliser (plan 3.6, AC9)."""
+"""Reduced-stream normaliser (AC9)."""
 
 from __future__ import annotations
 

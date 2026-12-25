@@ -1,4 +1,4 @@
-"""Honest replay (plan 4, AC16). Owner: agent-core worker.
+"""Honest replay (AC16).
 
 replay_run(trace, viewer_role, ...) re-executes each recorded step's tool calls LIVE for the
 viewing role through the real validators, policy and tools, compares result digests with the

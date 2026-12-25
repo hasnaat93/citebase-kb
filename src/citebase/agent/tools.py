@@ -1,4 +1,4 @@
-"""The five read-only tools over retrieval (plan 3.7). Owner: agent-core worker.
+"""The five read-only tools over retrieval.
 
 ToolRuntime binds a Principal at construction. `role` is never an argument. Inputs are validated
 with models.tools.TOOL_INPUTS (extra forbidden, strict). Output text is capped at

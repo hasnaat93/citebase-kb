@@ -1,4 +1,4 @@
-"""Search request and response (plan 3.5, 3.10, 5)."""
+"""Search request and response."""
 
 from __future__ import annotations
 

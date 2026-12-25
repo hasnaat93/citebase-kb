@@ -4,8 +4,7 @@ generate.py renders them; tests and the ingest parsers check the result against 
 Rules for authors (also enforced by tests/unit/test_corpus.py once the corpus exists):
   * Everything is invented. Company: Kestrel Cold Logistics (11 depots, about 400 reefer
     trailers). Systems: Kestrel Fleet Telemetry, the Booking API, the Dock Scheduler. Depot names
-    are invented (for example Depot Nord, Depot Sued). No card-payment, issuing, APR, instalment,
-    fee or settlement themes. No real company, product or person names.
+    are invented (for example Depot Nord, Depot Sued). No real company, product or person names.
   * A Heading's number is assigned by the generator ("1", "1.1", "2" ...) from `level`; write the
     title only. Every format shows the same numbered heading text.
   * A Fact's `sentence` must appear VERBATIM (same characters) inside the text of the block that
@@ -92,7 +91,7 @@ class DocSpec:
 @dataclass(frozen=True)
 class Addition:
     """Held-out conflict paragraphs are added to existing documents by corpus/content/heldout.py,
-    in a later commit than the thresholds (plan 3.4). Blocks are inserted at the end of the
+    in a later commit than the thresholds. Blocks are inserted at the end of the
     section whose heading title equals `section_title` (or at the end of the document if empty)."""
 
     doc_id: str
@@ -107,8 +106,8 @@ def canary_for(doc_id: str) -> str:
     return "qk" + h[:10]
 
 
-# ------------------------------------------------------------------ planted traps (plan 3.4)
-# Doc-id pairs tests rely on. Authors make these true in the text; the lead fixed the ids.
+# ------------------------------------------------------------------ planted traps
+# Doc-id pairs tests rely on. Authors make these true in the text; the ids are fixed here.
 DECLARED_SUPERSESSIONS = (("KB-004", "KB-003"), ("KB-019", "KB-018"))  # (old, new)
 UNDECLARED_SUPERSESSION = ("KB-015", "KB-014")  # old, new: found by family, version and date
 
@@ -117,8 +116,8 @@ TUNING_CONFLICT_PAIRS = (
     ("KB-001", "KB-002"),  # A: door-open alarm 10 min vs 7 min, both current, different owners
     ("KB-018", "KB-024"),  # B: when Telemetry API v1 stops (sunset): KB-018 (v2 reference, current)
     #   says 2025-09-30, KB-024 (release notes 2025.3, current) says 2025-12-31. Conflict candidates
-    #   are taken among non-superseded chunks, so the pair cannot use KB-019 (superseded, declared;
-    #   plan table lists it, this is the lead's fix). KB-019 also states 2025-09-30 and 60 per minute.
+    #   are taken among non-superseded chunks, so the pair cannot use KB-019 (superseded, declared);
+    #   KB-019 also states 2025-09-30 and 60 per minute.
     ("KB-014", "KB-016"),  # C: proof-of-delivery photo retention 180 days vs 90 days
 )
 # Look-alikes the detector must NOT flag.

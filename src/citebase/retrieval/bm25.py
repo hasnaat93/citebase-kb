@@ -1,4 +1,4 @@
-"""BM25, own code (plan 3.5, AC3). Owner: retrieval worker.
+"""BM25, own code (AC3).
 
 k1 = config.BM25_K1, b = config.BM25_B, idf = ln(1 + (N - df + 0.5) / (df + 0.5)); N, df and
 avgdl come from the chunks given to build() and nothing else.

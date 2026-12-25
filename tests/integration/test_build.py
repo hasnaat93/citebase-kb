@@ -1,5 +1,5 @@
 """Index build over the real generated corpus (AC1 over 32 files, AC2 index half, AC11 tuning
-half, AC12 scan half). Heavy: run it through the wrapper. It builds all four roles from a freshly
+half, AC12 scan half). It is slow. It builds all four roles from a freshly
 generated corpus (see conftest.py)."""
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ from corpus.spec import (
 )
 from tests.integration.conftest import GeneratedCorpus
 
-# Plan 3.4: public 13, support 7, engineering 4, ops 2, compliance 4, hr 2.
+# Public 13, support 7, engineering 4, ops 2, compliance 4, hr 2.
 EXPECTED_DOCS: dict[Role, int] = {
     "support": 20,
     "engineer": 24,

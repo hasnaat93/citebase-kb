@@ -1,6 +1,6 @@
-"""Lexical-statistical vectors (plan 3.5). NOT neural embeddings; say so wherever they appear.
+"""Lexical-statistical vectors. NOT neural embeddings; say so wherever they appear.
 
-Owner: retrieval worker. Two methods, both pure numpy, fitted per role index on that role's
+Two methods, both pure numpy, fitted per role index on that role's
 visible chunks only:
 
   lsa    TF-IDF over the tokenizer's terms, then truncated SVD (numpy). Chunk vectors are the rows

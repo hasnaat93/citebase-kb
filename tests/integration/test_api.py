@@ -1,4 +1,4 @@
-"""Read-only HTTP API through an ASGI client (plan 3.10, AC6a role isolation at the HTTP layer).
+"""Read-only HTTP API through an ASGI client (AC6a).
 
 The index folder is built from tests/fixtures_index.py into a temp directory with
 index_store.write_role_index. The committed data/index is not used.

@@ -1,4 +1,4 @@
-"""Build data/index/<role>/ from corpus/out (plan 3.1, 3.2).
+"""Build data/index/<role>/ from corpus/out.
 
 For each role: keep only documents whose access groups intersect the role's groups, then compute
 EVERYTHING (BM25 statistics, vector basis, relations, meta) inside that visible set. A document the

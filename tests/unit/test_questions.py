@@ -1,4 +1,4 @@
-"""evals/questions.jsonl (plan 3.4): schema, counts, gold facts, role visibility, restricted pairs,
+"""evals/questions.jsonl: schema, counts, gold facts, role visibility, restricted pairs,
 blind paraphrase provenance, and a rebuild that must equal the committed file.
 
 Document text for the visibility checks comes from the content modules (title, headings, blocks),

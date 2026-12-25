@@ -1,4 +1,4 @@
-"""PreToolUse hook that guards generated files (plan 3.9, AC22).
+"""PreToolUse hook that guards generated files (AC22).
 
 The script runs as a real subprocess, as Claude Code runs it. Every path spelling is built at
 run time from the temporary project, so the test holds no machine-specific path. Windows

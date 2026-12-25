@@ -1,4 +1,4 @@
-"""Input and output models of the five tools (plan 3.7, 3.8).
+"""Input and output models of the five tools.
 
 One definition feeds the agent loop, the MCP server (typed output, outputSchema published)
 and the web API. Inputs: additionalProperties false, no `role` field anywhere (AC8).

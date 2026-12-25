@@ -1,4 +1,4 @@
-"""PreToolUse hook: refuse edits to generated files (plan 3.9, AC22).
+"""PreToolUse hook: refuse edits to generated files (AC22).
 
 Stdlib only, so it runs with any Python 3. Claude Code passes the tool call as JSON on stdin.
 The script takes `tool_input.file_path`, resolves it (relative paths against CLAUDE_PROJECT_DIR),

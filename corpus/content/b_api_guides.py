@@ -2,7 +2,7 @@
 KB-023 Authentication and Token Scopes.
 
 Traps: look-alike L4 (KB-020 names KB-018 and states its own limit of 120 requests per minute),
-and reserved sections where a held-out paragraph is appended later (plan 3.4):
+and reserved sections where a held-out paragraph is appended later:
   KB-020 "Late arrivals and changes"  (dock late-arrival grace window, pair with KB-005)
   KB-021 "Retry behaviour"            (webhook retry count, pair with KB-022)
   KB-022 "Retryable codes"            (webhook retry count, pair with KB-021)

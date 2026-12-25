@@ -1,4 +1,4 @@
-"""Eval inputs and result files (plan 3.4 questions, 6.4, 6.5, AC4, AC11, AC18).
+"""Eval inputs and result files (AC4, AC11, AC18).
 
 Every file in evals/results/ is an EvalEnvelope: shared header, then a typed payload.
 /api/evals and the Evals screen read these. The payload models below are the contract

@@ -1,5 +1,5 @@
 # Contract-tested against a local fake HTTP server only; NOT run against the live Anthropic API.
-"""Anthropic Messages API driver (RULES, plan 3.7, AC14).
+"""Anthropic Messages API driver (AC14).
 
 One call per model step; the repo loop owns the tool loop. Read before writing: the claude-api
 skill's tool-use.md, tool-use-concepts.md and prompt-caching.md, and the installed SDK's types.
@@ -12,7 +12,7 @@ What the driver guarantees on the wire:
   * `cache_control` on the system block, on the last tool and on the last block of the last user
     message (three of the four allowed breakpoints). Tools and system are never reordered.
   * `tool_choice` is never sent (forced tool_choice is a 400 on the default model), neither is
-    `thinking` (always on there) and tools are not marked `strict` (the plan's tool schemas use
+    `thinking` (always on there) and tools are not marked `strict` (the tool schemas use
     keywords that strict schemas do not accept; the loop validates inputs).
   * `output_config.format` is sent only when the request carries an output schema.
 
@@ -78,7 +78,7 @@ class AnthropicDriver:
                 import anthropic
             except ImportError as exc:
                 raise DriverError(
-                    "the anthropic package is not installed (pip install anthropic)"
+                    "the anthropic package is not installed (uv sync --extra agent)"
                 ) from exc
             try:
                 self._client = anthropic.Anthropic(

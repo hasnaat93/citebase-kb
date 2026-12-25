@@ -1,4 +1,4 @@
-"""retrieval.search: permissions, gate, ranking, flags, explanation, files (plan 3.2, 3.5, 3.10)."""
+"""retrieval.search: permissions, gate, ranking, flags, explanation, files."""
 
 from __future__ import annotations
 

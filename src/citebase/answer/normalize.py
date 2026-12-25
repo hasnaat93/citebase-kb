@@ -1,4 +1,4 @@
-"""Reduced-stream normaliser (plan 3.6). Owner: answer-safety worker.
+"""Reduced-stream normaliser.
 
 reduce_text: NFKC, casefold, keep letters and digits only (whitespace, hyphens, soft hyphens,
 quotes, dashes, punctuation removed). `offsets[i]` is the index in the ORIGINAL text of reduced

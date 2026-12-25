@@ -44,7 +44,7 @@ def test_frontmatter_is_valid(name: str) -> None:
         assert section in body
 
 
-def test_review_skill_matches_the_plan_and_the_cli(capsys: pytest.CaptureFixture[str]) -> None:
+def test_review_skill_matches_the_cli(capsys: pytest.CaptureFixture[str]) -> None:
     meta, body = _read("kb-quality-review")
     assert meta["description"] == REVIEW_DESCRIPTION
     line = next(line for line in body.splitlines() if "-m citebase.quality" in line)

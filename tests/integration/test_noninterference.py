@@ -1,5 +1,5 @@
 """AC5: for each role, everything the role can observe equals what an index built WITHOUT the
-role's forbidden documents gives, byte for byte (plan 3.2, 7).
+role's forbidden documents gives, byte for byte.
 
 Covered: the whole SearchResponse (hits, scores, ranks, flags, superseded_by, conflict flags,
 explanations, the not-found text) in all three modes, with and without superseded documents and

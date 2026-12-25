@@ -1,4 +1,4 @@
-"""Candidates, signals and rankings for one query on one role index. Owner: retrieval worker.
+"""Candidates, signals and rankings for one query on one role index.
 
 Shared by search (the response), explain (the "why this ranked" payload) and the evals, so all
 three see the same numbers. Nothing here loads files or looks at another role.

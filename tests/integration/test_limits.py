@@ -1,4 +1,4 @@
-"""AC19: the hosted API is bounded (plan 3.10, section 7 resource exhaustion and CDN rows).
+"""AC19: the hosted API is bounded.
 
 Oversize query, body, k and quote are refused with a 4xx; responses are capped (the cap is read
 from app.state at request time, so these tests can lower it: the fixture index never gets near

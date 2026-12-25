@@ -1,4 +1,4 @@
-"""Final-answer schema and parser (plan 3.6)."""
+"""Final-answer schema and parser."""
 
 from __future__ import annotations
 

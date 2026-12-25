@@ -1,4 +1,4 @@
-"""Answer format and checker results (plan 3.6)."""
+"""Answer format and checker results."""
 
 from __future__ import annotations
 

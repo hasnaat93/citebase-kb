@@ -1,14 +1,12 @@
-"""HTTP response shapes of the read-only API (plan 3.10). The UI is written against these.
+"""HTTP response shapes of the read-only API. The UI is written against these.
 
-Owner of additive changes: web-api worker. Search responses reuse models.search.SearchResponse
-(plus `role`); the API never returns a total, a hidden count or anything about other roles.
+Search responses reuse models.search.SearchResponse (plus `role`); the API never returns a total, a hidden count or anything about other roles.
 Errors (ApiError, never an echo of the input, never a `detail` list):
   404 {"error": "not_found"}      unknown route, unknown id, forbidden id (identical bytes)
   400/413/422 {"error": "bad_request"}  unreadable JSON (400), body over 4 KB (413), a limit or an
                                   unknown role (422)
   503 {"error": "unavailable"}    an index folder could not be loaded
-Query parameter `role` is one of config.ROLES. Fields with a default were added by the web-api
-worker and are additive: `truncated` says that a response was cut to fit the size cap.
+Query parameter `role` is one of config.ROLES. Fields with a default are additive: `truncated` says that a response was cut to fit the size cap.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Loop, driver and trace contracts (plan 3.7, 4, RULES architecture)."""
+"""Loop, driver and trace contracts."""
 
 from __future__ import annotations
 

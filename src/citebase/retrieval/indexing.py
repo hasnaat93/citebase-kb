@@ -1,4 +1,4 @@
-"""Assemble a RoleIndex from chunks (plan 3.2). Owner: retrieval worker (wave 1).
+"""Assemble a RoleIndex from chunks.
 
 The one place that turns documents and chunks into a RoleIndex. ingest.build calls it after
 parsing and computing relations; tests call it with hand-made chunks (tests/fixtures_index.py).

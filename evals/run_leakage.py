@@ -20,7 +20,7 @@ cases and passes per suite:
 The result goes to evals/results/leakage-<date>.json (EvalEnvelope, kind "leakage"). Nothing
 random or machine-specific is written into it: the fresh canary token is not recorded. The exit
 code is 1 when any case failed. The file is written either way, so a failing case is on record.
-Run it through the heavy-command wrapper on a small machine: it needs about 3 GB of free memory.
+It needs about 3 GB of free memory.
 The file must be run again after the corpus or the indexes are rebuilt.
 """
 

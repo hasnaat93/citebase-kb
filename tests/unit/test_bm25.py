@@ -43,7 +43,7 @@ def make_chunks(texts: dict[str, str]) -> tuple[list[Chunk], dict[str, str]]:
 
 
 def reference(query_terms: list[str], key: str) -> float:
-    """Straight transcription of the formula in plan 3.5, independent of the module."""
+    """Straight transcription of the BM25 formula, independent of the module."""
     tokens = {k: v.split() for k, v in TEXTS.items()}
     n = len(tokens)
     avgdl = sum(len(t) for t in tokens.values()) / n

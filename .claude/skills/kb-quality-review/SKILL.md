@@ -12,18 +12,18 @@ search cannot answer well.
 ## Input
 
 - `role`: one of `support`, `engineer`, `ops_manager`, `compliance`. Default `compliance`, which
-  sees every document. A smaller role only reviews the documents that role can see.
+  sees 30 of the 32 documents (not the two HR ones). A smaller role only reviews the documents that role can see.
 
 ## Steps
 
-1. Pick a scratch folder outside the repository (the system temp folder or the session scratchpad).
+1. Pick an output folder outside the repository (for example the system temp folder).
    The command refuses to write into `corpus/`, `data/`, `traces/`, `evals/`, `src/`, `docs/`,
    `tests/` or `scripts/`.
 2. Run the review from the repository root. It reads `data/index/<role>/`, `evals/questions.jsonl`
    and `corpus/facts.json`, and changes nothing:
 
    ```bash
-   PYTHONPATH=src uv run --no-sync python -m citebase.quality --role compliance --markdown --out "<scratch>/kb-review-compliance.md"
+   PYTHONPATH=src uv run --extra dev python -m citebase.quality --role compliance --markdown --out "<folder>/kb-review-compliance.md"
    ```
 
    For the raw data add `--json` (prints to the terminal) instead of `--markdown`.
@@ -35,7 +35,7 @@ search cannot answer well.
 A Markdown report with one section per finding type, each with document ids and evidence:
 
 - Conflict candidates: two documents, their versions and owners, the passages and the values that differ.
-- Outdated documents: documents past their end date.
+- Outdated documents: documents that ended before 2026-01-01, the corpus snapshot date.
 - Documents with no owner.
 - Superseded documents still linked: the replacement, how the link was found, and whether the old document still labels itself current.
 - Undeclared supersessions found by rule: same family, higher version, neither control block says so.

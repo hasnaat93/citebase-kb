@@ -1,6 +1,6 @@
-"""claude-code driver: one headless `claude -p` call per model step (RULES).
+"""claude-code driver: one headless `claude -p` call per model step.
 
-The command is the one verified in RULES, with the prompt on stdin instead of as an argument:
+The command, with the prompt on stdin instead of as an argument:
 
   claude -p --model <m> --effort low --tools "" --setting-sources "" --strict-mcp-config
          --disable-slash-commands --no-session-persistence --system-prompt <system + tools>

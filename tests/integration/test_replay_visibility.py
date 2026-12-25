@@ -1,4 +1,4 @@
-"""A viewer never receives a run recorded at a role whose groups the viewer lacks (plan 4, 7)."""
+"""A viewer never receives a run recorded at a role whose groups the viewer lacks."""
 
 # ruff: noqa: F811  (a fixture imported into the module is re-declared as a test argument)
 

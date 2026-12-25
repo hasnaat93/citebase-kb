@@ -1,4 +1,4 @@
-"""MCP server, stdio, role bound at launch (plan 3.8, AC8, AC15).
+"""MCP server, stdio, role bound at launch (AC8, AC15).
 
     python -m citebase.mcp_server --role <role>        (or CITEBASE_ROLE)
 

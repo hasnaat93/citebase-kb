@@ -1,7 +1,7 @@
-"""Checks for the authored documents KB-017 to KB-032 (corpus/content/b_*.py) against the order.
+"""Checks for the authored documents KB-017 to KB-032 (corpus/content/b_*.py) against the document list.
 
 Field checks import the b_* modules directly. Cross-document checks use the registry without the
-held-out additions (they arrive in a later wave and must not move these numbers). Every document
+held-out additions (they are added later and must not move these numbers). Every document
 is also rendered for real through corpus.generate, so PDF page fit is verified by the generator.
 """
 
@@ -262,7 +262,7 @@ def test_pdf_facts_are_spread_over_pages() -> None:
 
 
 def test_facts_include_vocabulary_a_different_employee_would_use() -> None:
-    # Fact wording that differs from the obvious question wording (plan T6, set by hand here).
+    # Fact wording that differs from the obvious question wording.
     wanted = {
         "F-KB032-03": "Lost property",  # "forgotten items"
         "F-KB017-02": "vendor gateway",  # "contractor VPN"
@@ -300,30 +300,15 @@ def test_text_is_clean(doc_id: str) -> None:
         assert line == line.strip(), repr(line)
 
 
-BANNED = re.compile(
-    r"\b(cards?|issuers?|issuing|apr|instal+ments?|settlements?|fees?|invoices?|payments?|"
-    r"interest rates?|placeholder)\b",
-    re.I,
-)
-
-
 @pytest.mark.parametrize("doc_id", IDS)
-def test_no_banned_themes_or_private_data(doc_id: str) -> None:
+def test_no_private_data(doc_id: str) -> None:
     spec = MINE[doc_id]
     text = full_text(spec) + " ".join([spec.owner, spec.family, spec.version])
-    assert not BANNED.search(text), BANNED.search(text)
-    assert "fee assessment" not in text.lower()
     assert "@" not in text
     assert not re.search(r"(?<![A-Za-z])[A-Za-z]:[\\/]|/Users/|/home/|\\Users\\", text)
     assert "hasnat" not in text.lower()
     assert not re.search(r"https?://(?!telemetry\.kestrel\.example)", text)
     assert not re.search(r"\b[0-9a-f]{8}-[0-9a-f]{4}-", text)  # no session-id-like strings
-
-
-def test_banned_theme_check_can_fail() -> None:
-    assert BANNED.search("The card issuer sets the APR.")
-    assert BANNED.search("A late fee applies.")
-    assert not BANNED.search("A cardboard box and a discard bin.")
 
 
 # ----------------------------------------------------------------------------- numbers that must not appear

@@ -1,4 +1,4 @@
-"""Knowledge-base quality report behind the kb-quality-review skill (plan 3.8).
+"""Knowledge-base quality report behind the kb-quality-review skill.
 
     python -m citebase.quality --role compliance --json
     python -m citebase.quality --role compliance --markdown --out <scratch path>
@@ -33,14 +33,13 @@ from pathlib import Path
 from typing import Any
 
 from citebase.answer.normalize import reduce_text
-from citebase.config import FACTS_PATH, INDEX_DIR, ROLES, ROOT, Role
+from citebase.config import FACTS_PATH, INDEX_DIR, QUESTIONS_PATH, ROLES, ROOT, Role
 from citebase.index_store import RoleIndex, load_role_index
 from citebase.models.search import principal_for
 from citebase.retrieval.search import search
 
-__all__ = ["quality_report", "render_markdown", "main", "QUESTIONS_PATH"]
+__all__ = ["quality_report", "render_markdown", "main"]
 
-QUESTIONS_PATH = ROOT / "evals" / "questions.jsonl"
 TOP_K = 5
 PROTECTED = ("corpus", "data", "traces", "evals", "src", "docs", "tests", "scripts")
 
@@ -337,7 +336,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     fmt.add_argument("--json", action="store_true", help="print JSON (default)")
     fmt.add_argument("--markdown", action="store_true", help="print Markdown")
     parser.add_argument(
-        "--out", type=Path, help="write there instead of stdout (never into the repo's data)"
+        "--out",
+        type=Path,
+        help="write there instead of stdout (not into the repository's source folders)",
     )
     parser.add_argument("--index-dir", type=Path, default=None, help=f"default {INDEX_DIR.name}")
     args = parser.parse_args(argv)

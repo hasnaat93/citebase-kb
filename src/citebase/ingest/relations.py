@@ -1,4 +1,4 @@
-"""Supersession, outdated and conflict candidates, computed per role (plan 3.5, AC11).
+"""Supersession, outdated and conflict candidates, computed per role (AC11).
 
 Heuristic that proposes candidates for human review, not a classifier. Everything here is
 computed from the documents and chunks passed in, which for a role index are that role's visible

@@ -1,4 +1,4 @@
-"""Conflict detector: fix the thresholds on the tuning pairs (plan 3.5, AC11, tuning half).
+"""Conflict detector: fix the thresholds on the tuning pairs (AC11).
 
     python evals/run_relations.py --tune [--corpus DIR] [--no-write-config] [--results PATH]
     python evals/run_relations.py --report [--corpus DIR] [--date YYYY-MM-DD] [--out-dir DIR]

@@ -1,4 +1,4 @@
-"""Driver protocol (RULES: one loop, swappable driver)."""
+"""Driver protocol (one loop, swappable driver)."""
 
 from __future__ import annotations
 

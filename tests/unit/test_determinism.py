@@ -1,7 +1,7 @@
-"""AC2: the corpus is reproducible in the sense that is actually provable (plan 3.4, AC2).
+"""AC2: the corpus is reproducible in the sense that is actually provable (AC2).
 
 The module renders the whole corpus twice, at least 3 seconds apart, into temp folders. It is slow
-(two full renders plus a sleep), so run it through the heavy wrapper, not in the quick loop.
+(two full renders plus a sleep), so it is not part of a quick loop.
 
 What is compared:
   * between the two runs: MD, TXT and DOCX bytes; PDF bytes on Windows only (the committed files

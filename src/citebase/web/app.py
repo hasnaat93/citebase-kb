@@ -1,4 +1,4 @@
-"""Read-only HTTP API (plan 3.10, 3.11, section 7). Owner: web-api worker.
+"""Read-only HTTP API.
 
 Runtime imports allowed: fastapi, numpy, pydantic, the standard library and citebase modules that
 do not import mcp, anthropic, pypdf, docx or reportlab (AC15). Nothing here calls a model.
@@ -11,7 +11,7 @@ Routes (all under /api; role is a query parameter and is checked against config.
   POST /api/verify {role, quote, passage_id?}   the quote checker over that role's passages only
   GET  /api/evals                       evals/results/*.json through models.evals.EvalEnvelope
   GET  /api/health                      operator endpoint: {ok, python, roles_loaded, chunk_counts}
-  GET  /api/runs...                     web.runs (another order owns it)
+  GET  /api/runs...                     web.runs
 
 Decisions kept here so docs/design.md can quote them:
 
