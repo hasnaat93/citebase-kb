@@ -1,0 +1,94 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install (locked, dev extra)
+        run: uv sync --extra dev --locked
+
+      - name: Lint and format
+        run: |
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+
+      - name: Types
+        run: |
+          uv run --no-sync mypy
+          uv run --no-sync mypy --explicit-package-bases corpus evals scripts tests
+
+      # unit (includes the corpus regeneration check: the corpus is generated twice into temporary
+      # folders and compared on extracted text, parsed fields and chunks, never on PDF bytes
+      # against the committed files), integration, MCP client and driver contract tests.
+      - name: Tests
+        run: uv run --no-sync pytest tests/unit tests/integration tests/mcp tests/contract
+
+      - name: Contrast of the stylesheet
+        run: uv run --no-sync python scripts/check_contrast.py
+
+      - name: Hosted bundle size and contents
+        run: uv run --no-sync python scripts/check_bundle.py
+
+      - name: Retrieval number of the shipped index equals the committed one
+        run: uv run --no-sync python evals/run_retrieval.py --fast
+
+      - name: Conflict report and checker mutations
+        run: |
+          out="$(mktemp -d)"
+          uv run --no-sync python evals/run_relations.py --report --out-dir "$out"
+          uv run --no-sync python evals/run_checker_mutations.py --out-dir "$out"
+
+      - name: Permission checks without pytest
+        run: |
+          out="$(mktemp -d)"
+          uv run --no-sync python evals/run_leakage.py --out-dir "$out"
+
+      - name: ASGI entry smoke and deploy smoke script against a local server
+        run: |
+          uv run --no-sync python -m uvicorn index:app --host 127.0.0.1 --port 8123 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          for _ in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8123/api/health >/dev/null 2>&1 && break
+            sleep 1
+          done
+          sh scripts/smoke_deploy.sh http://127.0.0.1:8123
+
+  # The browser test drives the Chrome that GitHub's Ubuntu image already has installed
+  # (playwright-core only; no browser is downloaded). It also runs locally.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: uv sync --extra dev --locked
+      - run: npm ci
+      - name: Browser smoke
+        run: uv run --no-sync python tests/browser/run_smoke.py
