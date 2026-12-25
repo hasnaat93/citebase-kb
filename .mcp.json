@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "citebase": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--no-sync", "python", "-m", "citebase.mcp_server", "--role", "support"],
+      "env": {
+        "PYTHONPATH": "src"
+      }
+    }
+  }
+}
