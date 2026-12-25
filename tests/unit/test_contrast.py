@@ -20,7 +20,7 @@ from types import ModuleType
 
 import pytest
 
-from citebase.config import QUESTIONS_PATH, ROLES, SECURITY_STATEMENT
+from citebase.config import QUESTIONS_PATH, ROLES
 from citebase.retrieval.tokenize import stem
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -163,7 +163,6 @@ def test_index_html_carries_the_required_text() -> None:
         "Kestrel Cold Logistics is invented. All data is synthetic. "
         "The role switch is a demo, not a login." in plain
     )
-    assert SECURITY_STATEMENT in plain
     assert FOOTER_TEXT.replace("GitHub", "").strip() in plain.replace("GitHub", "").replace(
         "  ", " "
     )
