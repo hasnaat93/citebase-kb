@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from citebase.config import API_MAX_QUOTE_CHARS, Role, SearchMode
 from citebase.models.agent import ReplayResult
 from citebase.models.docs import DocStatus, OutlineEntry
-from citebase.models.index import Flags
+from citebase.models.index import DiffValue, Flags
 from citebase.models.search import SearchResponse
 from citebase.models.tools import VerifyQuoteOutput
 
@@ -43,10 +43,28 @@ class RolesResponse(_M):
     invented_label: str
 
 
+class ConflictingPassage(_M):
+    """The passage a hit conflicts with, from the role's own relations (it is in the caller's
+    role index, so it is visible to the caller). `differing` is oriented from the hit: `a` is the
+    value in the hit's passage, `b` the one in this passage. `in_results` says the passage is
+    also one of the hits."""
+
+    hit_passage_id: str
+    passage_id: str
+    doc_id: str
+    title: str
+    version: str
+    section: str = ""
+    snippet: str
+    differing: list[DiffValue] = []
+    in_results: bool = False
+
+
 class ApiSearchResponse(_M):
     role: Role
     result: SearchResponse
     default_mode: SearchMode
+    conflicts: list[ConflictingPassage] = []  # at most MAX_CONFLICTS_SHOWN, in hit order
     truncated: bool = False  # explanation payloads (then hits) were cut to fit the response cap
 
 
